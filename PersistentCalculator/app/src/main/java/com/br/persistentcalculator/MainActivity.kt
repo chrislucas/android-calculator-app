@@ -13,6 +13,50 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
 
+/**
+ *  App de calculadora
+ *  - Funcionalidades
+ *      - Executar expressões aritméticas simples
+ *          - Requisitos funcionais
+ *              - Usar Parenteses e aplicar corretamente as regras de prioridades
+ *              - Mostrar a expressão num visor
+ *              - Executar expressão sempre que for válida e mostrar o resultado num visor abaixo
+ *              - sempre que um
+ *          - Requisito não funcional
+ *              - Manter as expressões válidadas e executadas em memória numa estrutura de chave e valor
+ *                  - a chave é a data e hora (timestamp),
+ *                  - o valor é uma estrutura de dados que armaz
+ *          - Futuro
+ *              - auto completar parenteses, chaves e colchetes
+ *              - Posssibilitar chaves e colchetes
+ *              - Criar um repositório local usando um banco de dados relacional
+ *              para armazenar a expressão númerica ou funçào executada e pelo usuário, sqlite
+ *                  - Chamemos de Operação
+ *                  - A estrutura de dados que representa essa operação é mais complexa
+ *                      - Operation
+ *                          - id: String (UUUID)
+ *                          - parentId: String? (UUDI) -
+ *                          - timestamp: long
+ *                          - mathExpression: String
+ *                          - result: String|Number
+ *                  - Requisito funcional
+ *                      - Armazenar uma operação no banco de dados
+ *                      - Permitir voltar a uma operação e continuar dela, gerando um novo registro
+ *                      cujo pai é a operação inicial
+ *                      - mostrar uma lista de operações
+ *                      - navegar entre as listas de operações
+ *
+ *
+ *
+ *          - Ter recurso para aplicar funções:
+ *              - trignonometricas
+ *              - trigométricas inversas
+ *              - constantes: PI, euler, euler^x
+ *
+ *
+ *
+ */
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

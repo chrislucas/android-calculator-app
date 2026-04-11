@@ -1,6 +1,11 @@
+import io.gitlab.arturbosch.detekt.Detekt
+import org.gradle.kotlin.dsl.withType
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("io.gitlab.arturbosch.detekt")
+    id("org.jlleitschuh.gradle.ktlint")
 }
 
 android {
@@ -96,6 +101,20 @@ dependencies {
     // optional - Multiprocess support
     implementation("androidx.work:work-multiprocess:$workVersion")
 
+    // https://github.com/mrmans0n/compose-rules
+    // https://mrmans0n.github.io/compose-rules/ktlint/
+    detektPlugins("io.nlopez.compose.rules:detekt:0.5.6") // Use the latest version
+    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.2")
+    detektPlugins("io.gitlab.arturbosch.detekt:detekt-formatting:1.23.8")
+
+    testImplementation("io.mockk:mockk:1.14.9")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    androidTestImplementation("io.mockk:mockk-android:1.14.9")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+    androidTestImplementation("androidx.navigation:navigation-testing:2.9.7")
+    testImplementation("org.robolectric:robolectric:4.16.1")
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
@@ -103,4 +122,25 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+/*
+    https://detekt.dev/docs/intro
+    https://github.com/detekt/detekt
+ */
+detekt {
+    toolVersion = "1.23.8"
+    autoCorrect = true
+    parallel = true
+    config.setFrom(file("${rootProject.layout.projectDirectory}/config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+}
+
+// Kotlin DSL
+tasks.withType<Detekt>().configureEach {
+    reports {
+        html.required.set(true)
+        sarif.required.set(true)
+        md.required.set(true)
+    }
 }
