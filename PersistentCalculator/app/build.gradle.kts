@@ -48,6 +48,34 @@ android {
     // https://blog.kotlin-academy.com/localization-in-jetpack-compose-71b7f7233243
     // https://developer.android.com/guide/topics/resources/app-languages?utm_source=android-studio-app&utm_medium=app#locale-names
     androidResources{
+        /*
+            Execution failed for task ':app:processDebugMainManifest'. >
+            Locale config generation was requested but user locale config is present in manifest
+            Option 1: Use Automatic Generation (Recommended)
+                - Delete the following attribute from the <application> tag:
+                    - android:localeConfig="@xml/locales_config"
+
+            adicionar no app/build.gradle(.ktd)
+            android {
+                androidResources {
+                    generateLocaleConfig = true
+                }
+            }
+
+
+            Option 2: Use Manual Configuration
+
+            - maintain our own res/xml/locales_config.xml
+
+            - adicionar no app/build.gradle(.kts)
+            android {
+                androidResources {
+                    generateLocaleConfig = false
+                }
+            }
+                - Ou deixar sem esse bloco mesmo
+
+         */
         generateLocaleConfig = true
     }
 }
