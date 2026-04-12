@@ -1,3 +1,42 @@
 <resources>
     <string name="app_name">PersistentCalculator</string>
+    <string name="rad">Rad</string>
+    <string name="sqrt">√</string>
+    <string name="abs">|x|</string>
+    <string name="sin">sin</string>
+    <string name="cos">cos</string>
+    <string name="tan">tan</string>
+    <string name="pi">π</string>
+    <string name="ln">ln</string>
+    <string name="log">log</string>
+    <string name="inv">1/x</string>
+    <string name="e">e</string>
+    <string name="exp">eˣ</string>
+    <string name="pow2">x²</string>
+    <string name="powy">xʸ</string>
+    <string name="clear">C</string>
+    <string name="parentheses">( )</string>
+    <string name="percent">%</string>
+    <string name="divide">÷</string>
+    <string name="multiply">×</string>
+    <string name="subtract">-</string>
+    <string name="add">+</string>
+    <string name="plus_minus">+/-</string>
+    <string name="equals">=</string>
+    <string name="comma">,</string>
+    <string name="num0">0</string>
+    <string name="num1">1</string>
+    <string name="num2">2</string>
+    <string name="num3">3</string>
+    <string name="num4">4</string>
+    <string name="num5">5</string>
+    <string name="num6">6</string>
+    <string name="num7">7</string>
+    <string name="num8">8</string>
+    <string name="num9">9</string>
+    <string name="arrows">↔</string>
+    <string name="history">History</string>
+    <string name="ruler">Ruler</string>
+    <string name="scientific">Scientific Mode</string>
+    <string name="backspace">Backspace</string>
 </resources>

@@ -1,4 +1,5 @@
 import io.gitlab.arturbosch.detekt.Detekt
+import io.gitlab.arturbosch.detekt.DetektCreateBaselineTask
 import org.gradle.kotlin.dsl.withType
 
 plugins {
@@ -42,6 +43,12 @@ android {
     buildFeatures {
         compose = true
         viewBinding = true
+    }
+
+    // https://blog.kotlin-academy.com/localization-in-jetpack-compose-71b7f7233243
+    // https://developer.android.com/guide/topics/resources/app-languages?utm_source=android-studio-app&utm_medium=app#locale-names
+    androidResources{
+        generateLocaleConfig = true
     }
 }
 
@@ -134,6 +141,22 @@ detekt {
     parallel = true
     config.setFrom(file("${rootProject.layout.projectDirectory}/config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
+    baseline = file("${rootProject.layout.projectDirectory}config/detekt/baseline.xml")
+}
+
+val detektProjectBaseline by tasks.registering(DetektCreateBaselineTask::class) {
+    description = "Overrides current baseline."
+    buildUponDefaultConfig.set(true)
+    ignoreFailures.set(true)
+    parallel.set(true)
+
+    setSource(files(rootDir))
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    baseline.set(file("$rootDir/config/detekt/baseline.xml"))
+    include("**/*.kt")
+    include("**/*.kts")
+    exclude("**/resources/**")
+    exclude("**/build/**")
 }
 
 // Kotlin DSL

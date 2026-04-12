@@ -1,0 +1,193 @@
+package com.br.persistentcalculator.ui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.br.persistentcalculator.R
+import com.br.persistentcalculator.ui.theme.*
+
+@Composable
+fun CalculatorScreen(
+    modifier: Modifier = Modifier,
+    onHistoryClicked: () -> Unit = {},
+    onRulerClicked: () -> Unit = {},
+    onBackspaceClicked: () -> Unit = {},
+    onNumberClicked: (String) -> Unit = {},
+    onOperatorClicked: (String) -> Unit = {},
+    onClearClicked: () -> Unit = {},
+    onEqualsClicked: () -> Unit = {},
+    onPlusMinusClicked: () -> Unit = {},
+    onPercentageClicked: () -> Unit = {},
+    onDecimalClicked: () -> Unit = {},
+) {
+    var isScientific by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(CalculatorBackground)
+            .padding(16.dp)
+    ) {
+        Spacer(modifier = Modifier.weight(1f))
+
+        DisplayOperation(
+            expression = "0",
+            result = "0",
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Toolbar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                CalculatorIconButton(
+                    onClick = onHistoryClicked,
+                    backgroundColor = Color.Transparent,
+                    contentDescription = stringResource(R.string.history),
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_history),
+                            contentDescription = null,
+                            tint = CalculatorBeige,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                )
+                CalculatorIconButton(
+                    onClick = onRulerClicked,
+                    backgroundColor = Color.Transparent,
+                    contentDescription = stringResource(R.string.ruler),
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_ruler),
+                            contentDescription = null,
+                            tint = CalculatorBeige,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                )
+                CalculatorIconButton(
+                    onClick = { isScientific = !isScientific },
+                    backgroundColor = Color.Transparent,
+                    contentDescription = stringResource(R.string.scientific),
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_scientific),
+                            contentDescription = null,
+                            tint = if (isScientific) CalculatorPurple else CalculatorBeige,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                )
+            }
+            CalculatorIconButton(
+                onClick = onBackspaceClicked,
+                backgroundColor = Color.Transparent,
+                contentDescription = stringResource(R.string.backspace),
+                icon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_backspace),
+                        contentDescription = null,
+                        tint = CalculatorBeige,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+        }
+
+        HorizontalDivider(
+            modifier = Modifier.padding(bottom = 24.dp),
+            thickness = 0.5.dp,
+            color = Color.DarkGray
+        )
+
+        // Keyboard area
+        CalculatorKeyboard(
+            isScientific = isScientific,
+            onClearClicked = onClearClicked,
+            onOperatorClicked = onOperatorClicked,
+            onNumberClicked = onNumberClicked,
+            onPercentageClicked = onPercentageClicked,
+            onPlusMinusClicked = onPlusMinusClicked,
+            onDecimalClicked = onDecimalClicked,
+            onEqualsClicked = onEqualsClicked
+        )
+    }
+}
+
+@Composable
+fun DisplayOperation(
+    expression: String,
+    result: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.End
+    ) {
+        Text(
+            text = expression,
+            style = TextStyle(
+                color = CalculatorBeige,
+                fontSize = 80.sp,
+                fontWeight = FontWeight.Light,
+                textAlign = TextAlign.End
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = result,
+            style = TextStyle(
+                color = CalculatorBeige,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.Light,
+                textAlign = TextAlign.End
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .alpha(0.6f)
+                .padding(bottom = 32.dp)
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CalculatorScreenPreview() {
+    PersistentCalculatorTheme {
+        CalculatorScreen()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun DisplayOperationPreview() {
+    PersistentCalculatorTheme {
+        Box(modifier = Modifier.background(CalculatorBackground).padding(16.dp)) {
+            DisplayOperation(
+                expression = "125 + 350",
+                result = "475",
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
