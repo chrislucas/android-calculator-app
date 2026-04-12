@@ -51,68 +51,13 @@ fun CalculatorScreen(
         )
 
         // Toolbar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                CalculatorIconButton(
-                    onClick = onHistoryClicked,
-                    backgroundColor = Color.Transparent,
-                    contentDescription = stringResource(R.string.history),
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_history),
-                            contentDescription = null,
-                            tint = CalculatorBeige,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                )
-                CalculatorIconButton(
-                    onClick = onRulerClicked,
-                    backgroundColor = Color.Transparent,
-                    contentDescription = stringResource(R.string.ruler),
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_ruler),
-                            contentDescription = null,
-                            tint = CalculatorBeige,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                )
-                CalculatorIconButton(
-                    onClick = { isScientific = !isScientific },
-                    backgroundColor = Color.Transparent,
-                    contentDescription = stringResource(R.string.scientific),
-                    icon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_scientific),
-                            contentDescription = null,
-                            tint = if (isScientific) CalculatorPurple else CalculatorBeige,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                )
-            }
-            CalculatorIconButton(
-                onClick = onBackspaceClicked,
-                backgroundColor = Color.Transparent,
-                contentDescription = stringResource(R.string.backspace),
-                icon = {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_backspace),
-                        contentDescription = null,
-                        tint = CalculatorBeige,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            )
-        }
+        CalculatorToolbarMode(
+            isScientific = isScientific,
+            onHistoryClicked = onHistoryClicked,
+            onRulerClicked = onRulerClicked,
+            onScientificClicked = { isScientific = !isScientific },
+            onBackspaceClicked = onBackspaceClicked
+        )
 
         HorizontalDivider(
             modifier = Modifier.padding(bottom = 24.dp),
@@ -130,6 +75,79 @@ fun CalculatorScreen(
             onPlusMinusClicked = onPlusMinusClicked,
             onDecimalClicked = onDecimalClicked,
             onEqualsClicked = onEqualsClicked
+        )
+    }
+}
+
+@Composable
+fun CalculatorToolbarMode(
+    isScientific: Boolean,
+    onHistoryClicked: () -> Unit,
+    onRulerClicked: () -> Unit,
+    onScientificClicked: () -> Unit,
+    onBackspaceClicked: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            CalculatorIconButton(
+                onClick = onHistoryClicked,
+                backgroundColor = Color.Transparent,
+                contentDescription = stringResource(R.string.history),
+                icon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_history),
+                        contentDescription = null,
+                        tint = CalculatorBeige,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+            CalculatorIconButton(
+                onClick = onRulerClicked,
+                backgroundColor = Color.Transparent,
+                contentDescription = stringResource(R.string.ruler),
+                icon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_ruler),
+                        contentDescription = null,
+                        tint = CalculatorBeige,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+            CalculatorIconButton(
+                onClick = onScientificClicked,
+                backgroundColor = Color.Transparent,
+                contentDescription = stringResource(R.string.scientific),
+                icon = {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_scientific),
+                        contentDescription = null,
+                        tint = if (isScientific) CalculatorPurple else CalculatorBeige,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            )
+        }
+        CalculatorIconButton(
+            onClick = onBackspaceClicked,
+            backgroundColor = Color.Transparent,
+            contentDescription = stringResource(R.string.backspace),
+            icon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_backspace),
+                    contentDescription = null,
+                    tint = CalculatorBeige,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         )
     }
 }
@@ -182,11 +200,41 @@ fun CalculatorScreenPreview() {
 @Composable
 fun DisplayOperationPreview() {
     PersistentCalculatorTheme {
-        Box(modifier = Modifier.background(CalculatorBackground).padding(16.dp)) {
+        Box(modifier = Modifier
+            .background(CalculatorBackground)
+            .padding(16.dp)) {
             DisplayOperation(
                 expression = "125 + 350",
                 result = "475",
                 modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CalculatorToolbarModePreview() {
+    PersistentCalculatorTheme {
+        Column(
+            modifier = Modifier
+                .background(CalculatorBackground)
+                .padding(16.dp)
+        ) {
+            CalculatorToolbarMode(
+                isScientific = false,
+                onHistoryClicked = {},
+                onRulerClicked = {},
+                onScientificClicked = {},
+                onBackspaceClicked = {}
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            CalculatorToolbarMode(
+                isScientific = true,
+                onHistoryClicked = {},
+                onRulerClicked = {},
+                onScientificClicked = {},
+                onBackspaceClicked = {}
             )
         }
     }

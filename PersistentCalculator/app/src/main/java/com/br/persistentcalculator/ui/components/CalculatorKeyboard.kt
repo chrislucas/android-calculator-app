@@ -1,7 +1,6 @@
 package com.br.persistentcalculator.ui.components
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -12,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
 
 @Composable
-fun ColumnScope.CalculatorKeyboard(
+fun CalculatorKeyboard(
     isScientific: Boolean,
     modifier: Modifier = Modifier,
     buttonSpacing: Dp = 16.dp,
@@ -56,8 +55,7 @@ fun CalculatorKeyboardPreview() {
                 onPercentageClicked = {},
                 onPlusMinusClicked = {},
                 onDecimalClicked = {},
-                onEqualsClicked = {},
-            )
+            ) {}
         }
     }
 }
@@ -75,8 +73,7 @@ fun ScientificCalculatorKeyboardPreview() {
                 onPercentageClicked = {},
                 onPlusMinusClicked = {},
                 onDecimalClicked = {},
-                onEqualsClicked = {},
-            )
+            ) {}
         }
     }
 }

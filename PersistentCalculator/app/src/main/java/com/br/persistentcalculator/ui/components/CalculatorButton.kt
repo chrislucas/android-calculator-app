@@ -45,7 +45,13 @@ fun CalculatorButton(
     Box(
         modifier = modifier
             .clip(CircleShape)
-            .background(if (style.background != Color.Unspecified) style.background else ButtonBackground)
+            .background(
+                if (style.background != Color.Unspecified) {
+                    style.background
+                } else {
+                    ButtonBackground
+                }
+            )
             .clickable(onClick = onClick)
             .semantics {
                 this.role = Role.Button

@@ -12,8 +12,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import com.br.persistentcalculator.ui.theme.CalculatorPurple
 import com.br.persistentcalculator.ui.theme.CalculatorRed
+import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
 
 @Composable
 fun ColumnScope.BasicCalculatorKeyboard(
@@ -51,13 +53,13 @@ fun ColumnScope.BasicCalculatorKeyboard(
                 onClick = {} // Logic not implemented yet
             )
             CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
+                modifier = buttonModifier,
                 text = "%",
                 style = TextStyle(color = CalculatorPurple, fontSize = 28.sp),
                 onClick = onPercentageClicked
             )
             CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
+                modifier = buttonModifier,
                 text = "÷",
                 style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
                 onClick = onOperatorClicked,
@@ -69,7 +71,7 @@ fun ColumnScope.BasicCalculatorKeyboard(
         Row(horizontalArrangement = Arrangement.spacedBy(buttonSpacing)) {
             val rowScope = this
             CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
+                modifier = buttonModifier,
                 text = "7",
                 onClick = onNumberClicked,
                 param = "7",
@@ -195,6 +197,24 @@ fun ColumnScope.BasicCalculatorKeyboard(
                     fontSize = 32.sp
                 ),
                 onClick = onEqualsClicked
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BasicCalculatorKeyboardPreview() {
+    PersistentCalculatorTheme {
+        Column {
+            BasicCalculatorKeyboard(
+                onClearClicked = {},
+                onOperatorClicked = {},
+                onNumberClicked = {},
+                onPercentageClicked = {},
+                onPlusMinusClicked = {},
+                onDecimalClicked = {},
+                onEqualsClicked = {}
             )
         }
     }
