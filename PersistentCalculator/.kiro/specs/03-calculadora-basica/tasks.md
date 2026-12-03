@@ -7,7 +7,7 @@
 - [x] 5. `ExpressionErrorMessages` + strings en/pt-BR + `ExpressionErrorMessagesTest` (R5).
 - [x] 6. Tela: `CalculatorScreen` + `CalculatorContent` stateless, `CalculatorDisplay` com fonte adaptativa e `liveRegion`, teclado ligado aos eventos, tags/descrições, previews por estado; remover o botão de régua e seus recursos (R7).
 - [x] 7. Navegação: `calculatorDestination(onNavigateToHistory, onNavigateToGraph)` consumindo os efeitos; no `AppNavHost` os lambdas ficam vazios até 07/11 (comentário apontando as specs).
-- [ ] 8. `CalculatorContentRobolectricTest` e `CalculatorEndToEndRobolectricTest`.
+- [x] 8. `CalculatorContentRobolectricTest` e `CalculatorEndToEndRobolectricTest`.
 - [ ] 9. Verificação final conforme `criterios-de-aceite.md`; marco manual M1 (`ordem-de-execucao.md` §1), se houver emulador.
 
 ## Critérios de aceite
