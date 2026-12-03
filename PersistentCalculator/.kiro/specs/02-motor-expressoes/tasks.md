@@ -12,17 +12,17 @@ Todas as tasks de regra são **TDD**: escreva os testes da tabela do design prim
 - [x] 8. `ExpressionEngine` (fachada, construtor simples; `expressionModule` em `core.di` incluído em `coreModules`, coberto pelo `KoinModulesVerificationTest`) + `ExpressionEngineTest` com a tabela completa do design (R1.1, R1.2).
 - [x] 9. Remover `ArithmeticEngine`, `TrigonometricFunctions` e testes, migrando os casos úteis (R8).
 - [x] 10. Regra de cobertura do pacote (≥ 90% linhas) no `jacocoDebugCoverageVerification`.
-- [ ] 11. Verificação final conforme `criterios-de-aceite.md`.
+- [x] 11. Verificação final conforme `criterios-de-aceite.md`.
 
 ## Critérios de aceite
 
 A spec só é considerada concluída, e o PR só é aberto, quando **todos** estiverem `[x]`, cada um verificado de fato, somados aos critérios gerais de [`criterios-de-aceite.md`](../criterios-de-aceite.md) (itens de UI: n/a).
 
-- [ ] Toda linha da tabela de `ExpressionEngineTest` do design existe como caso de teste e passa.
-- [ ] `ShuntingYardConverterTest` confere a RPN dos cinco exemplos do design.
-- [ ] Erros têm o tipo e a posição esperados; `isIncomplete` verdadeiro só para `2+`, `(2+3`, `sin(` e vazio.
-- [ ] Paridade `BigDecimal` × `Double` verificada numa tabela de ≥ 30 expressões válidas (diferença relativa < 1e-12) e erros viram `NaN`.
-- [ ] Teste de sanidade de desempenho (10 000 avaliações < 50 ms) verde.
-- [ ] `core.expression` sem `import android`/`R`/Compose (conferido por busca).
-- [ ] Cobertura de linhas de `core.expression` ≥ 90% (relatório JaCoCo; número no PR).
-- [ ] `ArithmeticEngine`/`TrigonometricFunctions` removidos; casos migrados listados no PR.
+- [x] Toda linha da tabela de `ExpressionEngineTest` do design existe como caso de teste e passa.
+- [x] `ShuntingYardConverterTest` confere a RPN dos cinco exemplos do design.
+- [x] Erros têm o tipo e a posição esperados; `isIncomplete` verdadeiro só para `2+`, `(2+3`, `sin(` e vazio.
+- [x] Paridade `BigDecimal` × `Double` verificada numa tabela de ≥ 30 expressões válidas (diferença relativa < 1e-12) e erros viram `NaN`.
+- [x] Teste de sanidade de desempenho (10 000 avaliações < 50 ms) verde.
+- [x] `core.expression` sem `import android`/`R`/Compose (conferido por busca).
+- [x] Cobertura de linhas de `core.expression` ≥ 90% (relatório JaCoCo; número no PR).
+- [x] `ArithmeticEngine`/`TrigonometricFunctions` removidos; casos migrados listados no PR.
