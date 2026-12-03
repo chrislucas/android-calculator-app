@@ -1,9 +1,9 @@
 package com.br.persistentcalculator.domain.model
 
 data class Operation(
-    val id: Long,                           // timestamp
-    val expression: String,                 // expressão infix digitada
-    val result: Double? = null
+    val id: Long, // timestamp
+    val expression: String, // expressão infix digitada
+    val result: Double? = null,
 ) {
 
     val isValidExpression: Boolean
@@ -13,22 +13,16 @@ data class Operation(
 
     init {
         reversePolishNotation = fromInfixToPostFix()
-
     }
-
 
     val isValidReversePolishNotation: Boolean
         get() = reversePolishNotation.isNotBlank()
 
-    private fun fromInfixToPostFix(): String {
-        return ""
-    }
+    private fun fromInfixToPostFix(): String = ""
 
-    private fun calculator(): Double? {
-        return if (isValidReversePolishNotation) {
-            0.0
-        } else {
-            null
-        }
+    private fun calculator(): Double? = if (isValidReversePolishNotation) {
+        0.0
+    } else {
+        null
     }
 }

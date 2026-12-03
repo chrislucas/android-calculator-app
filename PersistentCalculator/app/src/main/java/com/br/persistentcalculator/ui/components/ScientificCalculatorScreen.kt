@@ -5,11 +5,9 @@ import androidx.compose.ui.Modifier
 
 @Deprecated(
     message = "Use CalculatorScreen with CalculatorKeyboard instead",
-    replaceWith = ReplaceWith("CalculatorScreen(modifier)")
+    replaceWith = ReplaceWith("CalculatorScreen(modifier)"),
 )
 @Composable
-fun ScientificCalculatorScreen(
-    modifier: Modifier = Modifier,
-) {
+fun ScientificCalculatorScreen(modifier: Modifier = Modifier) {
     CalculatorScreen(modifier = modifier)
 }

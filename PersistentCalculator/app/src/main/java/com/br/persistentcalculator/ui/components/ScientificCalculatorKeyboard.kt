@@ -16,14 +16,11 @@ import com.br.persistentcalculator.R
 import com.br.persistentcalculator.ui.theme.CalculatorBeige
 
 @Composable
-fun ScientificCalculatorKeyboard(
-    modifier: Modifier = Modifier,
-    buttonSpacing: Dp = 10.dp
-) {
+fun ScientificCalculatorKeyboard(modifier: Modifier = Modifier, buttonSpacing: Dp = 10.dp) {
     // Scientific Keyboard Calculator
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(buttonSpacing)
+        verticalArrangement = Arrangement.spacedBy(buttonSpacing),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(buttonSpacing)) {
             ScientificButton(stringResource(R.string.arrows), modifier = Modifier.weight(1f))
@@ -58,6 +55,6 @@ fun ScientificButton(text: String, modifier: Modifier = Modifier) {
         text = text,
         style = TextStyle(color = CalculatorBeige, fontSize = 16.sp),
         onClick = {},
-        modifier = modifier
+        modifier = modifier,
     )
 }

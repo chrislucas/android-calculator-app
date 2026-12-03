@@ -13,15 +13,15 @@ import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
 @Composable
 fun CalculatorKeyboard(
     isScientific: Boolean,
+    onClearClick: () -> Unit,
+    onOperatorClick: (String) -> Unit,
+    onNumberClick: (String) -> Unit,
+    onPercentageClick: () -> Unit,
+    onPlusMinusClick: () -> Unit,
+    onDecimalClick: () -> Unit,
+    onEqualsClick: () -> Unit,
     modifier: Modifier = Modifier,
     buttonSpacing: Dp = 16.dp,
-    onClearClicked: () -> Unit,
-    onOperatorClicked: (String) -> Unit,
-    onNumberClicked: (String) -> Unit,
-    onPercentageClicked: () -> Unit,
-    onPlusMinusClicked: () -> Unit,
-    onDecimalClicked: () -> Unit,
-    onEqualsClicked: () -> Unit,
 ) {
     Column(modifier = modifier) {
         if (isScientific) {
@@ -31,49 +31,51 @@ fun CalculatorKeyboard(
 
         BasicCalculatorKeyboard(
             buttonSpacing = buttonSpacing,
-            onClearClicked = onClearClicked,
-            onOperatorClicked = onOperatorClicked,
-            onNumberClicked = onNumberClicked,
-            onPercentageClicked = onPercentageClicked,
-            onPlusMinusClicked = onPlusMinusClicked,
-            onDecimalClicked = onDecimalClicked,
-            onEqualsClicked = onEqualsClicked,
+            onClearClick = onClearClick,
+            onOperatorClick = onOperatorClick,
+            onNumberClick = onNumberClick,
+            onPercentageClick = onPercentageClick,
+            onPlusMinusClick = onPlusMinusClick,
+            onDecimalClick = onDecimalClick,
+            onEqualsClick = onEqualsClick,
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun CalculatorKeyboardPreview() {
+private fun CalculatorKeyboardPreview() {
     PersistentCalculatorTheme {
         Column {
             CalculatorKeyboard(
                 isScientific = false,
-                onClearClicked = {},
-                onOperatorClicked = {},
-                onNumberClicked = {},
-                onPercentageClicked = {},
-                onPlusMinusClicked = {},
-                onDecimalClicked = {},
-            ) {}
+                onClearClick = {},
+                onOperatorClick = {},
+                onNumberClick = {},
+                onPercentageClick = {},
+                onPlusMinusClick = {},
+                onDecimalClick = {},
+                onEqualsClick = {},
+            )
         }
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun ScientificCalculatorKeyboardPreview() {
+private fun ScientificCalculatorKeyboardPreview() {
     PersistentCalculatorTheme {
         Column {
             CalculatorKeyboard(
                 isScientific = true,
-                onClearClicked = {},
-                onOperatorClicked = {},
-                onNumberClicked = {},
-                onPercentageClicked = {},
-                onPlusMinusClicked = {},
-                onDecimalClicked = {},
-            ) {}
+                onClearClick = {},
+                onOperatorClick = {},
+                onNumberClick = {},
+                onPercentageClick = {},
+                onPlusMinusClick = {},
+                onDecimalClick = {},
+                onEqualsClick = {},
+            )
         }
     }
 }

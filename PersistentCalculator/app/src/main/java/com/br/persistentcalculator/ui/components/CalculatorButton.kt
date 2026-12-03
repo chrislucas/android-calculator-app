@@ -38,9 +38,9 @@ fun CalculatorButton(
         background = ButtonBackground,
         color = Color.White,
         fontSize = 18.sp,
-        fontWeight = FontWeight.Medium
+        fontWeight = FontWeight.Medium,
     ),
-    contentDescription: String? = null
+    contentDescription: String? = null,
 ) {
     Box(
         modifier = modifier
@@ -50,7 +50,7 @@ fun CalculatorButton(
                     style.background
                 } else {
                     ButtonBackground
-                }
+                },
             )
             .clickable(onClick = onClick)
             .semantics {
@@ -60,11 +60,11 @@ fun CalculatorButton(
                 }
             }
             .padding(vertical = 12.dp),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            style = style.copy(background = Color.Unspecified)
+            style = style.copy(background = Color.Unspecified),
         )
     }
 }
@@ -79,16 +79,16 @@ fun <T> CalculatorButton(
         background = ButtonBackground,
         color = Color.White,
         fontSize = 18.sp,
-        fontWeight = FontWeight.Medium
+        fontWeight = FontWeight.Medium,
     ),
-    contentDescription: String? = null
+    contentDescription: String? = null,
 ) {
     CalculatorButton(
         text = text,
         onClick = { onClick(param) },
         modifier = modifier,
         style = style,
-        contentDescription = contentDescription
+        contentDescription = contentDescription,
     )
 }
 
@@ -98,7 +98,7 @@ fun CalculatorIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     backgroundColor: Color = ButtonBackground,
-    contentDescription: String? = null
+    contentDescription: String? = null,
 ) {
     Box(
         modifier = modifier
@@ -112,7 +112,7 @@ fun CalculatorIconButton(
                 }
             }
             .padding(vertical = 12.dp),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         icon()
     }
@@ -120,7 +120,7 @@ fun CalculatorIconButton(
 
 @Preview(showBackground = true)
 @Composable
-fun CalculatorButtonNumberPreview() {
+private fun CalculatorButtonNumberPreview() {
     PersistentCalculatorTheme {
         CalculatorButton(
             text = "7",
@@ -129,16 +129,16 @@ fun CalculatorButtonNumberPreview() {
                 background = ButtonBackground,
                 color = Color.White,
                 fontSize = 18.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
             ),
-            modifier = Modifier.size(64.dp)
+            modifier = Modifier.size(64.dp),
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun CalculatorButtonOperatorPreview() {
+private fun CalculatorButtonOperatorPreview() {
     PersistentCalculatorTheme {
         CalculatorButton(
             text = "+",
@@ -147,16 +147,16 @@ fun CalculatorButtonOperatorPreview() {
                 background = ButtonBackground,
                 color = CalculatorPurple,
                 fontSize = 32.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
             ),
-            modifier = Modifier.size(64.dp)
+            modifier = Modifier.size(64.dp),
         )
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun CalculatorIconButtonPreview() {
+private fun CalculatorIconButtonPreview() {
     PersistentCalculatorTheme {
         CalculatorIconButton(
             icon = {
@@ -164,13 +164,13 @@ fun CalculatorIconButtonPreview() {
                     painter = painterResource(id = R.drawable.ic_backspace),
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
                 )
             },
             onClick = {},
             backgroundColor = ButtonBackground,
             contentDescription = stringResource(R.string.backspace),
-            modifier = Modifier.size(64.dp)
+            modifier = Modifier.size(64.dp),
         )
     }
 }

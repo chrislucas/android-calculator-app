@@ -24,5 +24,4 @@ object TrigonometricFunctions {
     fun arcTangent(x: Double): Double = atan(x)
 
     fun arcTangent(y: Double, x: Double): Double = atan2(y, x)
-
 }

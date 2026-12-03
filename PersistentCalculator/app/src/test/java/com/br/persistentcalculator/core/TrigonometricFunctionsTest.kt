@@ -1,8 +1,8 @@
 package com.br.persistentcalculator.core
 
+import kotlin.math.PI
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import kotlin.math.PI
 
 class TrigonometricFunctionsTest {
 
