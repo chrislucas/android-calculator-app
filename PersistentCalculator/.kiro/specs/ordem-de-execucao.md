@@ -104,7 +104,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 
 | Spec | Status | Concluída em | Branch / PR | Desvios e descobertas |
 |---|---|---|---|---|
-| 00 | em andamento (PR aberto, aguardando CI) | 2026-12-03 | `chore/00-build-logic-qualidade` | detekt 2.0.0-alpha.7, ktlint 1.8.0, compose-rules 0.6.10, JaCoCo 0.8.16. `SplashScreen.kt` vazio apagado já na 00 (regra `no-empty-file`). Callbacks de Compose renomeados para `onXxxClick` (compose-rules). Baseline do detekt com 2 entradas (stubs `Operation.kt` e `OperationKeyValueStorage.kt`, apagados na 01). Descoberta para a 01: o compilador K2 não emite aviso de variável não usada; para testar `warningsAsErrors`, use API `@Deprecated` |
+| 00 | concluída (aguardando merge) | 2026-12-03 | `chore/00-build-logic-qualidade` / PR #1 | detekt 2.0.0-alpha.7, ktlint 1.8.0, compose-rules 0.6.10, JaCoCo 0.8.16. `SplashScreen.kt` vazio apagado já na 00 (regra `no-empty-file`). Callbacks de Compose renomeados para `onXxxClick` (compose-rules). Baseline do detekt com 2 entradas (stubs `Operation.kt` e `OperationKeyValueStorage.kt`, apagados na 01). Descoberta para a 01: o compilador K2 não emite aviso de variável não usada; para testar `warningsAsErrors`, use API `@Deprecated` |
 | 01 | pendente | | | |
 | 02 | pendente | | | |
 | 03 | pendente | | | |

@@ -24,6 +24,6 @@ A spec só é considerada concluída, e o PR só é aberto, quando **todos** est
 - [x] Travas testadas: violação de estilo e de complexidade reprovam; `-Pquality.ignoreFailures=true` não reprova; `-Pquality.warningsAsErrors=true` reprova com um aviso real.
 - [x] `jacocoDebugUnitTestReport` gera HTML/XML não vazios, sem classes geradas.
 - [x] Hook de pre-commit testado nos três cenários (formatação aplicada, falha de detekt aborta, commit sem Kotlin não chama o Gradle).
-- [ ] CI `ci-validation` verde no último commit do PR, com os artefatos de relatório publicados; `dependabot.yml` presente.
+- [x] CI `ci-validation` verde no último commit do PR, com os artefatos de relatório publicados; `dependabot.yml` presente.
 - [x] Mesmo número de testes antes e depois, todos verdes; nenhum comportamento do app mudou (diff de `src/main` só de formatação/imports, conferido no PR).
 - [x] `docs/build-logic.md` explica plugins, tarefas, propriedades, hook e como adicionar módulo.
