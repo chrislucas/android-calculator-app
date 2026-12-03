@@ -2,204 +2,181 @@ package com.br.persistentcalculator.feature.calculator.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.component.CalculatorIconButton
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.core.expression.model.MathError
+import com.br.persistentcalculator.core.ui.CollectEffects
 import com.br.persistentcalculator.core.ui.SemanticsTags
+import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorDisplay
 import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorKeyboard
-import com.br.persistentcalculator.feature.calculator.presentation.component.DisplayOperation
+import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorToolbar
+import com.br.persistentcalculator.feature.calculator.presentation.effect.CalculatorUiEffect
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.NavigationEvent
+import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
+import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
+import com.br.persistentcalculator.feature.calculator.presentation.viewmodel.CalculatorViewModel
+import java.math.BigDecimal
+import org.koin.compose.viewmodel.koinViewModel
+
+private object ScreenLayout {
+    /** Teclado com o dobro do peso do visor no retrato: o visor fica com um terço da altura. */
+    const val PORTRAIT_KEYBOARD_WEIGHT = 2f
+}
 
 @Composable
 fun CalculatorScreen(
+    onNavigateToHistory: () -> Unit,
+    onNavigateToGraph: () -> Unit,
     modifier: Modifier = Modifier,
-    onHistoryClick: () -> Unit = {},
-    onRulerClick: () -> Unit = {},
-    onBackspaceClick: () -> Unit = {},
-    onNumberClick: (String) -> Unit = {},
-    onOperatorClick: (String) -> Unit = {},
-    onClearClick: () -> Unit = {},
-    onEqualsClick: () -> Unit = {},
-    onPlusMinusClick: () -> Unit = {},
-    onPercentageClick: () -> Unit = {},
-    onDecimalClick: () -> Unit = {},
+    viewModel: CalculatorViewModel = koinViewModel(),
 ) {
-    var isScientific by remember { mutableStateOf(false) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    CollectEffects(viewModel.uiEffect) { effect ->
+        when (effect) {
+            CalculatorUiEffect.NavigateToHistory -> onNavigateToHistory()
+            CalculatorUiEffect.NavigateToGraph -> onNavigateToGraph()
+        }
+    }
+    CalculatorContent(uiState = uiState, onEvent = viewModel::onEvent, modifier = modifier)
+}
 
-    Column(
+/** Conteúdo stateless da calculadora. Retrato: visor em cima, teclado embaixo. Paisagem: lado a lado. */
+@Composable
+fun CalculatorContent(uiState: CalculatorUiState, onEvent: (CalculatorUiEvent) -> Unit, modifier: Modifier = Modifier) {
+    BoxWithConstraints(
         modifier = modifier
             .testTag(SemanticsTags.CALCULATOR_SCREEN)
             .fillMaxSize()
-            .background(CalculatorBackground)
-            .padding(16.dp),
+            .background(CalculatorBackground),
     ) {
-        Spacer(modifier = Modifier.weight(1f))
-
-        DisplayOperation(
-            expression = "0",
-            result = "0",
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        // Toolbar
-        CalculatorToolbarMode(
-            isScientific = isScientific,
-            onHistoryClick = onHistoryClick,
-            onRulerClick = onRulerClick,
-            onScientificClick = { isScientific = !isScientific },
-            onBackspaceClick = onBackspaceClick,
-        )
-
-        HorizontalDivider(
-            modifier = Modifier.padding(bottom = 24.dp),
-            thickness = 0.5.dp,
-            color = Color.DarkGray,
-        )
-
-        // Keyboard area
-        CalculatorKeyboard(
-            isScientific = isScientific,
-            onClearClick = onClearClick,
-            onOperatorClick = onOperatorClick,
-            onNumberClick = onNumberClick,
-            onPercentageClick = onPercentageClick,
-            onPlusMinusClick = onPlusMinusClick,
-            onDecimalClick = onDecimalClick,
-            onEqualsClick = onEqualsClick,
-        )
+        val isLandscape = maxWidth > maxHeight
+        if (isLandscape) {
+            Row(modifier = Modifier.padding(8.dp)) {
+                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                    DisplayArea(uiState = uiState, modifier = Modifier.weight(1f))
+                    Toolbar(onEvent)
+                }
+                CalculatorKeyboard(
+                    isScientific = false,
+                    onEvent = onEvent,
+                    buttonSpacing = 8.dp,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
+        } else {
+            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                DisplayArea(uiState = uiState, modifier = Modifier.weight(1f))
+                Toolbar(onEvent)
+                HorizontalDivider(modifier = Modifier.padding(bottom = 16.dp), thickness = 0.5.dp, color = Color.DarkGray)
+                CalculatorKeyboard(
+                    isScientific = false,
+                    onEvent = onEvent,
+                    modifier = Modifier.weight(ScreenLayout.PORTRAIT_KEYBOARD_WEIGHT).fillMaxWidth(),
+                )
+            }
+        }
     }
 }
 
 @Composable
-fun CalculatorToolbarMode(
-    isScientific: Boolean,
-    onHistoryClick: () -> Unit,
-    onRulerClick: () -> Unit,
-    onScientificClick: () -> Unit,
-    onBackspaceClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            CalculatorIconButton(
-                onClick = onHistoryClick,
-                backgroundColor = Color.Transparent,
-                contentDescription = stringResource(R.string.history),
-                icon = {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_history),
-                        contentDescription = null,
-                        tint = CalculatorBeige,
-                        modifier = Modifier.size(20.dp),
-                    )
-                },
-            )
-            CalculatorIconButton(
-                onClick = onRulerClick,
-                backgroundColor = Color.Transparent,
-                contentDescription = stringResource(R.string.ruler),
-                icon = {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_ruler),
-                        contentDescription = null,
-                        tint = CalculatorBeige,
-                        modifier = Modifier.size(20.dp),
-                    )
-                },
-            )
-            CalculatorIconButton(
-                onClick = onScientificClick,
-                backgroundColor = Color.Transparent,
-                contentDescription = stringResource(R.string.scientific),
-                icon = {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_scientific),
-                        contentDescription = null,
-                        tint = if (isScientific) CalculatorPurple else CalculatorBeige,
-                        modifier = Modifier.size(20.dp),
-                    )
-                },
-            )
+private fun DisplayArea(uiState: CalculatorUiState, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.Bottom) {
+        when (uiState) {
+            // Spec 08: carregando a operação de onde continuar. Visor vazio até lá.
+            CalculatorUiState.Loading -> Unit
+
+            is CalculatorUiState.Ready -> CalculatorDisplay(state = uiState, modifier = Modifier.fillMaxWidth())
         }
-        CalculatorIconButton(
-            onClick = onBackspaceClick,
-            backgroundColor = Color.Transparent,
-            contentDescription = stringResource(R.string.backspace),
-            icon = {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_backspace),
-                    contentDescription = null,
-                    tint = CalculatorBeige,
-                    modifier = Modifier.size(20.dp),
-                )
+    }
+}
+
+@Composable
+private fun Toolbar(onEvent: (CalculatorUiEvent) -> Unit) {
+    CalculatorToolbar(
+        onHistoryClick = { onEvent(NavigationEvent.HistoryClicked) },
+        onGraphClick = { onEvent(NavigationEvent.GraphClicked) },
+        // Modo científico sem efeito até a spec 04.
+        onScientificClick = {},
+        onBackspaceClick = { onEvent(EditEvent.BackspacePressed) },
+    )
+}
+
+@Preview(showSystemUi = true)
+@Composable
+private fun CalculatorContentEmptyPreview() {
+    PersistentCalculatorTheme {
+        CalculatorContent(uiState = CalculatorUiState.Ready("", ResultPreview.None, isResultShown = false), onEvent = {})
+    }
+}
+
+@Preview(showSystemUi = true)
+@Composable
+private fun CalculatorContentTypingPreview() {
+    PersistentCalculatorTheme {
+        CalculatorContent(uiState = CalculatorUiState.Ready("7×6", ResultPreview.Value(BigDecimal(42)), isResultShown = false), onEvent = {
+        })
+    }
+}
+
+@Preview(showSystemUi = true, locale = "pt-rBR")
+@Composable
+private fun CalculatorContentResultShownPortuguesePreview() {
+    PersistentCalculatorTheme {
+        CalculatorContent(uiState = CalculatorUiState.Ready("2.5×4", ResultPreview.Value(BigDecimal(10)), isResultShown = true), onEvent = {
+        })
+    }
+}
+
+@Preview(showSystemUi = true)
+@Composable
+private fun CalculatorContentMathErrorPreview() {
+    PersistentCalculatorTheme {
+        CalculatorContent(
+            uiState = CalculatorUiState.Ready("1÷0", ResultPreview.Error(MathError.DivisionByZero, isFinal = false), isResultShown = false),
+            onEvent = {},
+        )
+    }
+}
+
+@Preview(showSystemUi = true, device = "spec:width=891dp,height=411dp")
+@Composable
+private fun CalculatorContentLandscapePreview() {
+    PersistentCalculatorTheme {
+        CalculatorContent(
+            uiState = CalculatorUiState.Ready(
+                "2(3+4)×5−8÷2",
+                ResultPreview.Value(BigDecimal(66)),
+                isResultShown = false,
+            ),
+            onEvent = {
             },
         )
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showSystemUi = true)
 @Composable
-private fun CalculatorScreenPreview() {
+private fun CalculatorContentLoadingPreview() {
     PersistentCalculatorTheme {
-        CalculatorScreen()
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun CalculatorToolbarModePreview() {
-    PersistentCalculatorTheme {
-        Column(
-            modifier = Modifier
-                .background(CalculatorBackground)
-                .padding(16.dp),
-        ) {
-            CalculatorToolbarMode(
-                isScientific = false,
-                onHistoryClick = {},
-                onRulerClick = {},
-                onScientificClick = {},
-                onBackspaceClick = {},
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            CalculatorToolbarMode(
-                isScientific = true,
-                onHistoryClick = {},
-                onRulerClick = {},
-                onScientificClick = {},
-                onBackspaceClick = {},
-            )
-        }
+        CalculatorContent(uiState = CalculatorUiState.Loading, onEvent = {})
     }
 }

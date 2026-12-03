@@ -3,7 +3,7 @@
 
     <!-- Barra de ferramentas -->
     <string name="history">Histórico</string>
-    <string name="ruler">Régua</string>
+    <string name="graph">Gráficos</string>
     <string name="scientific">Modo Científico</string>
     <string name="backspace">Apagar</string>
 

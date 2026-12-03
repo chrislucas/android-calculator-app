@@ -3,7 +3,7 @@
 
     <!-- Barra de ferramentas -->
     <string name="history">History</string>
-    <string name="ruler">Ruler</string>
+    <string name="graph">Graphs</string>
     <string name="scientific">Scientific Mode</string>
     <string name="backspace">Backspace</string>
 
@@ -17,7 +17,6 @@
     <string name="add" translatable="false">+</string>
     <string name="plus_minus" translatable="false">+/−</string>
     <string name="equals" translatable="false">=</string>
-    <string name="comma" translatable="false">,</string>
     <string name="num0" translatable="false">0</string>
     <string name="num1" translatable="false">1</string>
     <string name="num2" translatable="false">2</string>
