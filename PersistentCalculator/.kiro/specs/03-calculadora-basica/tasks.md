@@ -2,7 +2,7 @@
 
 - [x] 1. Domínio (TDD): `CalculatorKey`, `EditorState`, `ExpressionEditor`, `ResultSerializer` + `ExpressionEditorTest` e `ResultSerializerTest` (R1, R3.3).
 - [ ] 2. `calculatorModule` (Koin: `ExpressionEditor`, `CalculatorViewModel` com `named(DispatcherNames.DEFAULT)`) registrado em `AppModules`; `KoinModulesVerificationTest` verde com `SavedStateHandle` em `extraTypes` (R2.4).
-- [ ] 3. `core.ui.format.NumberFormatter` + `NumberFormatterTest` (R4).
+- [x] 3. `core.ui.format.NumberFormatter` + `NumberFormatterTest` (R4).
 - [ ] 4. Presentation: `CalculatorUiState`, `ResultPreview`, `CalculatorUiEvent` (famílias), `CalculatorUiEffect`, `PreviewPolicy`, `CalculatorViewModel` (`SavedStateHandle`) + `PreviewPolicyTest` e `CalculatorViewModelTest` (R2, R3, R6).
 - [ ] 5. `ExpressionErrorMessages` + strings en/pt-BR + `ExpressionErrorMessagesTest` (R5).
 - [ ] 6. Tela: `CalculatorScreen` + `CalculatorContent` stateless, `CalculatorDisplay` com fonte adaptativa e `liveRegion`, teclado ligado aos eventos, tags/descrições, previews por estado; remover o botão de régua e seus recursos (R7).
