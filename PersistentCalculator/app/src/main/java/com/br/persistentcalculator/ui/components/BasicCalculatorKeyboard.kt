@@ -9,25 +9,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
 import com.br.persistentcalculator.ui.theme.CalculatorPurple
 import com.br.persistentcalculator.ui.theme.CalculatorRed
 import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
 
 @Composable
 fun ColumnScope.BasicCalculatorKeyboard(
+    onClearClick: () -> Unit,
+    onOperatorClick: (String) -> Unit,
+    onNumberClick: (String) -> Unit,
+    onPercentageClick: () -> Unit,
+    onPlusMinusClick: () -> Unit,
+    onDecimalClick: () -> Unit,
+    onEqualsClick: () -> Unit,
     modifier: Modifier = Modifier,
     buttonSpacing: Dp = 16.dp,
-    onClearClicked: () -> Unit,
-    onOperatorClicked: (String) -> Unit,
-    onNumberClicked: (String) -> Unit,
-    onPercentageClicked: () -> Unit,
-    onPlusMinusClicked: () -> Unit,
-    onDecimalClicked: () -> Unit,
-    onEqualsClicked: () -> Unit,
 ) {
     val buttonModifier = Modifier
         .aspectRatio(1f)
@@ -35,7 +35,7 @@ fun ColumnScope.BasicCalculatorKeyboard(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(buttonSpacing)
+        verticalArrangement = Arrangement.spacedBy(buttonSpacing),
     ) {
         // Row 1: C, (), %, /
         Row(horizontalArrangement = Arrangement.spacedBy(buttonSpacing)) {
@@ -44,26 +44,26 @@ fun ColumnScope.BasicCalculatorKeyboard(
                 modifier = with(rowScope) { buttonModifier },
                 text = "C",
                 style = TextStyle(color = CalculatorRed, fontSize = 28.sp),
-                onClick = onClearClicked
+                onClick = onClearClick,
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "( )",
                 style = TextStyle(color = CalculatorPurple, fontSize = 28.sp),
-                onClick = {} // Logic not implemented yet
+                onClick = {}, // Logic not implemented yet
             )
             CalculatorButton(
                 modifier = buttonModifier,
                 text = "%",
                 style = TextStyle(color = CalculatorPurple, fontSize = 28.sp),
-                onClick = onPercentageClicked
+                onClick = onPercentageClick,
             )
             CalculatorButton(
                 modifier = buttonModifier,
                 text = "÷",
                 style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
-                onClick = onOperatorClicked,
-                param = "/"
+                onClick = onOperatorClick,
+                param = "/",
             )
         }
 
@@ -73,30 +73,30 @@ fun ColumnScope.BasicCalculatorKeyboard(
             CalculatorButton(
                 modifier = buttonModifier,
                 text = "7",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "7",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "8",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "8",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "9",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "9",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "×",
                 style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
-                onClick = onOperatorClicked,
-                param = "*"
+                onClick = onOperatorClick,
+                param = "*",
             )
         }
 
@@ -106,30 +106,30 @@ fun ColumnScope.BasicCalculatorKeyboard(
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "4",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "4",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "5",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "5",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "6",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "6",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "−",
                 style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
-                onClick = onOperatorClicked,
-                param = "-"
+                onClick = onOperatorClick,
+                param = "-",
             )
         }
 
@@ -139,30 +139,30 @@ fun ColumnScope.BasicCalculatorKeyboard(
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "1",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "1",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "2",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "2",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "3",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "3",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "+",
                 style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
-                onClick = onOperatorClicked,
-                param = "+"
+                onClick = onOperatorClick,
+                param = "+",
             )
         }
 
@@ -172,21 +172,21 @@ fun ColumnScope.BasicCalculatorKeyboard(
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "+/−",
-                onClick = onPlusMinusClicked,
-                style = TextStyle(fontSize = 24.sp)
+                onClick = onPlusMinusClick,
+                style = TextStyle(fontSize = 24.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = "0",
-                onClick = onNumberClicked,
+                onClick = onNumberClick,
                 param = "0",
-                style = TextStyle(fontSize = 28.sp)
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
                 text = ",",
-                onClick = onDecimalClicked,
-                style = TextStyle(fontSize = 28.sp)
+                onClick = onDecimalClick,
+                style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
@@ -194,9 +194,9 @@ fun ColumnScope.BasicCalculatorKeyboard(
                 style = TextStyle(
                     background = CalculatorPurple,
                     color = Color.White,
-                    fontSize = 32.sp
+                    fontSize = 32.sp,
                 ),
-                onClick = onEqualsClicked
+                onClick = onEqualsClick,
             )
         }
     }
@@ -204,17 +204,17 @@ fun ColumnScope.BasicCalculatorKeyboard(
 
 @Preview(showBackground = true)
 @Composable
-fun BasicCalculatorKeyboardPreview() {
+private fun BasicCalculatorKeyboardPreview() {
     PersistentCalculatorTheme {
         Column {
             BasicCalculatorKeyboard(
-                onClearClicked = {},
-                onOperatorClicked = {},
-                onNumberClicked = {},
-                onPercentageClicked = {},
-                onPlusMinusClicked = {},
-                onDecimalClicked = {},
-                onEqualsClicked = {}
+                onClearClick = {},
+                onOperatorClick = {},
+                onNumberClick = {},
+                onPercentageClick = {},
+                onPlusMinusClick = {},
+                onDecimalClick = {},
+                onEqualsClick = {},
             )
         }
     }

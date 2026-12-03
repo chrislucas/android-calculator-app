@@ -1,0 +1,106 @@
+# build-logic: qualidade de código
+
+O `build-logic/` é um *included build* (`settings.gradle.kts` → `pluginManagement { includeBuild("build-logic") }`)
+com os **convention plugins** de qualidade. A configuração de ferramenta fica num lugar só, e cada módulo apenas aplica os plugins pelo catálogo:
+
+```kotlin
+// app/build.gradle.kts (e todo módulo novo)
+plugins {
+    alias(libs.plugins.persistentcalculator.code.quality)
+    alias(libs.plugins.persistentcalculator.android.lint)     // só em módulo Android
+    alias(libs.plugins.persistentcalculator.android.coverage) // só em módulo Android
+}
+```
+
+As versões vêm de `gradle/libs.versions.toml`, que o `build-logic` também lê. Nenhum `build.gradle.kts` tem versão literal de ferramenta de qualidade.
+
+## Plugins
+
+| Plugin | O que aplica |
+|---|---|
+| `persistentcalculator.code.quality` | **detekt** (`dev.detekt`, 2.0 alpha: a 1.23.x não entende Kotlin 2.2) com `config/detekt/detekt.yml` sobre o padrão, e `config/detekt/baseline.xml` se existir. Analisa `src/` inteiro (main, test e androidTest). **ktlint** (`org.jlleitschuh.gradle.ktlint`) no estilo `android_studio`, com as regras de Compose (`io.nlopez.compose.rules:ktlint`). **Avisos do Kotlin como erro** por propriedade. Registra a tarefa `qualityCheck`. |
+| `persistentcalculator.android.lint` | Bloco `lint` dos módulos Android: `abortOnError`, `checkDependencies`, relatórios HTML/XML/SARIF, `config/lint/lint.xml` e `warningsAsErrors` por propriedade. Desliga as regras que dependem da data/rede (`NewerVersionAvailable`, `GradleDependency`, `AndroidGradlePluginVersion`), porque as atualizações chegam pelo Dependabot. Liga `lintDebug` ao `qualityCheck`. |
+| `persistentcalculator.android.coverage` | JaCoCo nos testes unitários `debug` (`enableUnitTestCoverage`). Registra `jacocoDebugUnitTestReport` (HTML + XML, sem classes geradas: `R`, `BuildConfig`, `ComposableSingletons`, `*Preview*`, `*_Impl` do Room, `$serializer`, módulos Koin) e `jacocoDebugCoverageVerification`. |
+
+O estilo (indentação, imports, vírgula final, tamanho de linha de 140, imports sem uso) é do **ktlint**, configurado no `.editorconfig`. Ele cobre o `app`, os `.kts` da raiz (a raiz aplica `persistentcalculator.code.quality`) e o `build-logic` (plugin ktlint aplicado direto; o `ktlintCheck`/`ktlintFormat` da raiz dependem dos dele). As regras equivalentes do detekt ficam desligadas para não haver duplicação.
+
+## Tarefas
+
+| Comando | Para quê |
+|---|---|
+| `./gradlew qualityCheck` | ktlint + detekt + `lintDebug`: o mesmo que o job `quality` da CI. |
+| `./gradlew ktlintFormat` | Corrige o estilo automaticamente. Rode antes de `qualityCheck`. |
+| `./gradlew detekt` | Só a análise estática. Relatórios em `app/build/reports/detekt/`. |
+| `./gradlew detektBaseline` | Regrava `config/detekt/baseline.xml` com os achados atuais. **Só para código legado** a ser apagado; achado novo se corrige. |
+| `./gradlew :app:lintDebug` | Android Lint. Relatório em `app/build/reports/lint-results-debug.html`. |
+| `./gradlew jacocoDebugUnitTestReport` | Roda `testDebugUnitTest` e gera `app/build/reports/jacoco/jacocoDebugUnitTestReport/html/index.html`. |
+| `./gradlew jacocoDebugCoverageVerification` | Reprova se a cobertura de linhas ficar abaixo de `quality.minLineCoverage`. |
+
+Verificação completa antes de um PR: `./gradlew ktlintCheck detekt testDebugUnitTest :app:assembleDebug :app:lintDebug`.
+
+## Propriedades (`gradle.properties` ou `-P`)
+
+| Propriedade | Padrão | Efeito |
+|---|---|---|
+| `quality.ignoreFailures` | `false` | `true`: ktlint e detekt relatam, mas não reprovam. Só para adoção gradual ou investigação. |
+| `quality.warningsAsErrors` | `false` (a spec 01 liga) | `true`: qualquer aviso do compilador Kotlin reprova (`allWarningsAsErrors`). |
+| `quality.lintWarningsAsErrors` | `false` (a spec 01 liga) | `true`: qualquer aviso do Android Lint reprova. |
+| `quality.minLineCoverage` | `0.0` | Cobertura mínima de linhas (0.0 a 1.0) para `jacocoDebugCoverageVerification`. |
+
+## Baseline do detekt
+
+`config/detekt/baseline.xml` é o **único** baseline. Hoje ele lista 2 achados em stubs do WIP (`domain/model/Operation.kt` e `data/storage/OperationKeyValueStorage.kt`) que a spec 01 apaga. Quando ela apagar os stubs, o baseline deve ficar vazio e ser removido.
+
+## Hooks (obrigatórios neste projeto)
+
+```bash
+PersistentCalculator/scripts/setup-git-hooks.sh   # git config core.hooksPath PersistentCalculator/.githooks
+```
+
+Como a CI só roda no PR da `epic/calculadora-final` para a `main` (ver abaixo), **os hooks são a verificação dos PRs das specs**. Não use `--no-verify`.
+
+**`.githooks/pre-commit`**: verificação rápida a cada commit.
+- Se nenhum `.kt`/`.kts` de `PersistentCalculator/` estiver staged, sai na hora, sem chamar o Gradle.
+- Caso contrário, tira temporariamente as mudanças **não staged** da árvore, roda `ktlintFormat` e `detekt`, re-adiciona os arquivos staged (formatados) e devolve as mudanças não staged. Assim só o conteúdo staged é formatado e commitado, inclusive com `git add -p`. Se falhar, aborta o commit.
+- Se a devolução das mudanças não staged conflitar com a formatação, o diff fica salvo em `.git/pre-commit-unstaged.diff`; aplique com `git apply --3way`, resolva e apague o arquivo. Enquanto ele existir, o hook recusa novos commits, para não sobrescrever esse trabalho.
+- Não há filtro por arquivo: o `ktlintFormat` do ktlint-gradle 14.x ignora filtros e formata o projeto inteiro.
+
+**`.githooks/pre-push`**: a mesma verificação da CI, antes de qualquer push.
+1. Pula se os commits enviados só mexem em `.md`, `.kiro/` ou `docs/`.
+2. Recusa se houver mudança não commitada em `PersistentCalculator/`: a verificação rodaria em código diferente do enviado.
+3. Roda `ktlintFormat`. Se algum arquivo mudar, para o push e pede o commit da correção (`git commit -am "style: ktlintFormat"`).
+4. Roda `qualityCheck testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug`. Se falhar, o push não acontece; relatórios em `app/build/reports/`.
+
+## Branches, CI e Dependabot
+
+- **Branches:** cada spec sai de `epic/calculadora-final` e abre PR **contra ela**. A `main` recebe só o PR final da epic.
+- **CI:** `.github/workflows/ci-validation.yml`, na raiz do repositório git, roda **só** em PR para a `main` e manualmente (`workflow_dispatch`). É um projeto de estudo, então a ideia é economizar CI.
+  - Job `quality`: `qualityCheck`.
+  - Job `build`: `testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug`.
+  - Os dois usam JDK 21 e `gradle/actions/setup-gradle`, e publicam os relatórios como artefato mesmo em falha.
+- **Dependabot:** `.github/dependabot.yml` faz atualização semanal do catálogo, do wrapper e das actions, com grupos `kotlin`, `androidx`, `quality` e `test`. Os PRs vão para a epic (`target-branch`), então não disparam CI: verifique localmente antes do merge. O Dependabot só lê esse arquivo quando ele estiver na branch padrão (`main`).
+
+## Adicionar um módulo novo
+
+1. `include(":novo")` em `settings.gradle.kts`.
+2. No `build.gradle.kts` do módulo, aplicar `persistentcalculator.code.quality`. Se for Android, aplicar também `.android.lint` e `.android.coverage`.
+3. Nada mais: config do detekt, `.editorconfig`, `lint.xml` e propriedades são compartilhados. O `qualityCheck` da raiz (`./gradlew qualityCheck`) roda em todos os módulos que aplicam o plugin.
+
+## Arquivos
+
+```text
+build-logic/
+├── settings.gradle.kts            # lê ../gradle/libs.versions.toml
+└── convention/
+    ├── build.gradle.kts           # registra os três plugins
+    └── src/main/kotlin/
+        ├── CodeQualityConventionPlugin.kt
+        ├── AndroidLintConventionPlugin.kt
+        ├── AndroidCoverageConventionPlugin.kt
+        └── com/br/persistentcalculator/buildlogic/{QualityProperties,ProjectExtensions}.kt
+config/detekt/{detekt.yml,baseline.xml}
+config/lint/lint.xml
+.editorconfig
+.githooks/{pre-commit,pre-push}
+scripts/setup-git-hooks.sh
+```

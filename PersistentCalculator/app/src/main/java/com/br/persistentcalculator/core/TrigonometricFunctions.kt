@@ -1,6 +1,5 @@
 package com.br.persistentcalculator.core
 
-import java.math.BigDecimal
 import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan
@@ -24,5 +23,4 @@ object TrigonometricFunctions {
     fun arcTangent(x: Double): Double = atan(x)
 
     fun arcTangent(y: Double, x: Double): Double = atan2(y, x)
-
 }

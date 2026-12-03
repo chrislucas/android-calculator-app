@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+.kotlin/
+/build-logic/build
+/build-logic/.gradle
+/build-logic/.kotlin
+/build-logic/convention/build

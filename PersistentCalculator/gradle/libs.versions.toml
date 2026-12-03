@@ -1,5 +1,5 @@
 [versions]
-agp = "9.2.0-alpha08"
+agp = "9.2.1"
 coreKtx = "1.18.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
@@ -9,6 +9,12 @@ activityCompose = "1.13.0"
 kotlin = "2.2.10"
 composeBom = "2026.02.01"
 junitJupiter = "5.14.0"
+# Qualidade (build-logic, spec 00)
+detekt = "2.0.0-alpha.7"     # dev.detekt: a 1.23.x embute o compilador Kotlin 2.0 e não entende sintaxe nova
+ktlint = "1.8.0"             # motor do ktlint
+ktlintGradle = "14.2.0"      # plugin org.jlleitschuh.gradle.ktlint
+composeRules = "0.6.10"      # regras de Compose para o ktlint (io.nlopez.compose.rules)
+jacoco = "0.8.16"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -26,8 +32,18 @@ androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junitJupiter" }
+# build-logic
+android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
+kotlin-gradlePluginApi = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin-api", version.ref = "kotlin" }
+detekt-gradlePlugin = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
+ktlint-gradlePlugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle", version.ref = "ktlintGradle" }
+compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", version.ref = "composeRules" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-
+# Convention plugins do build-logic (versão vem do build incluído)
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" } # build-logic e raiz (o :app usa o convention plugin)
+persistentcalculator-code-quality = { id = "persistentcalculator.code.quality" }
+persistentcalculator-android-lint = { id = "persistentcalculator.android.lint" }
+persistentcalculator-android-coverage = { id = "persistentcalculator.android.coverage" }

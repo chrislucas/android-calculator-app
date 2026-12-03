@@ -20,11 +20,9 @@ object ArithmeticEngine {
 
     fun modulo(a: BigDecimal, b: BigDecimal): BigDecimal = a.remainder(b)
 
-    fun power(a: BigDecimal, b: BigDecimal): BigDecimal {
-        return a.toDouble().let { base ->
-            b.toDouble().let { exponent ->
-                Math.pow(base, exponent).toBigDecimal().setScale(DEFAULT_SCALE, RoundingMode.HALF_UP).stripTrailingZeros()
-            }
+    fun power(a: BigDecimal, b: BigDecimal): BigDecimal = a.toDouble().let { base ->
+        b.toDouble().let { exponent ->
+            Math.pow(base, exponent).toBigDecimal().setScale(DEFAULT_SCALE, RoundingMode.HALF_UP).stripTrailingZeros()
         }
     }
 }

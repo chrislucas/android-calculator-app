@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Severidades do Android Lint (lido por persistentcalculator.android.lint). Começa mínimo. -->
+<lint>
+  <!-- Strings visíveis precisam existir em en e pt-BR. -->
+  <issue id="MissingTranslation" severity="error" />
+  <issue id="HardcodedText" severity="error" />
+</lint>

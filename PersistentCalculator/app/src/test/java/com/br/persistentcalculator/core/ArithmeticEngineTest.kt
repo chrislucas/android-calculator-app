@@ -1,8 +1,8 @@
 package com.br.persistentcalculator.core
 
+import java.math.BigDecimal
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.math.BigDecimal
 
 class ArithmeticEngineTest {
 
