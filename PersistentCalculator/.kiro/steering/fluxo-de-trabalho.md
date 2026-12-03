@@ -39,7 +39,7 @@ Motor de expressões (02, 09), motor de gráficos (10), helpers de domínio e Us
 
 ## 3. Review do PR
 
-- Pedir o review do Copilot quando houver cota. Avaliar cada apontamento; corrigir os procedentes (com teste quando couber) e registrar na seção "Revisão e correções" do PR, inclusive os recusados com o motivo.
+- Review do Copilot **só com autorização do autor**: perguntar antes de pedir, a cada PR (a autorização não vale para o PR seguinte). Avaliar cada apontamento; corrigir os procedentes (com teste quando couber) e registrar na seção "Revisão e correções" do PR, inclusive os recusados com o motivo.
 - PR de **bug** traz: Sintoma, Causa raiz, Correção, Verificação.
 
 ## 4. Paralelização

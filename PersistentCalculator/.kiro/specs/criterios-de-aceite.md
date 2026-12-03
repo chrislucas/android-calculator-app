@@ -56,7 +56,7 @@ Copie este checklist para o corpo do PR, na seção "Critérios gerais".
 - [ ] Uma branch → **um** PR contra `main`; sem push em `main`, sem merge.
 - [ ] Antes do PR: `git fetch && git rebase origin/main`; nenhum marcador de conflito em nenhum commit; nenhuma string/tag duplicada.
 - [ ] CI verde no **último** commit.
-- [ ] Review do Copilot pedido e apontamentos tratados na seção "Revisão e correções" (ou registro de que não houve revisão).
+- [ ] Review do Copilot pedido **somente se o autor autorizou**, e apontamentos tratados na seção "Revisão e correções" (ou registro de que não houve revisão).
 
 ## Modelo de corpo de PR
 

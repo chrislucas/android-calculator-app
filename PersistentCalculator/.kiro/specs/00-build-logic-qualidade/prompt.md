@@ -13,7 +13,7 @@ Execute a spec **Build-logic e fundamentos de qualidade** do projeto PersistentC
 5. **Versões**: pesquise as versões estáveis atuais (web) de detekt, ktlint, ktlint-gradle, compose-rules e JaCoCo em vez de assumir; siga a decisão D1 do design para o detekt e registre a versão escolhida e o motivo.
 6. **Verifique** ao final: `./gradlew qualityCheck testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug --rerun-tasks` → BUILD SUCCESSFUL, duas vezes. Não diga que terminou sem ter rodado.
 7. **Atualize `.kiro/specs/ordem-de-execucao.md`** §6 (status, data, branch/PR, desvios) e o histórico, se algo diferiu.
-8. **Abra UM PR** (push da branch + `gh pr create` contra `main`) só com todos os critérios de aceite marcados e a CI verde. O corpo segue o modelo de `criterios-de-aceite.md` e traz as saídas dos testes da trava (task 12). Peça o review do Copilot.
+8. **Abra UM PR** (push da branch + `gh pr create` contra `main`) só com todos os critérios de aceite marcados e a CI verde. O corpo segue o modelo de `criterios-de-aceite.md` e traz as saídas dos testes da trava (task 12). **Não** peça o review do Copilot por conta própria: pergunte ao autor antes.
 9. **Relatório final** (curto): o que foi feito por requisito, versões escolhidas, resultado da verificação, entradas do baseline, o que não pôde ser verificado e desvios do design.
 
 Observações específicas desta spec: os nomes de classes do detekt 2.0 mudam entre alphas, confira a API da versão escolhida. Valide que o relatório do JaCoCo não sai vazio (os caminhos de intermediários do AGP 9 mudam). Use a skill `agp-9-upgrade` se o AGP 9 atrapalhar algum plugin.
