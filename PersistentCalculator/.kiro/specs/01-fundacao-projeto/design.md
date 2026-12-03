@@ -149,7 +149,7 @@ fun <T> CollectEffects(effects: Flow<T>, onEffect: suspend (T) -> Unit) {
 ```kotlin
 // feature/calculator/navigation/CalculatorNavigation.kt
 fun NavGraphBuilder.calculatorDestination(onNavigateToHistory: () -> Unit, onNavigateToGraph: () -> Unit) {
-    composable<CalculatorRoute> { CalculatorScreen(onHistoryClicked = onNavigateToHistory, onGraphClicked = onNavigateToGraph) }
+    composable<CalculatorRoute> { CalculatorScreen(onHistoryClick = onNavigateToHistory, onGraphClick = onNavigateToGraph) }
 }
 ```
 
