@@ -18,8 +18,10 @@ As versões vêm de `gradle/libs.versions.toml`, que o `build-logic` também lê
 
 | Plugin | O que aplica |
 |---|---|
-| `persistentcalculator.code.quality` | **detekt** (`dev.detekt`, 2.0 alpha: a 1.23.x não entende Kotlin 2.2) com `config/detekt/detekt.yml` sobre o padrão, e `config/detekt/baseline.xml` se existir. Analisa `src/` inteiro (main, test e androidTest). **ktlint** (`org.jlleitschuh.gradle.ktlint`) no estilo `android_studio`, com as regras de Compose (`io.nlopez.compose.rules:ktlint`). **Avisos do Kotlin como erro** por propriedade. Registra a tarefa `qualityCheck`. |
-| `persistentcalculator.android.lint` | Bloco `lint` dos módulos Android: `abortOnError`, `checkDependencies`, relatórios HTML/XML/SARIF, `config/lint/lint.xml` e `warningsAsErrors` por propriedade. Desliga as regras que dependem da data/rede (`NewerVersionAvailable`, `GradleDependency`, `AndroidGradlePluginVersion`), porque as atualizações chegam pelo Dependabot. Liga `lintDebug` ao `qualityCheck`. |
+| `persistentcalculator.android.application` | `com.android.application` + os três plugins de qualidade abaixo. `compileSdk`/`minSdk`/`targetSdk` do catálogo (`[versions]`), Java 17, `testOptions.unitTests` com recursos Android e valores padrão (Robolectric). |
+| `persistentcalculator.android.compose` | Compilador Compose (`org.jetbrains.kotlin.plugin.compose`), `buildFeatures.compose`, BOM e as dependências base de UI, tooling e teste de Compose. |
+| `persistentcalculator.code.quality` | **detekt** (`dev.detekt`, 2.0 alpha: a 1.23.x não entende o Kotlin 2.x atual) com `config/detekt/detekt.yml` sobre o padrão, e `config/detekt/baseline.xml` se existir. Analisa `src/` inteiro (main, test e androidTest). **ktlint** (`org.jlleitschuh.gradle.ktlint`) no estilo `android_studio`, com as regras de Compose (`io.nlopez.compose.rules:ktlint`). **Avisos do Kotlin como erro** por propriedade. Registra a tarefa `qualityCheck`. |
+| `persistentcalculator.android.lint` | Bloco `lint` dos módulos Android: `abortOnError`, `checkDependencies`, relatórios HTML/XML/SARIF, `config/lint/lint.xml` e `warningsAsErrors` por propriedade. Desliga as regras que dependem da data/rede (`NewerVersionAvailable`, `GradleDependency`, `AndroidGradlePluginVersion`, `OldTargetApi`), porque as atualizações chegam pelo Dependabot e subir o `targetSdk` é decisão explícita, não algo que quebra o build quando sai SDK novo. Liga `lintDebug` ao `qualityCheck`. |
 | `persistentcalculator.android.coverage` | JaCoCo nos testes unitários `debug` (`enableUnitTestCoverage`). Registra `jacocoDebugUnitTestReport` (HTML + XML, sem classes geradas: `R`, `BuildConfig`, `ComposableSingletons`, `*Preview*`, `*_Impl` do Room, `$serializer`, módulos Koin) e `jacocoDebugCoverageVerification`. |
 
 O estilo (indentação, imports, vírgula final, tamanho de linha de 140, imports sem uso) é do **ktlint**, configurado no `.editorconfig`. Ele cobre o `app`, os `.kts` da raiz (a raiz aplica `persistentcalculator.code.quality`) e o `build-logic` (plugin ktlint aplicado direto; o `ktlintCheck`/`ktlintFormat` da raiz dependem dos dele). As regras equivalentes do detekt ficam desligadas para não haver duplicação.
@@ -43,13 +45,13 @@ Verificação completa antes de um PR: `./gradlew ktlintCheck detekt testDebugUn
 | Propriedade | Padrão | Efeito |
 |---|---|---|
 | `quality.ignoreFailures` | `false` | `true`: ktlint e detekt relatam, mas não reprovam. Só para adoção gradual ou investigação. |
-| `quality.warningsAsErrors` | `false` (a spec 01 liga) | `true`: qualquer aviso do compilador Kotlin reprova (`allWarningsAsErrors`). |
-| `quality.lintWarningsAsErrors` | `false` (a spec 01 liga) | `true`: qualquer aviso do Android Lint reprova. |
+| `quality.warningsAsErrors` | `false` no plugin; `true` no projeto desde a spec 01 | `true`: qualquer aviso do compilador Kotlin reprova (`allWarningsAsErrors`). |
+| `quality.lintWarningsAsErrors` | `false` no plugin; `true` no projeto desde a spec 01 | `true`: qualquer aviso do Android Lint reprova. |
 | `quality.minLineCoverage` | `0.0` | Cobertura mínima de linhas (0.0 a 1.0) para `jacocoDebugCoverageVerification`. |
 
 ## Baseline do detekt
 
-`config/detekt/baseline.xml` é o **único** baseline. Hoje ele lista 2 achados em stubs do WIP (`domain/model/Operation.kt` e `data/storage/OperationKeyValueStorage.kt`) que a spec 01 apaga. Quando ela apagar os stubs, o baseline deve ficar vazio e ser removido.
+Não há baseline: a spec 01 apagou os stubs que o motivavam e removeu `config/detekt/baseline.xml`. O plugin só lê esse arquivo se ele existir; achado novo se corrige na causa, não vai para baseline.
 
 ## Hooks (obrigatórios neste projeto)
 

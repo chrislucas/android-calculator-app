@@ -1,8 +1,0 @@
-<?xml version="1.0" ?>
-<SmellBaseline>
-  <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>EmptyFunctionBlock:OperationKeyValueStorage.kt:OperationKeyValueStorage${ }</ID>
-    <ID>FunctionOnlyReturningConstant:Operation.kt:Operation$private fun fromInfixToPostFix: String</ID>
-  </CurrentIssues>
-</SmellBaseline>

@@ -35,6 +35,14 @@ ktlint {
 
 gradlePlugin {
     plugins {
+        register("androidApplication") {
+            id = "persistentcalculator.android.application"
+            implementationClass = "AndroidApplicationConventionPlugin"
+        }
+        register("androidCompose") {
+            id = "persistentcalculator.android.compose"
+            implementationClass = "AndroidComposeConventionPlugin"
+        }
         register("codeQuality") {
             id = "persistentcalculator.code.quality"
             implementationClass = "CodeQualityConventionPlugin"

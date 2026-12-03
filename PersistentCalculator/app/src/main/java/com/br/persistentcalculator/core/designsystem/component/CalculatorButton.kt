@@ -1,0 +1,176 @@
+package com.br.persistentcalculator.core.designsystem.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.br.persistentcalculator.R
+import com.br.persistentcalculator.core.designsystem.theme.ButtonBackground
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
+import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+
+@Composable
+fun CalculatorButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    style: TextStyle = TextStyle(
+        background = ButtonBackground,
+        color = Color.White,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Medium,
+    ),
+    contentDescription: String? = null,
+) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(
+                if (style.background != Color.Unspecified) {
+                    style.background
+                } else {
+                    ButtonBackground
+                },
+            )
+            .clickable(onClick = onClick)
+            .semantics {
+                this.role = Role.Button
+                if (contentDescription != null) {
+                    this.contentDescription = contentDescription
+                }
+            }
+            .padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = style.copy(background = Color.Unspecified),
+        )
+    }
+}
+
+@Composable
+fun <T> CalculatorButton(
+    text: String,
+    onClick: (T) -> Unit,
+    param: T,
+    modifier: Modifier = Modifier,
+    style: TextStyle = TextStyle(
+        background = ButtonBackground,
+        color = Color.White,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Medium,
+    ),
+    contentDescription: String? = null,
+) {
+    CalculatorButton(
+        text = text,
+        onClick = { onClick(param) },
+        modifier = modifier,
+        style = style,
+        contentDescription = contentDescription,
+    )
+}
+
+@Composable
+fun CalculatorIconButton(
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    backgroundColor: Color = ButtonBackground,
+    contentDescription: String? = null,
+) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(backgroundColor)
+            .clickable(onClick = onClick)
+            .semantics {
+                this.role = Role.Button
+                if (contentDescription != null) {
+                    this.contentDescription = contentDescription
+                }
+            }
+            .padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        icon()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CalculatorButtonNumberPreview() {
+    PersistentCalculatorTheme {
+        CalculatorButton(
+            text = "7",
+            onClick = {},
+            style = TextStyle(
+                background = ButtonBackground,
+                color = Color.White,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium,
+            ),
+            modifier = Modifier.size(64.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CalculatorButtonOperatorPreview() {
+    PersistentCalculatorTheme {
+        CalculatorButton(
+            text = "+",
+            onClick = {},
+            style = TextStyle(
+                background = ButtonBackground,
+                color = CalculatorPurple,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Medium,
+            ),
+            modifier = Modifier.size(64.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun CalculatorIconButtonPreview() {
+    PersistentCalculatorTheme {
+        CalculatorIconButton(
+            icon = {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_backspace),
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp),
+                )
+            },
+            onClick = {},
+            backgroundColor = ButtonBackground,
+            contentDescription = stringResource(R.string.backspace),
+            modifier = Modifier.size(64.dp),
+        )
+    }
+}

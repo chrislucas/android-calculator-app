@@ -104,8 +104,8 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 
 | Spec | Status | Concluída em | Branch / PR | Desvios e descobertas |
 |---|---|---|---|---|
-| 00 | concluída (aguardando merge) | 2026-12-03 | `chore/00-build-logic-qualidade` / PR #1 | detekt 2.0.0-alpha.7, ktlint 1.8.0, compose-rules 0.6.10, JaCoCo 0.8.16. `SplashScreen.kt` vazio apagado já na 00 (regra `no-empty-file`). Callbacks de Compose renomeados para `onXxxClick` (compose-rules). Baseline do detekt com 2 entradas (stubs `Operation.kt` e `OperationKeyValueStorage.kt`, apagados na 01). Descoberta para a 01: o compilador K2 não emite aviso de variável não usada; para testar `warningsAsErrors`, use API `@Deprecated` |
-| 01 | pendente | | | |
+| 00 | mergeada | 2026-12-03 | `chore/00-build-logic-qualidade` / PR #1 | detekt 2.0.0-alpha.7, ktlint 1.8.0, compose-rules 0.6.10, JaCoCo 0.8.16. `SplashScreen.kt` vazio apagado já na 00 (regra `no-empty-file`). Callbacks de Compose renomeados para `onXxxClick` (compose-rules). Baseline do detekt com 2 entradas (stubs `Operation.kt` e `OperationKeyValueStorage.kt`, apagados na 01). Descoberta para a 01: o compilador K2 não emite aviso de variável não usada; para testar `warningsAsErrors`, use API `@Deprecated` |
+| 01 | concluída (aguardando merge) | 2026-12-03 | `feat/01-fundacao-projeto` / PR #2 | **Kotlin 2.2.10 → 2.5.0 e compileSdk 36.1 → 37** (decisão do autor no risco D1): serialization 1.13/coroutines 1.11/Koin 4.2 exigem Kotlin ≥ 2.4, Navigation 2.10/Lifecycle 2.11 exigem compileSdk 37; `targetSdk` segue 36 e `OldTargetApi` entrou nas regras dependentes da data. `colors.xml` do template e `locales_config.xml` manual removidos (Lint `UnusedResources` com a trava ligada; o `generateLocaleConfig` gera o locale config). `calculatorDestination` recebe só `onNavigateToHistory`: a tela atual não tem botão de gráfico (a spec 03 troca a régua por ele). `DisplayOperation` ganhou arquivo próprio em `presentation/component`. Descoberta: com `allWarningsAsErrors`, `setMain`/`resetMain` exigem `@OptIn(ExperimentalCoroutinesApi)` e o K2 avisa retorno não usado de `runCatching` |
 | 02 | pendente | | | |
 | 03 | pendente | | | |
 | 04 | pendente | | | |
@@ -127,6 +127,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-03 | Kotlin 2.5.0 e compileSdk 37 a partir da spec 01 (`targetSdk` 36) | Versões estáveis atuais das bibliotecas exigem; decisão do autor |
 | 2026-12-03 | Specs mergeadas em `epic/calculadora-final` (branch a partir dela, PR contra ela); CI só no PR da epic para a `main`; verificação local obrigatória pelo `.githooks/pre-push` | Projeto de estudo: economizar CI |
 | 2026-12-03 | Koin no lugar de Hilt (imagem `docs/arch_android.jpeg` editada); UseCase só para regra compartilhada entre ViewModels. Todas as specs revistas: nenhum UseCase previsto; ViewModels usam repositórios e classes de domínio direto; risco KSP × AGP 9 passa da 01 para a 05 | Decisão do autor |
 | 2026-12-03 | Versão inicial: 13 specs (00–12), steering `produto.md`, `arquitetura.md`, `fluxo-de-trabalho.md` | Plano da calculadora persistente com gráficos, qualidade primeiro |

@@ -47,7 +47,16 @@ class AndroidLintConventionPlugin : Plugin<Project> {
     private companion object {
         const val LINT_CONFIG = "config/lint/lint.xml"
 
-        /** O resultado destas regras muda com a data e a rede, não com o código. */
-        val DATE_DEPENDENT_CHECKS = setOf("NewerVersionAvailable", "GradleDependency", "AndroidGradlePluginVersion")
+        /**
+         * O resultado destas regras muda com a data e a rede, não com o código. `OldTargetApi` entra aqui
+         * porque dispara sempre que sai um SDK novo: subir o `targetSdk` é decisão explícita (mudanças
+         * de comportamento), não algo que deva quebrar o build.
+         */
+        val DATE_DEPENDENT_CHECKS = setOf(
+            "NewerVersionAvailable",
+            "GradleDependency",
+            "AndroidGradlePluginVersion",
+            "OldTargetApi",
+        )
     }
 }
