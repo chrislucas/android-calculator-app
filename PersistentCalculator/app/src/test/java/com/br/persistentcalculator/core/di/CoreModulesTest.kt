@@ -3,7 +3,10 @@ package com.br.persistentcalculator.core.di
 import com.br.persistentcalculator.core.common.DispatcherNames
 import com.br.persistentcalculator.core.common.IdProvider
 import com.br.persistentcalculator.core.common.TimeProvider
+import com.br.persistentcalculator.core.expression.ExpressionEngine
+import com.br.persistentcalculator.core.expression.model.ExpressionResult
 import com.br.persistentcalculator.core.testing.MainDispatcherRule
+import java.math.BigDecimal
 import java.util.UUID
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -52,6 +55,14 @@ class CoreModulesTest : KoinTest {
 
         assertNotEquals(first, second)
         assertEquals(UUID_V4, UUID.fromString(first).version())
+    }
+
+    @Test
+    fun `given core modules when expression engine is resolved then it is a single working instance`() {
+        val engine = get<ExpressionEngine>()
+
+        assertSame(engine, get<ExpressionEngine>())
+        assertEquals(ExpressionResult.Success(BigDecimal("14")), engine.evaluate("2+3*4"))
     }
 
     private companion object {

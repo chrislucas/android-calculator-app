@@ -54,7 +54,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v6
       - name: Testes unitários, cobertura e APK debug
-        run: ./gradlew testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug --stacktrace
+        run: ./gradlew testDebugUnitTest jacocoDebugCoverageVerification :app:assembleDebug --stacktrace
       - name: Relatórios de teste e cobertura
         if: always()
         uses: actions/upload-artifact@v7

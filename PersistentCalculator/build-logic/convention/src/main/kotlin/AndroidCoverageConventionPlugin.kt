@@ -1,6 +1,7 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
+import com.br.persistentcalculator.buildlogic.CoverageExtension
 import com.br.persistentcalculator.buildlogic.QualityProperties
 import com.br.persistentcalculator.buildlogic.doubleProperty
 import com.br.persistentcalculator.buildlogic.libs
@@ -9,6 +10,7 @@ import java.math.BigDecimal
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.create
 import org.gradle.kotlin.dsl.register
 import org.gradle.testing.jacoco.plugins.JacocoPluginExtension
 import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
@@ -20,11 +22,13 @@ import org.gradle.testing.jacoco.tasks.JacocoReport
  * Liga a instrumentação JaCoCo dos testes unitários do build type `debug` e registra:
  *  - `jacocoDebugUnitTestReport`: relatório HTML/XML de `testDebugUnitTest`, sem classes geradas;
  *  - `jacocoDebugCoverageVerification`: reprova se a cobertura de linhas ficar abaixo de
- *    `quality.minLineCoverage` (0.0 a 1.0; padrão 0.0, ou seja, só mede).
+ *    `quality.minLineCoverage` (0.0 a 1.0; padrão 0.0, ou seja, só mede) ou abaixo do mínimo de algum pacote
+ *    declarado em `coverageRules { packageLineCoverage.put("pacote*", 0.90) }` ([CoverageExtension]).
  */
 class AndroidCoverageConventionPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
         pluginManager.apply("jacoco")
+        val coverageRules = extensions.create<CoverageExtension>("coverageRules")
         val jacocoVersion = libs.version("jacoco")
         extensions.configure<JacocoPluginExtension> { toolVersion = jacocoVersion }
 
@@ -63,7 +67,7 @@ class AndroidCoverageConventionPlugin : Plugin<Project> {
         val minLineCoverage = doubleProperty(QualityProperties.MIN_LINE_COVERAGE, default = 0.0)
         tasks.register<JacocoCoverageVerification>("jacocoDebugCoverageVerification") {
             group = "verification"
-            description = "Reprova se a cobertura de linhas ficar abaixo de quality.minLineCoverage."
+            description = "Reprova se a cobertura de linhas ficar abaixo de quality.minLineCoverage ou das coverageRules."
             dependsOn(report)
             classDirectories.from(classes)
             sourceDirectories.from(sources)
@@ -74,6 +78,17 @@ class AndroidCoverageConventionPlugin : Plugin<Project> {
                         counter = "LINE"
                         value = "COVEREDRATIO"
                         minimum = BigDecimal.valueOf(minLineCoverage)
+                    }
+                }
+                coverageRules.packageLineCoverage.get().forEach { (pattern, minimum) ->
+                    rule {
+                        element = "PACKAGE"
+                        includes = listOf(pattern)
+                        limit {
+                            counter = "LINE"
+                            value = "COVEREDRATIO"
+                            this.minimum = BigDecimal.valueOf(minimum)
+                        }
                     }
                 }
             }

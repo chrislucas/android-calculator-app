@@ -22,7 +22,7 @@ As versões vêm de `gradle/libs.versions.toml`, que o `build-logic` também lê
 | `persistentcalculator.android.compose` | Compilador Compose (`org.jetbrains.kotlin.plugin.compose`), `buildFeatures.compose`, BOM e as dependências base de UI, tooling e teste de Compose. |
 | `persistentcalculator.code.quality` | **detekt** (`dev.detekt`, 2.0 alpha: a 1.23.x não entende o Kotlin 2.x atual) com `config/detekt/detekt.yml` sobre o padrão, e `config/detekt/baseline.xml` se existir. Analisa `src/` inteiro (main, test e androidTest). **ktlint** (`org.jlleitschuh.gradle.ktlint`) no estilo `android_studio`, com as regras de Compose (`io.nlopez.compose.rules:ktlint`). **Avisos do Kotlin como erro** por propriedade. Registra a tarefa `qualityCheck`. |
 | `persistentcalculator.android.lint` | Bloco `lint` dos módulos Android: `abortOnError`, `checkDependencies`, relatórios HTML/XML/SARIF, `config/lint/lint.xml` e `warningsAsErrors` por propriedade. Desliga as regras que dependem da data/rede (`NewerVersionAvailable`, `GradleDependency`, `AndroidGradlePluginVersion`, `OldTargetApi`), porque as atualizações chegam pelo Dependabot e subir o `targetSdk` é decisão explícita, não algo que quebra o build quando sai SDK novo. Liga `lintDebug` ao `qualityCheck`. |
-| `persistentcalculator.android.coverage` | JaCoCo nos testes unitários `debug` (`enableUnitTestCoverage`). Registra `jacocoDebugUnitTestReport` (HTML + XML, sem classes geradas: `R`, `BuildConfig`, `ComposableSingletons`, `*Preview*`, `*_Impl` do Room, `$serializer`, módulos Koin) e `jacocoDebugCoverageVerification`. |
+| `persistentcalculator.android.coverage` | JaCoCo nos testes unitários `debug` (`enableUnitTestCoverage`). Registra `jacocoDebugUnitTestReport` (HTML + XML, sem classes geradas: `R`, `BuildConfig`, `ComposableSingletons`, `*Preview*`, `*_Impl` do Room, `$serializer`, módulos Koin) e `jacocoDebugCoverageVerification`. Regras por pacote na extensão `coverageRules { packageLineCoverage.put("pacote*", 0.90) }` (cada pacote que casar precisa do mínimo sozinho). |
 
 O estilo (indentação, imports, vírgula final, tamanho de linha de 140, imports sem uso) é do **ktlint**, configurado no `.editorconfig`. Ele cobre o `app`, os `.kts` da raiz (a raiz aplica `persistentcalculator.code.quality`) e o `build-logic` (plugin ktlint aplicado direto; o `ktlintCheck`/`ktlintFormat` da raiz dependem dos dele). As regras equivalentes do detekt ficam desligadas para não haver duplicação.
 
@@ -36,7 +36,7 @@ O estilo (indentação, imports, vírgula final, tamanho de linha de 140, import
 | `./gradlew detektBaseline` | Regrava `config/detekt/baseline.xml` com os achados atuais. **Só para código legado** a ser apagado; achado novo se corrige. |
 | `./gradlew :app:lintDebug` | Android Lint. Relatório em `app/build/reports/lint-results-debug.html`. |
 | `./gradlew jacocoDebugUnitTestReport` | Roda `testDebugUnitTest` e gera `app/build/reports/jacoco/jacocoDebugUnitTestReport/html/index.html`. |
-| `./gradlew jacocoDebugCoverageVerification` | Reprova se a cobertura de linhas ficar abaixo de `quality.minLineCoverage`. |
+| `./gradlew jacocoDebugCoverageVerification` | Gera o relatório e reprova se a cobertura de linhas ficar abaixo de `quality.minLineCoverage` ou do mínimo de algum pacote em `coverageRules` (hoje: `core.expression*` ≥ 90%, spec 02). Roda no pre-push e na CI. |
 
 Verificação completa antes de um PR: `./gradlew ktlintCheck detekt testDebugUnitTest :app:assembleDebug :app:lintDebug`.
 
@@ -71,14 +71,14 @@ Como a CI só roda no PR da `epic/calculadora-final` para a `main` (ver abaixo),
 1. Pula se os commits enviados só mexem em `.md`, `.kiro/` ou `docs/`.
 2. Recusa se houver mudança não commitada em `PersistentCalculator/`: a verificação rodaria em código diferente do enviado.
 3. Roda `ktlintFormat`. Se algum arquivo mudar, para o push e pede o commit da correção (`git commit -am "style: ktlintFormat"`).
-4. Roda `qualityCheck testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug`. Se falhar, o push não acontece; relatórios em `app/build/reports/`.
+4. Roda `qualityCheck testDebugUnitTest jacocoDebugCoverageVerification :app:assembleDebug`. Se falhar, o push não acontece; relatórios em `app/build/reports/`.
 
 ## Branches, CI e Dependabot
 
 - **Branches:** cada spec sai de `epic/calculadora-final` e abre PR **contra ela**. A `main` recebe só o PR final da epic.
 - **CI:** `.github/workflows/ci-validation.yml`, na raiz do repositório git, roda **só** em PR para a `main` e manualmente (`workflow_dispatch`). É um projeto de estudo, então a ideia é economizar CI.
   - Job `quality`: `qualityCheck`.
-  - Job `build`: `testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug`.
+  - Job `build`: `testDebugUnitTest jacocoDebugCoverageVerification :app:assembleDebug`.
   - Os dois usam JDK 21 e `gradle/actions/setup-gradle`, e publicam os relatórios como artefato mesmo em falha.
 - **Dependabot:** `.github/dependabot.yml` faz atualização semanal do catálogo, do wrapper e das actions, com grupos `kotlin`, `androidx`, `quality` e `test`. Os PRs vão para a epic (`target-branch`), então não disparam CI: verifique localmente antes do merge. O Dependabot só lê esse arquivo quando ele estiver na branch padrão (`main`).
 
