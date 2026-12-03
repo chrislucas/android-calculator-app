@@ -70,4 +70,19 @@
     <string name="cd_exp">e to the power of x</string>
     <string name="cd_pow2">square</string>
     <string name="cd_powy">x to the power of y</string>
+
+    <!-- Mensagens de erro do motor de expressões (ExpressionErrorMessages) -->
+    <string name="error_incomplete_expression">Incomplete expression</string>
+    <string name="error_unexpected_character">Invalid character</string>
+    <string name="error_malformed_number">Invalid number</string>
+    <string name="error_unknown_identifier">Unknown name: %1$s</string>
+    <string name="error_missing_operand">Missing number</string>
+    <string name="error_unbalanced_parentheses">Parentheses don\'t match</string>
+    <string name="error_empty_parentheses">Empty parentheses</string>
+    <string name="error_function_without_parenthesis">%1$s needs parentheses</string>
+    <string name="error_division_by_zero">Can\'t divide by zero</string>
+    <string name="error_domain_function">Outside the domain of %1$s</string>
+    <string name="error_domain_power_factorial">Invalid power or factorial</string>
+    <string name="error_overflow">Number too large</string>
+    <string name="error_undefined_variable">No value for %1$s</string>
 </resources>
