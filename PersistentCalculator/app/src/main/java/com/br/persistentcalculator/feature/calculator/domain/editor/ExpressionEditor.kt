@@ -1,0 +1,112 @@
+package com.br.persistentcalculator.feature.calculator.domain.editor
+
+import com.br.persistentcalculator.core.expression.model.BinaryOperator
+import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionSymbols.CLOSE_PARENTHESIS
+import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionSymbols.DECIMAL_POINT
+import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionSymbols.MINUS
+import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionSymbols.OPEN_PARENTHESIS
+import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionSymbols.PERCENT
+import java.math.BigDecimal
+
+/**
+ * Edição da expressão tecla a tecla (spec 03, R1 e R3.3). Puro e sem estado: recebe um [EditorState] e devolve outro.
+ * Não valida a expressão inteira (isso é do motor); só impede entradas que nunca fariam sentido no ponto do cursor.
+ */
+class ExpressionEditor {
+    fun press(state: EditorState, key: CalculatorKey): EditorState {
+        if (state.isResultShown) return pressAfterResult(state, key)
+        val expression = state.expression
+        val edited = when (key) {
+            is CalculatorKey.Digit -> appendDigit(expression, key.value)
+            CalculatorKey.DecimalPoint -> appendDecimalPoint(expression)
+            is CalculatorKey.Operator -> appendOperator(expression, key.operator)
+            CalculatorKey.Parenthesis -> appendParenthesis(expression)
+            CalculatorKey.Percent -> appendPercent(expression)
+            CalculatorKey.ToggleSign -> toggleSign(expression)
+        }
+        return EditorState(expression = edited)
+    }
+
+    fun backspace(state: EditorState): EditorState = EditorState(expression = state.expression.dropLast(1))
+
+    fun clear(): EditorState = EditorState()
+
+    fun showResult(state: EditorState, result: BigDecimal): EditorState = state.copy(isResultShown = true, lastResult = result)
+
+    /** R3.3: dígito, ponto e `(` começam outra expressão; o resto continua a partir do resultado completo. */
+    private fun pressAfterResult(state: EditorState, key: CalculatorKey): EditorState {
+        val continued = state.lastResult?.let(ResultSerializer::toCanonical) ?: state.expression
+        return when (key) {
+            is CalculatorKey.Digit, CalculatorKey.DecimalPoint, CalculatorKey.Parenthesis -> press(EditorState(), key)
+            is CalculatorKey.Operator, CalculatorKey.Percent, CalculatorKey.ToggleSign -> press(EditorState(expression = continued), key)
+        }
+    }
+
+    private fun appendDigit(expression: String, digit: Int): String {
+        val currentNumber = expression.takeLastWhile(ExpressionSymbols::isNumberChar)
+        return if (currentNumber == ZERO) expression.dropLast(1) + digit else expression + digit
+    }
+
+    private fun appendDecimalPoint(expression: String): String {
+        val currentNumber = expression.takeLastWhile(ExpressionSymbols::isNumberChar)
+        return when {
+            DECIMAL_POINT in currentNumber -> expression
+            currentNumber.isEmpty() -> expression + ZERO + DECIMAL_POINT
+            else -> expression + DECIMAL_POINT
+        }
+    }
+
+    /** R1.3: substitui o operador anterior; `−` depois de `× ÷ (` é sinal; sem operando antes, só `−` entra. */
+    private fun appendOperator(expression: String, operator: BinaryOperator): String {
+        val symbol = ExpressionSymbols.of(operator)
+        val trailingOperators = expression.takeLastWhile { it in ExpressionSymbols.BINARY_OPERATORS }
+        val base = expression.dropLast(trailingOperators.length)
+        return when {
+            !ExpressionSymbols.endsWithOperand(base) -> if (symbol == MINUS &&
+                trailingOperators.isEmpty()
+            ) {
+                expression + MINUS
+            } else {
+                expression
+            }
+
+            trailingOperators.isEmpty() -> expression + symbol
+
+            symbol == MINUS && trailingOperators.last() in ExpressionSymbols.SIGN_CONTEXT -> expression + MINUS
+
+            symbol == MINUS && trailingOperators.length > 1 -> expression
+
+            else -> base + symbol
+        }
+    }
+
+    /** R1.4: fecha quando há `(` aberto e o último elemento fecha um operando; senão abre. */
+    private fun appendParenthesis(expression: String): String {
+        val openCount = expression.count { it == OPEN_PARENTHESIS } - expression.count { it == CLOSE_PARENTHESIS }
+        val close = openCount > 0 && ExpressionSymbols.endsWithOperand(expression)
+        return expression + if (close) CLOSE_PARENTHESIS else OPEN_PARENTHESIS
+    }
+
+    private fun appendPercent(expression: String): String =
+        if (ExpressionSymbols.endsWithOperand(expression)) expression + PERCENT else expression
+
+    /** R1.6: `5+3` → `5+(−3)` → `5+3`; `−3` → `3`; sem número no fim, insere `(−`. */
+    private fun toggleSign(expression: String): String {
+        val closed = expression.lastOrNull() == CLOSE_PARENTHESIS
+        val body = if (closed) expression.dropLast(1) else expression
+        val number = body.takeLastWhile(ExpressionSymbols::isNumberChar)
+        val beforeNumber = body.dropLast(number.length)
+        return when {
+            number.isEmpty() -> expression + NEGATIVE_GROUP
+            beforeNumber.endsWith(NEGATIVE_GROUP) -> beforeNumber.dropLast(NEGATIVE_GROUP.length) + number
+            closed -> expression + NEGATIVE_GROUP
+            ExpressionSymbols.endsWithSign(beforeNumber) -> beforeNumber.dropLast(1) + number
+            else -> "$beforeNumber$NEGATIVE_GROUP$number$CLOSE_PARENTHESIS"
+        }
+    }
+
+    private companion object {
+        const val ZERO = "0"
+        val NEGATIVE_GROUP = "$OPEN_PARENTHESIS$MINUS"
+    }
+}
