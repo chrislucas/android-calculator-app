@@ -216,7 +216,7 @@ O `ktlintFormat` do ktlint-gradle 14.x ignora filtros de arquivo e formata o pro
 1. Salva as mudanças não staged em `$(git rev-parse --absolute-git-dir)/pre-commit-unstaged.diff` e as tira da árvore com `git apply -R`.
 2. Roda `ktlintFormat && detekt`, encadeados com `&&` (à esquerda de `||`, o `set -e` não vale dentro do subshell).
 3. Se passar, re-adiciona os arquivos staged.
-4. Devolve as mudanças não staged. Se houver conflito com a formatação, mantém o diff salvo e explica como aplicar (`git apply --3way`).
+4. Devolve as mudanças não staged. Se houver conflito com a formatação, mantém o diff salvo e explica como aplicar (`git apply --3way`). Enquanto o diff existir, o hook recusa novos commits, para não sobrescrevê-lo.
 
 Commit sem `.kt`/`.kts` staged sai na hora, sem chamar o Gradle. O script completo está em `.githooks/pre-commit`.
 

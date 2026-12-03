@@ -19,6 +19,13 @@ if [ -z "$staged" ]; then
 fi
 
 unstaged_diff="$(git rev-parse --absolute-git-dir)/pre-commit-unstaged.diff"
+if [ -e "$unstaged_diff" ]; then
+  # Sobra de uma execução anterior que não conseguiu devolver as mudanças: não sobrescrever.
+  echo "pre-commit: há mudanças não staged guardadas de um commit anterior em:" >&2
+  echo "  $unstaged_diff" >&2
+  echo "Aplique (git apply --3way \"$unstaged_diff\"), resolva e apague o arquivo antes de commitar." >&2
+  exit 1
+fi
 git -C "$repo_root" diff --binary --no-color > "$unstaged_diff"
 if [ -s "$unstaged_diff" ]; then
   git -C "$repo_root" apply -R "$unstaged_diff"

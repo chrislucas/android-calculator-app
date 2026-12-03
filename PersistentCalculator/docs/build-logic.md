@@ -62,7 +62,7 @@ Como a CI só roda no PR da `epic/calculadora-final` para a `main` (ver abaixo),
 **`.githooks/pre-commit`**: verificação rápida a cada commit.
 - Se nenhum `.kt`/`.kts` de `PersistentCalculator/` estiver staged, sai na hora, sem chamar o Gradle.
 - Caso contrário, tira temporariamente as mudanças **não staged** da árvore, roda `ktlintFormat` e `detekt`, re-adiciona os arquivos staged (formatados) e devolve as mudanças não staged. Assim só o conteúdo staged é formatado e commitado, inclusive com `git add -p`. Se falhar, aborta o commit.
-- Se a devolução das mudanças não staged conflitar com a formatação, o diff fica salvo em `.git/pre-commit-unstaged.diff`; aplique com `git apply --3way`.
+- Se a devolução das mudanças não staged conflitar com a formatação, o diff fica salvo em `.git/pre-commit-unstaged.diff`; aplique com `git apply --3way`, resolva e apague o arquivo. Enquanto ele existir, o hook recusa novos commits, para não sobrescrever esse trabalho.
 - Não há filtro por arquivo: o `ktlintFormat` do ktlint-gradle 14.x ignora filtros e formata o projeto inteiro.
 
 **`.githooks/pre-push`**: a mesma verificação da CI, antes de qualquer push.
