@@ -26,10 +26,10 @@ class MainDispatcherRuleTest {
             Description.EMPTY,
         ).evaluate()
         // Depois do rule, Dispatchers.Main não é mais o dispatcher de teste (na JVM, nem existe).
-        runCatching { CoroutineScope(Dispatchers.Main).launch { ranAfter = true } }
+        val afterRule = runCatching { CoroutineScope(Dispatchers.Main).launch { ranAfter = true } }
         rule.testDispatcher.scheduler.advanceUntilIdle()
 
         assertTrue(ranInside)
-        assertFalse(ranAfter)
+        assertFalse("Main ainda é o dispatcher de teste (${afterRule.exceptionOrNull()})", ranAfter)
     }
 }
