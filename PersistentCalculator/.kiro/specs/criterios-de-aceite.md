@@ -45,7 +45,7 @@ Copie este checklist para o corpo do PR, na seção "Critérios gerais".
 ## 6. Qualidade e build
 - [ ] `./gradlew ktlintFormat` e depois `./gradlew ktlintCheck detekt testDebugUnitTest :app:assembleDebug :app:lintDebug --rerun-tasks` → **BUILD SUCCESSFUL**. O PR traz o número total de testes e de falhas.
 - [ ] Nenhum `@Suppress` novo sem justificativa no código e no PR; nenhuma regra do detekt/Lint desligada e nenhuma entrada nova no baseline para a spec passar.
-- [ ] Todo commit compila (`git rebase --exec "cd PersistentCalculator && ./gradlew :app:compileDebugUnitTestKotlin -q" origin/main`).
+- [ ] Todo commit compila (`git rebase --exec "cd PersistentCalculator && ./gradlew :app:compileDebugUnitTestKotlin -q" origin/epic/calculadora-final`).
 - [ ] Dependência nova com versão exata no `libs.versions.toml`, estável quando existir, justificada no PR.
 
 ## 7. Documentação
@@ -53,9 +53,9 @@ Copie este checklist para o corpo do PR, na seção "Critérios gerais".
 - [ ] Decisão de arquitetura nova registrada no steering.
 
 ## 8. PR
-- [ ] Uma branch → **um** PR contra `main`; sem push em `main`, sem merge.
-- [ ] Antes do PR: `git fetch && git rebase origin/main`; nenhum marcador de conflito em nenhum commit; nenhuma string/tag duplicada.
-- [ ] CI verde no **último** commit.
+- [ ] Uma branch → **um** PR contra `epic/calculadora-final`; sem push em `main` nem na epic, sem merge.
+- [ ] Antes do PR: `git fetch && git rebase origin/epic/calculadora-final`; nenhum marcador de conflito em nenhum commit; nenhuma string/tag duplicada.
+- [ ] Pre-push verde no **último** push (hooks ativos, sem `--no-verify`). A CI só roda no PR da epic para a `main`.
 - [ ] Review do Copilot pedido **somente se o autor autorizou**, e apontamentos tratados na seção "Revisão e correções" (ou registro de que não houve revisão).
 
 ## Modelo de corpo de PR

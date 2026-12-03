@@ -10,8 +10,16 @@ inclusion: always
 
 - Cada spec tem `requirements.md` (o quê), `design.md` (como), `tasks.md` (checklist) e `prompt.md` (prompt pronto para colar no Kiro).
 - A spec só termina quando **todas** as tasks e os **critérios de aceite** do `tasks.md` estão `[x]`, somados aos critérios gerais de [`criterios-de-aceite.md`](../specs/criterios-de-aceite.md). Marque `[x]` só **depois de verificar** (rodar o teste/comando ou ler o código). O que não puder ser verificado fica `[ ]` com `(não verificado: motivo)` e vai para o PR.
-- Branch `feat/<nn-nome-da-spec>` (ou `chore/…` para a 00) a partir de `origin/main` → commits por camada (conventional commits em pt-BR: `feat`, `fix`, `test`, `docs`, `chore`, `build`, `refactor` + escopo) → **um** PR contra `main`.
-- Push da branch da spec e abertura do PR da spec estão autorizados. Push em `main`, `--force`, merge e PRs extras exigem confirmação do autor.
+- Branch `feat/<nn-nome-da-spec>` (ou `chore/…` para a 00) a partir de `origin/epic/calculadora-final` → commits por camada (conventional commits em pt-BR: `feat`, `fix`, `test`, `docs`, `chore`, `build`, `refactor` + escopo) → **um** PR contra `epic/calculadora-final`.
+- **Branches:** `main` recebe só o PR final da `epic/calculadora-final`. As specs são mergeadas na epic.
+- Push da branch da spec e abertura do PR da spec (contra a epic) estão autorizados. Push em `main` ou na epic, `--force`, merge, PRs extras e review do Copilot exigem confirmação do autor.
+
+## 0.1 CI só no PR para a `main` (projeto de estudo: economizar CI)
+
+- O workflow `ci-validation` roda **só** em PR para a `main` (o PR da `epic/calculadora-final`) e manualmente (`workflow_dispatch`). Os PRs das specs **não** rodam CI.
+- Por isso, a verificação é **local e obrigatória**, feita pelo hook `.githooks/pre-push`. Ative com `PersistentCalculator/scripts/setup-git-hooks.sh` (configura `core.hooksPath`). **Nunca** use `git push --no-verify`.
+- O pre-push roda `ktlintFormat`. Se ele corrigir algo, o push para e pede o commit `style: ktlintFormat`. Depois roda `qualityCheck testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug`, que é o mesmo que a CI.
+- O hook pula a verificação quando os commits enviados só mexem em `.md`, `.kiro/` ou `docs/`. Ele recusa o push se houver mudança não commitada em `PersistentCalculator/`.
 - Uma spec dependente só começa com as dependências **mergeadas** (`ordem-de-execucao.md`).
 
 ## 1. Verificação antes do PR
@@ -30,7 +38,7 @@ Formatar antes: `./gradlew ktlintFormat`. Relatórios: `app/build/reports/{detek
 Cada commit compila produção e testes (para `git bisect`, `revert` e `cherry-pick` funcionarem). Camada que só compila junto da seguinte vai no mesmo commit (membro novo de `sealed` + ramo no `when`; parâmetro novo + chamadas; string nova + código que a usa). Antes do PR, da raiz do git:
 
 ```bash
-git rebase --exec "cd PersistentCalculator && ./gradlew :app:compileDebugUnitTestKotlin -q" origin/main
+git rebase --exec "cd PersistentCalculator && ./gradlew :app:compileDebugUnitTestKotlin -q" origin/epic/calculadora-final
 ```
 
 ## 2. TDD onde há regra
@@ -44,7 +52,7 @@ Motor de expressões (02, 09), motor de gráficos (10), helpers de domínio e Us
 
 ## 4. Paralelização
 
-Specs de correntes diferentes (`ordem-de-execucao.md` §2) podem rodar em paralelo em **git worktrees** isoladas (`git worktree add ../pc-<spec> -b feat/<spec> origin/main`). Conflitos esperados são triviais (pontos de agregação: `AppNavHost`, `SemanticsTags`, `strings.xml` ×2, `libs.versions.toml`): resolva mantendo os dois lados. Specs da mesma corrente (mesmo ViewModel/tela) são sempre sequenciais.
+Specs de correntes diferentes (`ordem-de-execucao.md` §2) podem rodar em paralelo em **git worktrees** isoladas (`git worktree add ../pc-<spec> -b feat/<spec> origin/epic/calculadora-final`). Conflitos esperados são triviais (pontos de agregação: `AppNavHost`, `SemanticsTags`, `strings.xml` ×2, `libs.versions.toml`): resolva mantendo os dois lados. Specs da mesma corrente (mesmo ViewModel/tela) são sempre sequenciais.
 
 ## 5. Dependências
 

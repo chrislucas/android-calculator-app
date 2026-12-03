@@ -232,8 +232,7 @@ Observação: o `git add` após formatar re-adiciona o arquivo inteiro. Quem usa
 ```yaml
 name: ci-validation
 on:
-  push: { branches: [main] }
-  pull_request: { branches: [main] }
+  pull_request: { branches: [main] }   # só o PR da epic/calculadora-final
   workflow_dispatch:
 concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
 defaults: { run: { working-directory: PersistentCalculator } }
@@ -271,7 +270,7 @@ Nenhuma: spec de build.
 - `-Pquality.warningsAsErrors=true` faz um aviso conhecido reprovar a compilação (registrar e desfazer).
 - `jacocoDebugUnitTestReport` gera HTML com as classes de `core` (não vazio) e sem `R`/`BuildConfig`/`ComposableSingletons`.
 - Hook: commit com um `.kt` mal formatado é formatado e entra formatado; commit só de `.md` não chama o Gradle.
-- CI roda no próprio PR desta spec e fica verde.
+- CI rodou verde no PR desta spec antes da mudança de política. A partir daí, pre-push testado em 5 cenários: só `.md` pulado; árvore suja recusada; formatação corrigida e push parado; push verde; detekt bloqueia.
 
 ## Riscos
 - detekt 2.0 alpha mudar nomes de API/propriedades: fixar a versão exata, `config.validation: true` acusa propriedade inválida.

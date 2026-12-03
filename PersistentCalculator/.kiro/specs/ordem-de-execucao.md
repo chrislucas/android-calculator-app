@@ -10,7 +10,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 
 | Passo | Spec | Depende de | Por que nesta posição | Resultado visível |
 |---|---|---|---|---|
-| 1 | `00-build-logic-qualidade` | — | Pedido explícito: qualidade **antes** de qualquer funcionalidade. Todo código seguinte já nasce verificado por detekt, ktlint e Lint, na CI e no pre-commit | `./gradlew ktlintCheck detekt :app:lintDebug` verde; CI no GitHub |
+| 1 | `00-build-logic-qualidade` | — | Pedido explícito: qualidade **antes** de qualquer funcionalidade. Todo código seguinte já nasce verificado por detekt, ktlint e Lint, no pre-commit e no pre-push (a CI só roda no PR da epic para a `main`) | `./gradlew ktlintCheck detekt :app:lintDebug` verde; CI no GitHub |
 | 2 | `01-fundacao-projeto` | 00 | Limpa o `:app` (dependências mortas, stubs, JUnit5), põe tudo no catálogo, configura Koin, navegação, pacotes `core`/`feature`, utilitários de teste e liga a trava de avisos. Todas as telas dependem disso | App abre na tela da calculadora (ainda sem lógica) via `AppNavHost` |
 | 3 | `02-motor-expressoes` | 01 | Coração do produto e maior risco de regra. Puro e testável na JVM: TDD sem depender de UI. Calculadora (03) e gráficos (10) dependem dele | Suíte de testes do motor verde (centenas de casos) |
 | 4 | `03-calculadora-basica` | 01, 02 | Primeiro ciclo vertical: tecla → ViewModel → motor de expressões → visor | Calculadora básica funcional com resultado ao vivo |
@@ -127,5 +127,6 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-03 | Specs mergeadas em `epic/calculadora-final` (branch a partir dela, PR contra ela); CI só no PR da epic para a `main`; verificação local obrigatória pelo `.githooks/pre-push` | Projeto de estudo: economizar CI |
 | 2026-12-03 | Koin no lugar de Hilt (imagem `docs/arch_android.jpeg` editada); UseCase só para regra compartilhada entre ViewModels. Todas as specs revistas: nenhum UseCase previsto; ViewModels usam repositórios e classes de domínio direto; risco KSP × AGP 9 passa da 01 para a 05 | Decisão do autor |
 | 2026-12-03 | Versão inicial: 13 specs (00–12), steering `produto.md`, `arquitetura.md`, `fluxo-de-trabalho.md` | Plano da calculadora persistente com gráficos, qualidade primeiro |

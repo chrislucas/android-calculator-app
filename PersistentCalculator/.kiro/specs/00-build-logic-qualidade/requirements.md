@@ -48,11 +48,16 @@ Nenhuma funcionalidade do app muda. O código existente só é **formatado e lim
 3. O hook SHALL ser rápido quando nada Kotlin está staged (sai com 0 sem chamar o Gradle).
 
 ### R7 — CI
-1. SHALL existir `../.github/workflows/ci-validation.yml` (raiz do repositório git) com `defaults.run.working-directory: PersistentCalculator`, disparado em push para `main`, PR para `main` e `workflow_dispatch`, com `concurrency` que cancela execuções antigas do mesmo ref.
+1. SHALL existir `../.github/workflows/ci-validation.yml` (raiz do repositório git) com `defaults.run.working-directory: PersistentCalculator`, disparado **só** em PR para `main` (o PR da `epic/calculadora-final`) e `workflow_dispatch`, para economizar CI, com `concurrency` que cancela execuções antigas do mesmo ref.
 2. Job `quality`: `./gradlew qualityCheck` (ktlint, detekt, `lintDebug`), com upload dos relatórios como artefato mesmo em falha.
 3. Job `build`: `./gradlew testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug`, com upload dos relatórios de teste e cobertura. Não gera APK assinado.
 4. SHALL existir `../.github/dependabot.yml` para o ecossistema `gradle` (diretório `/PersistentCalculator`, cobrindo o catálogo e o `build-logic`) e `github-actions`, semanal, com grupos `kotlin`, `androidx`, `quality`, `test`.
 5. Ambos os jobs SHALL usar JDK 21 (Temurin) e `gradle/actions/setup-gradle` (cache e validação do wrapper).
+
+### R7.1 — Pre-push (verificação local no lugar da CI)
+1. SHALL existir `.githooks/pre-push` que roda `ktlintFormat` e, se algo mudou, aborta o push pedindo o commit da correção. Em seguida SHALL rodar `qualityCheck testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug` e abortar se falhar.
+2. SHALL pular a verificação quando os commits enviados só alteram `.md`, `.kiro/` ou `docs/`, e SHALL recusar o push com mudanças não commitadas em `PersistentCalculator/`.
+3. O Dependabot SHALL abrir PRs na `epic/calculadora-final` (`target-branch`).
 
 ### R8 — Documentação
 1. `docs/CONFIGURE_QUALITY_TOOLS.md` SHALL ser atualizado (ou substituído por `docs/build-logic.md` referenciado por ele) explicando: os convention plugins e o que cada um aplica, as tarefas (`qualityCheck`, `ktlintFormat`, `detekt`, `detektBaseline`, `lintDebug`, `jacocoDebugUnitTestReport`), as propriedades `quality.*`, como ativar o hook e como adicionar um módulo novo.
