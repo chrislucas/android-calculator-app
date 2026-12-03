@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.br.persistentcalculator.ui.components.CalculatorScreen
-import com.br.persistentcalculator.ui.components.ScientificCalculatorScreen
 import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
 
 /**

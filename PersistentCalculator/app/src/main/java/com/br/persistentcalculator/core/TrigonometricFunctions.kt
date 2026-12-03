@@ -1,6 +1,5 @@
 package com.br.persistentcalculator.core
 
-import java.math.BigDecimal
 import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan
