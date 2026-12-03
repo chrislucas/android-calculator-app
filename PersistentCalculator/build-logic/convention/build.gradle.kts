@@ -2,6 +2,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     `kotlin-dsl`
+    // ktlint nos próprios convention plugins (ligado ao ktlintCheck/ktlintFormat da raiz).
+    alias(libs.plugins.ktlint)
 }
 
 group = "com.br.persistentcalculator.buildlogic"
@@ -25,6 +27,10 @@ dependencies {
     // Só para compilar: o AGP e o Kotlin reais vêm do projeto que aplica o plugin.
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePluginApi)
+}
+
+ktlint {
+    version.set(libs.versions.ktlint)
 }
 
 gradlePlugin {

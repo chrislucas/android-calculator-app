@@ -43,6 +43,7 @@ compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", ver
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 # Convention plugins do build-logic (versão vem do build incluído)
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" } # build-logic e raiz (o :app usa o convention plugin)
 persistentcalculator-code-quality = { id = "persistentcalculator.code.quality" }
 persistentcalculator-android-lint = { id = "persistentcalculator.android.lint" }
 persistentcalculator-android-coverage = { id = "persistentcalculator.android.coverage" }

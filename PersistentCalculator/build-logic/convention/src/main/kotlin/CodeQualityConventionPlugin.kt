@@ -75,22 +75,12 @@ class CodeQualityConventionPlugin : Plugin<Project> {
 
     private fun Project.configureKtlint(ignoreFailures: Boolean) {
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
-        val stagedFiles = System.getenv(QualityProperties.KTLINT_STAGED_FILES_ENV)
-            ?.let(::File)
-            ?.takeIf(File::isFile)
-            ?.readLines(Charsets.UTF_8)
-            ?.filter(String::isNotBlank)
-            ?.map { File(it).canonicalPath }
-            ?.toSet()
         extensions.configure<KtlintExtension> {
             version.set(libs.version("ktlint"))
             android.set(true)
             this.ignoreFailures.set(ignoreFailures)
             filter {
                 exclude { element -> element.file.path.contains("${File.separator}build${File.separator}") }
-                if (stagedFiles != null) {
-                    include { element -> element.file.canonicalPath in stagedFiles }
-                }
             }
         }
         dependencies.add("ktlintRuleset", libs.findLibrary("compose-rules-ktlint").get())

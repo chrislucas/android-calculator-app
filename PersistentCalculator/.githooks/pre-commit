@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
-# Pre-commit do PersistentCalculator: formata (ktlint) os .kt/.kts staged e roda o detekt.
-# Ativar: PersistentCalculator/scripts/setup-git-hooks.sh. Pular uma vez: git commit --no-verify.
-# Atenção: o arquivo formatado é re-adicionado inteiro (desfaz um "git add -p" parcial nele).
+# Pre-commit do PersistentCalculator: formata (ktlintFormat) e analisa (detekt) quando há .kt/.kts staged.
+# Ativar: PersistentCalculator/scripts/setup-git-hooks.sh.
+#
+# O ktlintFormat do ktlint-gradle ignora filtros de arquivo e formata o projeto inteiro. Para que só o
+# conteúdo STAGED seja formatado e commitado, o hook faz como o hook oficial do plugin:
+#   1. guarda as mudanças não staged num diff e as tira da árvore (a árvore fica igual ao index);
+#   2. roda ktlintFormat + detekt;
+#   3. re-adiciona os arquivos staged (agora formatados);
+#   4. devolve as mudanças não staged. Funciona com "git add -p".
 set -euo pipefail
 
 repo_root="$(git rev-parse --show-toplevel)"
@@ -12,22 +18,42 @@ if [ -z "$staged" ]; then
   exit 0 # nada Kotlin staged: não chama o Gradle
 fi
 
-list_file="$(mktemp)"
-trap 'rm -f "$list_file"' EXIT
-while IFS= read -r path; do
-  printf '%s\n' "$repo_root/$path"
-done <<< "$staged" > "$list_file"
+unstaged_diff="$(git rev-parse --absolute-git-dir)/pre-commit-unstaged.diff"
+git -C "$repo_root" diff --binary --no-color > "$unstaged_diff"
+if [ -s "$unstaged_diff" ]; then
+  git -C "$repo_root" apply -R "$unstaged_diff"
+fi
 
-echo "pre-commit: ktlintFormat nos arquivos staged e detekt..."
-(
-  cd "$project_dir"
-  KTLINT_STAGED_FILES="$list_file" ./gradlew --quiet ktlintFormat
-  ./gradlew --quiet detekt
-) || {
-  echo "pre-commit: falhou (veja acima). Corrija ou use --no-verify conscientemente." >&2
-  exit 1
+restore_unstaged() {
+  if [ ! -s "$unstaged_diff" ]; then
+    rm -f "$unstaged_diff"
+    return 0
+  fi
+  if git -C "$repo_root" apply --whitespace=nowarn "$unstaged_diff"; then
+    rm -f "$unstaged_diff"
+    return 0
+  fi
+  echo "pre-commit: não consegui devolver suas mudanças não staged (conflito com a formatação)." >&2
+  echo "Elas estão salvas em: $unstaged_diff  (aplique com: git apply --3way \"$unstaged_diff\")" >&2
+  return 1
 }
 
-while IFS= read -r path; do
-  git add -- "$repo_root/$path"
-done <<< "$staged"
+echo "pre-commit: ktlintFormat e detekt..."
+status=0
+# Encadeado com && de propósito: à esquerda de "||" o Bash ignora o "set -e" dentro do subshell.
+(
+  cd "$project_dir" &&
+    ./gradlew --quiet ktlintFormat &&
+    ./gradlew --quiet detekt
+) || status=$?
+
+if [ "$status" -eq 0 ]; then
+  while IFS= read -r path; do
+    git -C "$repo_root" add -- "$path"
+  done <<< "$staged"
+else
+  echo "pre-commit: falhou (veja acima). Corrija ou use --no-verify conscientemente." >&2
+fi
+
+restore_unstaged || status=1
+exit "$status"

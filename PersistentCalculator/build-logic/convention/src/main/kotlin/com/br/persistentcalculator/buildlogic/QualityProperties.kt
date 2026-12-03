@@ -16,9 +16,6 @@ object QualityProperties {
     /** Cobertura mínima de linhas (0.0 a 1.0) exigida por `jacocoDebugCoverageVerification`. Padrão: `0.0`. */
     const val MIN_LINE_COVERAGE = "quality.minLineCoverage"
 
-    /** Variável de ambiente (usada pelo pre-commit): arquivo com caminhos absolutos que restringem o ktlint. */
-    const val KTLINT_STAGED_FILES_ENV = "KTLINT_STAGED_FILES"
-
     /** Nome da tarefa agregadora de verificação. */
     const val QUALITY_CHECK_TASK = "qualityCheck"
 }
