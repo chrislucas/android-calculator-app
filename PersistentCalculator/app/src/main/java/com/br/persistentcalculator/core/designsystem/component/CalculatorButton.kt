@@ -1,4 +1,4 @@
-package com.br.persistentcalculator.ui.components
+package com.br.persistentcalculator.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,9 +25,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.ui.theme.ButtonBackground
-import com.br.persistentcalculator.ui.theme.CalculatorPurple
-import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.core.designsystem.theme.ButtonBackground
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
+import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 
 @Composable
 fun CalculatorButton(

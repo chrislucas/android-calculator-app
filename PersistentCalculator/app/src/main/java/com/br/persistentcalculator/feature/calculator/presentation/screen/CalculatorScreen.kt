@@ -1,8 +1,7 @@
-package com.br.persistentcalculator.ui.components
+package com.br.persistentcalculator.feature.calculator.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,22 +19,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.ui.theme.CalculatorBackground
-import com.br.persistentcalculator.ui.theme.CalculatorBeige
-import com.br.persistentcalculator.ui.theme.CalculatorPurple
-import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.core.designsystem.component.CalculatorIconButton
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
+import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorKeyboard
+import com.br.persistentcalculator.feature.calculator.presentation.component.DisplayOperation
 
 @Composable
 fun CalculatorScreen(
@@ -170,61 +165,11 @@ fun CalculatorToolbarMode(
     }
 }
 
-@Composable
-fun DisplayOperation(expression: String, result: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.semantics(mergeDescendants = true) {},
-        horizontalAlignment = Alignment.End,
-    ) {
-        Text(
-            text = expression,
-            style = TextStyle(
-                color = CalculatorBeige,
-                fontSize = 80.sp,
-                fontWeight = FontWeight.Light,
-                textAlign = TextAlign.End,
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            text = result,
-            style = TextStyle(
-                color = CalculatorBeige,
-                fontSize = 40.sp,
-                fontWeight = FontWeight.Light,
-                textAlign = TextAlign.End,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .alpha(0.6f)
-                .padding(bottom = 32.dp),
-        )
-    }
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun CalculatorScreenPreview() {
     PersistentCalculatorTheme {
         CalculatorScreen()
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun DisplayOperationPreview() {
-    PersistentCalculatorTheme {
-        Box(
-            modifier = Modifier
-                .background(CalculatorBackground)
-                .padding(16.dp),
-        ) {
-            DisplayOperation(
-                expression = "125 + 350",
-                result = "475",
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
     }
 }
 

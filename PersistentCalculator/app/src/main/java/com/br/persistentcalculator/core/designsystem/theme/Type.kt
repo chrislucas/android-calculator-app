@@ -1,4 +1,4 @@
-package com.br.persistentcalculator.ui.theme
+package com.br.persistentcalculator.core.designsystem.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

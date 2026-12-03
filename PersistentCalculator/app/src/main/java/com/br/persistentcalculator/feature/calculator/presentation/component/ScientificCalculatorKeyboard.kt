@@ -1,4 +1,4 @@
-package com.br.persistentcalculator.ui.components
+package com.br.persistentcalculator.feature.calculator.presentation.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +13,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.ui.theme.CalculatorBeige
+import com.br.persistentcalculator.core.designsystem.component.CalculatorButton
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
 
 @Composable
 fun ScientificCalculatorKeyboard(modifier: Modifier = Modifier, buttonSpacing: Dp = 10.dp) {

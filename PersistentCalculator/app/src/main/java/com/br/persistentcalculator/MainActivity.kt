@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import com.br.persistentcalculator.ui.components.CalculatorScreen
-import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.feature.calculator.presentation.screen.CalculatorScreen
 
 /**
  * Activity única do app: calculadora persistente com histórico, cadeias de operações e gráficos.

@@ -1,4 +1,4 @@
-package com.br.persistentcalculator.core
+package com.br.persistentcalculator.core.expression.legacy
 
 import kotlin.math.PI
 import org.junit.Assert.assertEquals
