@@ -2,7 +2,7 @@
 
 Todas as tasks de regra são **TDD**: escreva os testes da tabela do design primeiro, veja-os falhar, implemente.
 
-- [ ] 1. Modelos (`ExpressionResult`, `ExpressionError` + subtipos, `Token`, `BinaryOperator`, `PostfixOperator`, `GroupingKind`, `MathFunction`, `MathConstant`, `AngleMode`, `EvaluationContext`) (R1.3, R1.4).
+- [x] 1. Modelos (`ExpressionResult`, `ExpressionError` + subtipos, `Token`, `BinaryOperator`, `PostfixOperator`, `GroupingKind`, `MathFunction`, `MathConstant`, `AngleMode`, `EvaluationContext`) (R1.3, R1.4).
 - [ ] 2. `ExpressionNormalizer` + `Lexer` por Regex com posições + `LexerTest` (R2).
 - [ ] 3. `TokenPostProcessor` (unário, multiplicação implícita, separação `2πx`) + `TokenPostProcessorTest` (R3).
 - [ ] 4. `SyntaxValidator` (máquina de estados, `isIncomplete`) + `SyntaxValidatorTest` (R4).
