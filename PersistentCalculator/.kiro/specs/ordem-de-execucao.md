@@ -1,0 +1,131 @@
+# Ordem de execução das specs (plano passo a passo)
+
+> Documento vivo. Responde: **em que ordem executar**, **por quê**, **quem depende de quem** e **o que pode rodar em paralelo**. Atualizar ao final de cada spec (§6). Índice: [`README.md`](./README.md).
+
+## 0. Antes do passo 1: estado de partida
+
+O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, `data/repository/`, `InfixToPostfixConverter`, `OperationKeyValueStorage`, `feature/splashscreen/`, a remoção de `domain/Operation.kt` e `docs/algoritmos-calculadora.md`). **Antes da spec 00**, o autor decide: commitar esse trabalho na `main` (recomendado, num commit `chore: wip da estrutura inicial`) ou guardar com `git stash`. A spec 00 parte de uma `main` limpa; a spec 01 apaga ou substitui os stubs (decisão registrada no design dela).
+
+## 1. Passo a passo (um desenvolvedor, em sequência)
+
+| Passo | Spec | Depende de | Por que nesta posição | Resultado visível |
+|---|---|---|---|---|
+| 1 | `00-build-logic-qualidade` | — | Pedido explícito: qualidade **antes** de qualquer funcionalidade. Todo código seguinte já nasce verificado por detekt, ktlint e Lint, na CI e no pre-commit | `./gradlew ktlintCheck detekt :app:lintDebug` verde; CI no GitHub |
+| 2 | `01-fundacao-projeto` | 00 | Limpa o `:app` (dependências mortas, stubs, JUnit5), põe tudo no catálogo, configura Koin, navegação, pacotes `core`/`feature`, utilitários de teste e liga a trava de avisos. Todas as telas dependem disso | App abre na tela da calculadora (ainda sem lógica) via `AppNavHost` |
+| 3 | `02-motor-expressoes` | 01 | Coração do produto e maior risco de regra. Puro e testável na JVM: TDD sem depender de UI. Calculadora (03) e gráficos (10) dependem dele | Suíte de testes do motor verde (centenas de casos) |
+| 4 | `03-calculadora-basica` | 01, 02 | Primeiro ciclo vertical: tecla → ViewModel → motor de expressões → visor | Calculadora básica funcional com resultado ao vivo |
+| 5 | `04-modo-cientifico` | 03 | Mesmo ViewModel/tela da 03 (corrente Calculadora); o motor já sabe as funções | Teclado científico, DEG/RAD persistido |
+| 6 | `05-persistencia-operacoes` | 03 | Base de dados de 06, 07 e 08 e convention `persistentcalculator.room` (usada também pela 12). Liga o `=` ao Room | Operações gravadas no banco |
+| 7 | `06-sessao-desfazer-refazer` | 05 | Usa `Operation` (05) e o ViewModel da calculadora (corrente Calculadora) | Desfazer/refazer e fita da sessão |
+| 8 | `07-historico-operacoes` | 05 | Primeira tela que lê o banco | Lista de operações |
+| 9 | `08-cadeias-operacoes` | 07, 06 | Edita o histórico (07) e a entrada da calculadora (rota com `continueFromOperationId`) | Continuar de uma operação e navegar pela linhagem |
+| 10 | `09-agrupadores-autocompletar` | 02, 03 (06 por conflito) | Estende o motor (tokens novos) e o editor da calculadora; depois da 06 para não conflitar no `CalculatorViewModel` | `{[()]}` e parênteses fantasmas |
+| 11 | `10-motor-graficos` | 02 | Domínio puro dos gráficos (TDD); só precisa do motor com variáveis | Testes de amostragem, raízes, extremos |
+| 12 | `11-plotagem-interativa` | 10, 01 | Tela, animação e gestos | Gráficos animados e interativos |
+| 13 | `12-analise-funcoes` | 11, 05, 04 | Marca raízes/extremos/interseções e persiste as funções num banco próprio da feature (usa a convention Room da 05) | Análise completa |
+
+**Critérios usados, em ordem de peso:** (1) dependência de código; (2) risco técnico cedo (motor de expressões e combinação AGP 9 + KSP + Room); (3) feedback vertical rápido; (4) conflito de arquivos (specs que editam o mesmo ViewModel ficam em sequência).
+
+**Marcos de validação manual (aparelho/emulador):**
+- **M1, após a 03:** digitar `2(3+4)×5−8÷2` e conferir o resultado ao vivo; girar a tela e conferir que a expressão permanece.
+- **M2, após a 05:** calcular, matar o app (`adb shell am kill`), reabrir e conferir que a operação está no banco (`adb shell run-as com.br.persistentcalculator sqlite3 …` ou App Inspection do Android Studio).
+- **M3, após a 08:** continuar de uma operação antiga, calcular, abrir a linhagem e conferir pai → filha.
+- **M4, após a 11:** plotar `sin(x)`, `x^2` e `tan(x)`; arrastar, pinçar e tocar duas vezes; conferir fluidez (sem engasgos visíveis) e a ausência de linha vertical nas assíntotas de `tan`. Repetir com "Remover animações" ligado nas opções do desenvolvedor.
+
+## 2. Grafo de dependências
+
+```
+00 ─► 01 ─► 02 ─┬─► 03 ─┬─► 04
+                │       ├─► 05 ─┬─► 06 ─┐
+                │       │       ├─► 07 ─┴─► 08
+                │       │       └──────────────────┐
+                │       └─► 09 (depois da 06)      │
+                └─► 10 ─► 11 ─► 12 ◄───────────────┘
+```
+
+**Correntes de arquivos** (sequenciais dentro da corrente; independentes entre si):
+
+| Corrente | Specs | Arquivos compartilhados |
+|---|---|---|
+| Calculadora | 03 → 04 → 06 → 09 (e a entrada da 08) | `CalculatorViewModel`, `CalculatorUiState`, `CalculatorUiEvent`, `CalculatorScreen`, `ExpressionEditor` |
+| Motor | 02 → 09 (tokens) | `core.expression.*` |
+| Histórico | 07 → 08 | `HistoryViewModel`, `HistoryScreen`, `history/navigation` |
+| Gráficos | 10 → 11 → 12 | `feature.graph.*` |
+| Persistência | 05 → 07 → 08 (consultas novas no DAO) | `OperationDao`, `CalculatorDatabase`, schemas |
+
+## 3. Dependências entre tasks (cruzam specs)
+
+| Task | Precisa de | Detalhe |
+|---|---|---|
+| todas, depois da 00 | 00.t3–t5 | convention plugins aplicados; verificação reprova o build |
+| todas as telas | 01.t5–t7 | tema em `core.designsystem`, `CollectEffects`, `SemanticsTags`, rotas e `AppNavHost` |
+| todos os testes de VM | 01.t8 | `MainDispatcherRule`, `FakeTimeProvider`, `FakeIdProvider` |
+| 01.t2 (Koin) | 00.t2 | catálogo de versões é a fonte do `build-logic` |
+| 03.t4 | 02 (API `ExpressionEngine.evaluate`/`compile`) | o `CalculatorViewModel` usa o motor direto (sem UseCase) |
+| 04.t1 | 02.t6 (funções e constantes no motor) | o teclado só monta tokens que o motor conhece |
+| 04.t4 | 01.t2 (DataStore no catálogo) | a 04 cria `core.datastore` com o DataStore único, reutilizado pela 12 (chaves `graph_`) |
+| 05.t5 | 03.t4 (evento `Equals`) | `OperationRepository.record` chamado pelo `CalculatorViewModel` no `=` |
+| 05.t1 | 02 (`CompiledExpression.postfixNotation`) | o RPN é gravado junto da operação |
+| 06.t3 | 05.t2–t3 (`Operation`, `RoomOperationRepository.record`) | o repositório grava no Room e depois na fita da sessão |
+| 07.t2 | 05.t3 (`OperationRepository.observeAll`) | |
+| 08.t1 | 05.t3 (`getLineage`, `getChildren` no DAO) | consultas recursivas nascem na 05; a 08 monta `OperationRepository.getLineage(id): OperationLineage?` |
+| 08.t4 | 03 (rota `CalculatorRoute(continueFromOperationId)`) | a 01 já declara o parâmetro opcional |
+| 09.t1 | 02.t2–t3 | tokens de agrupador no lexer e no validador |
+| 10.t1 | 02.t7 (`CompiledExpression.evaluateDouble(variables)`) | motor compila uma vez com a variável `x` |
+| 12.t3 | 05.t1 (convention `persistentcalculator.room`), 04.t2 (`core.datastore`) | banco próprio `graph.db` (decisão D1 da 12); sem migração no `CalculatorDatabase` |
+
+## 4. Paralelização (ondas, em git worktrees)
+
+| Onda | Specs em paralelo | Condição |
+|---|---|---|
+| A | 00 | — |
+| B | 01 | 00 mergeada |
+| C | 02 | 01 mergeada |
+| D | 03 ∥ 10 | 02 mergeada |
+| E | 04 ∥ 05 ∥ 11 | 03 mergeada (04, 05); 10 mergeada (11) |
+| F | 06 ∥ 07 | 05 mergeada (06 também exige 04, por ser a mesma corrente) |
+| G | 08 ∥ 09 ∥ 12 | 06 e 07 (08); 06 (09); 11, 05 e 04 (12) |
+
+**Nunca em paralelo:** specs da mesma corrente (§2). Os pontos de agregação (`AppNavHost`, `SemanticsTags`, os dois `strings.xml`, `libs.versions.toml`, `CalculatorDatabase`) dão conflito trivial: manter os dois lados. Mudança de schema no `CalculatorDatabase` (07/08 só acrescentam consultas, não tabelas) exige migração numerada e teste com `MigrationTestHelper`; se duas specs paralelas criarem migração, a segunda a entrar renumera.
+
+## 5. Riscos por spec
+
+| Spec | Risco | Mitigação |
+|---|---|---|
+| 00 | detekt 2.0 alpha × regras Compose; trava de avisos com o código legado | Regras Compose pelo ktlint (`ktlintRuleset`); trava criada desligada e ligada na 01 |
+| 01 | Navigation Compose + kotlinx-serialization + Koin com AGP 9 (Kotlin embutido); Koin × Robolectric (`GlobalContext` estático) | Validar `assembleDebug` na task 1; skill `agp-9-upgrade`; `TestPersistentCalculatorApp` com `stopKoin()` antes de `startKoin` |
+| 02 | Casos de borda (unário, implícita, precisão, `%`) | TDD com tabela de casos; comparar com calculadoras de referência |
+| 05 | Room + KSP com AGP 9 | Validar `assembleDebug` na task 1, antes de seguir; skill `agp-9-upgrade` |
+| 05 | Consulta recursiva (CTE) no Room | `WITH RECURSIVE` é suportado pelo SQLite do Android desde a API 21; testar em Robolectric |
+| 11 | Desempenho dos gestos e da amostragem | Amostragem fora da main (dispatcher `named(DEFAULT)`), `conflate`, limite de pontos; medir com o marco M4 |
+| 12 | Custo da análise numérica e dois bancos Room no app | Análise só com o viewport parado (300 ms) e teto de 50 pontos; banco da feature isolado (`graph.db`) com schema exportado |
+
+## 6. Status de execução (atualizar ao concluir cada spec)
+
+| Spec | Status | Concluída em | Branch / PR | Desvios e descobertas |
+|---|---|---|---|---|
+| 00 | pendente | | | |
+| 01 | pendente | | | |
+| 02 | pendente | | | |
+| 03 | pendente | | | |
+| 04 | pendente | | | |
+| 05 | pendente | | | |
+| 06 | pendente | | | |
+| 07 | pendente | | | |
+| 08 | pendente | | | |
+| 09 | pendente | | | |
+| 10 | pendente | | | |
+| 11 | pendente | | | |
+| 12 | pendente | | | |
+
+### Como manter este documento
+1. Ao final de cada spec, atualizar a linha em §6: status (`pendente` → `em andamento` → `concluída` → `mergeada`), data, branch/PR e desvios.
+2. Dependência real diferente da prevista → corrigir §1–§4 e anotar no histórico.
+3. Ordem mudou → reescrever §1 e §4 com o motivo e atualizar a tabela do `README.md`.
+
+### Histórico de mudanças
+
+| Data | Mudança | Motivo |
+|---|---|---|
+| 2026-12-03 | Koin no lugar de Hilt (imagem `docs/arch_android.jpeg` editada); UseCase só para regra compartilhada entre ViewModels. Todas as specs revistas: nenhum UseCase previsto; ViewModels usam repositórios e classes de domínio direto; risco KSP × AGP 9 passa da 01 para a 05 | Decisão do autor |
+| 2026-12-03 | Versão inicial: 13 specs (00–12), steering `produto.md`, `arquitetura.md`, `fluxo-de-trabalho.md` | Plano da calculadora persistente com gráficos, qualidade primeiro |
