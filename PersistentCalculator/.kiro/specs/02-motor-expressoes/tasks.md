@@ -5,8 +5,8 @@ Todas as tasks de regra são **TDD**: escreva os testes da tabela do design prim
 - [x] 1. Modelos (`ExpressionResult`, `ExpressionError` + subtipos, `Token`, `BinaryOperator`, `PostfixOperator`, `GroupingKind`, `MathFunction`, `MathConstant`, `AngleMode`, `EvaluationContext`) (R1.3, R1.4).
 - [x] 2. `ExpressionNormalizer` + `Lexer` por Regex com posições + `LexerTest` (R2).
 - [x] 3. `TokenPostProcessor` (unário, multiplicação implícita, separação `2πx`) + `TokenPostProcessorTest` (R3).
-- [ ] 4. `SyntaxValidator` (máquina de estados, `isIncomplete`) + `SyntaxValidatorTest` (R4).
-- [ ] 5. `ShuntingYardConverter` + `ShuntingYardConverterTest` (R5).
+- [x] 4. `SyntaxValidator` (máquina de estados, `isIncomplete`) + `SyntaxValidatorTest` (R4).
+- [x] 5. `ShuntingYardConverter` + `ShuntingYardConverterTest` (R5).
 - [ ] 6. `BigDecimalRpnEvaluator` + `BigDecimalMath` (aritmética DECIMAL128, potência, fatorial, transcendentais com 15 dígitos e *snap* de zero, DEG/RAD, domínio, overflow, porcentagem contextual, constantes) + `BigDecimalRpnEvaluatorTest` (R6).
 - [ ] 7. `CompiledExpression` + `DoubleRpnEvaluator` (opcodes, pilha pré-alocada, NaN em erro) + `DoubleRpnEvaluatorTest` + `BigDecimalDoubleParityTest` + `CompiledExpressionPerformanceTest` (R7).
 - [ ] 8. `ExpressionEngine` (fachada, construtor simples; `expressionModule` em `core.di` incluído em `coreModules`, coberto pelo `KoinModulesVerificationTest`) + `ExpressionEngineTest` com a tabela completa do design (R1.1, R1.2).
