@@ -1,10 +1,10 @@
 # Validação do PersistentCalculator: qualidade (ktlint, detekt, Android Lint) e build (testes, cobertura, APK debug).
-# Detalhes em PersistentCalculator/docs/build-logic.md.
+# Projeto de estudo: para economizar CI, roda SÓ em PR para a main (o PR da epic/calculadora-final)
+# e manualmente. PRs das specs miram a epic e são verificados localmente pelo pre-push
+# (PersistentCalculator/.githooks/pre-push). Detalhes em PersistentCalculator/docs/build-logic.md.
 name: ci-validation
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:

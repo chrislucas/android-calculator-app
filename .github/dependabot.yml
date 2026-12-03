@@ -3,6 +3,8 @@ updates:
   - package-ecosystem: gradle
     # Cobre gradle/libs.versions.toml (também lido pelo build-logic) e o wrapper.
     directory: /PersistentCalculator
+    # PRs na epic (não disparam CI); verificar localmente com o pre-push antes do merge.
+    target-branch: epic/calculadora-final
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
@@ -18,5 +20,6 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    target-branch: epic/calculadora-final
     schedule:
       interval: weekly
