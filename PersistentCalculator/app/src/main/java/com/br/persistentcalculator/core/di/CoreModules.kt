@@ -3,6 +3,7 @@ package com.br.persistentcalculator.core.di
 import com.br.persistentcalculator.core.common.DispatcherNames
 import com.br.persistentcalculator.core.common.IdProvider
 import com.br.persistentcalculator.core.common.TimeProvider
+import com.br.persistentcalculator.core.expression.ExpressionEngine
 import java.util.UUID
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -23,4 +24,9 @@ val providersModule = module {
     single<IdProvider> { IdProvider { UUID.randomUUID().toString() } }
 }
 
-val coreModules: List<Module> = listOf(dispatchersModule, providersModule)
+/** Motor de expressões (sem estado). `core.expression` não importa Koin: a ligação fica aqui. */
+val expressionModule = module {
+    single { ExpressionEngine() }
+}
+
+val coreModules: List<Module> = listOf(dispatchersModule, providersModule, expressionModule)
