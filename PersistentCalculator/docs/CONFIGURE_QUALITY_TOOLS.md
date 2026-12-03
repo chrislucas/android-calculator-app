@@ -1,3 +1,6 @@
+> **Configuração atual do projeto:** ver [`build-logic.md`](./build-logic.md). Este arquivo é um registro de estudo;
+> os trechos abaixo mostram configurações manuais que hoje ficam nos convention plugins de `build-logic/`.
+
 # Como configurar plugins de análise estática de código
 
 ## [KtLint](https://pinterest.github.io/ktlint/latest/)
