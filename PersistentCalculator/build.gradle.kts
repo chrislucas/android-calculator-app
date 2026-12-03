@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
     // Estilo dos scripts da raiz (*.kts) e, pelas dependências abaixo, do build-logic.
     alias(libs.plugins.persistentcalculator.code.quality)
 }
