@@ -1,0 +1,66 @@
+# Validação do PersistentCalculator: qualidade (ktlint, detekt, Android Lint) e build (testes, cobertura, APK debug).
+# Detalhes em PersistentCalculator/docs/build-logic.md.
+name: ci-validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: PersistentCalculator
+
+jobs:
+  quality:
+    name: Qualidade (ktlint, detekt, lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: qualityCheck
+        run: ./gradlew qualityCheck --stacktrace
+      - name: Relatórios de qualidade
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-reports
+          path: PersistentCalculator/**/build/reports/
+          if-no-files-found: warn
+
+  build:
+    name: Testes, cobertura e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Testes unitários, cobertura e APK debug
+        run: ./gradlew testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug --stacktrace
+      - name: Relatórios de teste e cobertura
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-and-coverage-reports
+          path: |
+            PersistentCalculator/app/build/reports/
+            PersistentCalculator/app/build/test-results/
+          if-no-files-found: warn

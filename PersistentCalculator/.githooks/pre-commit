@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Pre-commit do PersistentCalculator: formata (ktlint) os .kt/.kts staged e roda o detekt.
+# Ativar: PersistentCalculator/scripts/setup-git-hooks.sh. Pular uma vez: git commit --no-verify.
+# Atenção: o arquivo formatado é re-adicionado inteiro (desfaz um "git add -p" parcial nele).
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+project_dir="$repo_root/PersistentCalculator"
+
+staged="$(git diff --cached --name-only --diff-filter=ACMR -- 'PersistentCalculator/*.kt' 'PersistentCalculator/*.kts' || true)"
+if [ -z "$staged" ]; then
+  exit 0 # nada Kotlin staged: não chama o Gradle
+fi
+
+list_file="$(mktemp)"
+trap 'rm -f "$list_file"' EXIT
+while IFS= read -r path; do
+  printf '%s\n' "$repo_root/$path"
+done <<< "$staged" > "$list_file"
+
+echo "pre-commit: ktlintFormat nos arquivos staged e detekt..."
+(
+  cd "$project_dir"
+  KTLINT_STAGED_FILES="$list_file" ./gradlew --quiet ktlintFormat
+  ./gradlew --quiet detekt
+) || {
+  echo "pre-commit: falhou (veja acima). Corrija ou use --no-verify conscientemente." >&2
+  exit 1
+}
+
+while IFS= read -r path; do
+  git add -- "$repo_root/$path"
+done <<< "$staged"
