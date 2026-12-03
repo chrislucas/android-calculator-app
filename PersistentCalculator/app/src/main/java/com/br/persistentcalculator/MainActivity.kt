@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.br.persistentcalculator.ui.components.CalculatorScreen
 import com.br.persistentcalculator.ui.components.ScientificCalculatorScreen
 import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
 
@@ -30,6 +31,8 @@ import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
  *          - Futuro
  *              - auto completar parenteses, chaves e colchetes
  *              - Posssibilitar chaves e colchetes
+ *              - implementar uma estrutura de dados ou pattern que armazena as operações realizadas
+ *              em memória e permita realizar um desfazer
  *              - Criar um repositório local usando um banco de dados relacional
  *              para armazenar a expressão númerica ou funçào executada e pelo usuário, sqlite
  *                  - Chamemos de Operação
@@ -53,9 +56,6 @@ import com.br.persistentcalculator.ui.theme.PersistentCalculatorTheme
  *              - trignonometricas
  *              - trigométricas inversas
  *              - constantes: PI, euler, euler^x
- *
- *
- *
  */
 
 class MainActivity : ComponentActivity() {
@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             PersistentCalculatorTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ScientificCalculatorScreen(
+                    CalculatorScreen(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
