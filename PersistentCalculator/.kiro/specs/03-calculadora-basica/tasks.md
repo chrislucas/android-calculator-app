@@ -8,19 +8,19 @@
 - [x] 6. Tela: `CalculatorScreen` + `CalculatorContent` stateless, `CalculatorDisplay` com fonte adaptativa e `liveRegion`, teclado ligado aos eventos, tags/descrições, previews por estado; remover o botão de régua e seus recursos (R7).
 - [x] 7. Navegação: `calculatorDestination(onNavigateToHistory, onNavigateToGraph)` consumindo os efeitos; no `AppNavHost` os lambdas ficam vazios até 07/11 (comentário apontando as specs).
 - [x] 8. `CalculatorContentRobolectricTest` e `CalculatorEndToEndRobolectricTest`.
-- [ ] 9. Verificação final conforme `criterios-de-aceite.md`; marco manual M1 (`ordem-de-execucao.md` §1), se houver emulador.
+- [x] 9. Verificação final conforme `criterios-de-aceite.md`; marco manual M1 (`ordem-de-execucao.md` §1), se houver emulador.
 
 ## Critérios de aceite
 
 A spec só é considerada concluída, e o PR só é aberto, quando **todos** estiverem `[x]`, cada um verificado de fato, somados aos critérios gerais de [`criterios-de-aceite.md`](../criterios-de-aceite.md).
 
-- [ ] Tabela de `ExpressionEditorTest` do design completa e verde.
-- [ ] Prévia ao vivo: aparece para expressão válida, some para incompleta, mostra erro matemático discreto (teste de ViewModel).
-- [ ] `=` mostra o resultado; continuação com operador usa o valor completo; dígito recomeça (teste).
-- [ ] Expressão e "resultado exibido" restaurados do `SavedStateHandle` (teste).
-- [ ] Formatação correta em en e pt-BR, inclusive notação científica (teste).
-- [ ] Todo `ExpressionError` tem mensagem nas duas línguas (teste).
-- [ ] Ponta a ponta com a `MainActivity`: `2(3+4)×5−8÷2=` → `66`.
-- [ ] `CalculatorViewModel` sem `else ->` sobre `sealed` e sem `@Suppress`; detekt verde sem baseline novo.
-- [ ] Botão de régua, `ic_ruler` e a string `ruler` removidos; Lint sem `UnusedResources`.
-- [ ] Marco M1 executado em emulador ou marcado `(não verificado: sem emulador)`.
+- [x] Tabela de `ExpressionEditorTest` do design completa e verde.
+- [x] Prévia ao vivo: aparece para expressão válida, some para incompleta, mostra erro matemático discreto (teste de ViewModel).
+- [x] `=` mostra o resultado; continuação com operador usa o valor completo; dígito recomeça (teste).
+- [x] Expressão e "resultado exibido" restaurados do `SavedStateHandle` (teste).
+- [x] Formatação correta em en e pt-BR, inclusive notação científica (teste).
+- [x] Todo `ExpressionError` tem mensagem nas duas línguas (teste).
+- [x] Ponta a ponta com a `MainActivity`: `2(3+4)×5−8÷2=` → `66`.
+- [x] `CalculatorViewModel` sem `else ->` sobre `sealed` e sem `@Suppress`; detekt verde sem baseline novo.
+- [x] Botão de régua, `ic_ruler` e a string `ruler` removidos; Lint sem `UnusedResources`.
+- [x] Marco M1 executado em emulador (AVD `Pixel_Tablet`, pt-BR): `2(3+4)×5−8÷2` com prévia `66` ao vivo, expressão mantida ao girar, `=` → `66`, estado restaurado depois de `am kill`.

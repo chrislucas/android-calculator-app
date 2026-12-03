@@ -146,3 +146,17 @@ Nenhum UseCase. `ExpressionEditor` (regra só desta tela) é helper de domínio 
 - `CalculatorViewModelTest` (motor real, dispatcher de teste injetado como `DEFAULT`): digitar `2(3+4)` produz prévia `14`; `=` exibe `14`; `+` depois continua com `14+`; dígito depois recomeça; `1÷0` mostra erro na prévia; `=` com `2+` mostra erro final; `SavedStateHandle` restaura expressão e "resultado exibido"; efeitos de navegação.
 - `CalculatorContentRobolectricTest`: tags e semântica; clicar `7`, `×`, `6` mostra `7×6` e prévia `42`.
 - `CalculatorEndToEndRobolectricTest` (com `MainActivity`): `2(3+4)×5−8÷2=` → `66`.
+
+## Desvios na implementação (spec 03)
+
+| Design | Implementado | Motivo |
+|---|---|---|
+| Teclas quadradas (`aspectRatio(1f)`) em coluna única | Linhas do teclado dividem a altura disponível (`weight`); em paisagem, visor e teclado lado a lado | Critério geral de paisagem e fonte 200%: com teclas quadradas o teclado não cabe na altura em paisagem |
+| Erro do `=` em `MaterialTheme.colorScheme.error` | `CalculatorRed` do design system | O fundo do visor é sempre preto; com cor dinâmica clara o `error` do tema fica com contraste baixo |
+| `ExpressionErrorMessages` → `@StringRes` | → `ErrorMessage(resId, formatArgs)` | Mensagens com nome da função ou variável ("Fora do domínio de √") |
+| `DisplayExpressionMapper` | `NumberFormatter.formatExpression` | A conversão é só a troca do separador decimal; um mapper a mais seria delegação pura |
+| Rótulo da tecla decimal na string `comma` (`,` fixo) | `NumberFormatter.decimalSeparator` do locale; string `comma` removida | R1.8/R4: em en a tecla precisa mostrar `.` |
+| Prévia com `mapLatest` | `collectLatest` num `MutableStateFlow` | Mesmo efeito (só a última expressão vale) sem API experimental, que a trava de avisos exigiria `@OptIn` |
+| `ExpressionErrorMessagesTest` | `ExpressionErrorMessagesRobolectricTest` | Convenção de nome de teste com Robolectric (arquitetura §7) |
+
+Decisões não previstas: visor vazio mostra `0`; números negativos exibidos com `−` (o mesmo da expressão); `+/−` depois do `=` continua do resultado com o sinal trocado; o botão científico fica sem efeito e o teclado científico não aparece até a spec 04; `PreviewPolicy` em `presentation/state`; símbolos da expressão canônica em `domain/editor/ExpressionSymbols`.
