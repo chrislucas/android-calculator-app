@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,6 +31,7 @@ import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorKeyboard
 import com.br.persistentcalculator.feature.calculator.presentation.component.DisplayOperation
 
@@ -51,6 +53,7 @@ fun CalculatorScreen(
 
     Column(
         modifier = modifier
+            .testTag(SemanticsTags.CALCULATOR_SCREEN)
             .fillMaxSize()
             .background(CalculatorBackground)
             .padding(16.dp),

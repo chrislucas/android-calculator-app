@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import com.br.persistentcalculator.app.AppNavHost
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
-import com.br.persistentcalculator.feature.calculator.presentation.screen.CalculatorScreen
 
 /**
  * Activity única do app: calculadora persistente com histórico, cadeias de operações e gráficos.
@@ -24,9 +24,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             PersistentCalculatorTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    CalculatorScreen(
-                        modifier = Modifier.padding(innerPadding),
-                    )
+                    AppNavHost(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
