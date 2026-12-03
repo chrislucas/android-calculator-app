@@ -22,7 +22,7 @@ Nenhuma funcionalidade do app muda. O código existente só é **formatado e lim
 2. SHALL aplicar o **ktlint** (plugin `org.jlleitschuh.gradle.ktlint`) com a versão do motor lida do catálogo (`ktlint`), modo Android, exclusão de `build/`, e o conjunto de regras de Compose (`io.nlopez.compose.rules:ktlint`) via `ktlintRuleset`.
 3. SHALL configurar o compilador Kotlin com `allWarningsAsErrors` controlado pela propriedade Gradle `quality.warningsAsErrors` (nesta spec, `false`; a spec 01 liga).
 4. SHALL respeitar `-Pquality.ignoreFailures=true` (relata sem reprovar; só para adoção gradual). O padrão é reprovar.
-5. SHALL aceitar a variável de ambiente `KTLINT_STAGED_FILES` (arquivo com caminhos absolutos) para restringir o ktlint aos arquivos staged (usado pelo pre-commit).
+5. O ktlint SHALL cobrir também os scripts `.kts` da raiz e o `build-logic`: a raiz aplica o plugin de qualidade, e o `ktlintCheck`/`ktlintFormat` da raiz dependem dos do `build-logic`. Não há filtro por arquivo: o `ktlintFormat` do ktlint-gradle 14.x ignora filtros (`KTLINT_STAGED_FILES` e `-PinternalKtlintGitFilter` testados, sem efeito).
 6. SHALL registrar a tarefa agregadora `qualityCheck` (grupo `verification`) que depende de `ktlintCheck` e `detekt`.
 
 ### R3 — Convention plugin de Android Lint (`persistentcalculator.android.lint`)
@@ -43,7 +43,7 @@ Nenhuma funcionalidade do app muda. O código existente só é **formatado e lim
 5. O código existente SHALL ser normalizado com `ktlintFormat`. Achados do detekt e do Lint SHALL ser corrigidos quando a correção for mecânica (imports curinga, imports não usados, nomes); o que depender de reescrever código legado que a spec 01 vai apagar pode ir para o baseline, com a lista no PR.
 
 ### R6 — Pre-commit
-1. SHALL existir `.githooks/pre-commit` que, para os `.kt`/`.kts` staged dentro de `PersistentCalculator/`, roda `ktlintFormat` restrito a eles (`KTLINT_STAGED_FILES`), re-adiciona os arquivos formatados e roda `detekt`; aborta o commit se algo falhar.
+1. SHALL existir `.githooks/pre-commit` que, para os `.kt`/`.kts` staged dentro de `PersistentCalculator/`, tira temporariamente as mudanças não staged (diff reverso), roda `ktlintFormat` e `detekt`, re-adiciona os arquivos staged e devolve as mudanças não staged, como o hook oficial do ktlint-gradle; assim só o conteúdo staged é formatado e commitado (funciona com `git add -p`); aborta o commit se algo falhar.
 2. SHALL existir `scripts/setup-git-hooks.sh` que ativa o hook com `git config core.hooksPath PersistentCalculator/.githooks` (a raiz do git é o diretório pai). O hook é opcional por dev.
 3. O hook SHALL ser rápido quando nada Kotlin está staged (sai com 0 sem chamar o Gradle).
 

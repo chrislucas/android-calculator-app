@@ -22,7 +22,7 @@ As versões vêm de `gradle/libs.versions.toml`, que o `build-logic` também lê
 | `persistentcalculator.android.lint` | Bloco `lint` dos módulos Android: `abortOnError`, `checkDependencies`, relatórios HTML/XML/SARIF, `config/lint/lint.xml` e `warningsAsErrors` por propriedade. Desliga as regras que dependem da data/rede (`NewerVersionAvailable`, `GradleDependency`, `AndroidGradlePluginVersion`), porque as atualizações chegam pelo Dependabot. Liga `lintDebug` ao `qualityCheck`. |
 | `persistentcalculator.android.coverage` | JaCoCo nos testes unitários `debug` (`enableUnitTestCoverage`). Registra `jacocoDebugUnitTestReport` (HTML + XML, sem classes geradas: `R`, `BuildConfig`, `ComposableSingletons`, `*Preview*`, `*_Impl` do Room, `$serializer`, módulos Koin) e `jacocoDebugCoverageVerification`. |
 
-O estilo (indentação, imports, vírgula final, tamanho de linha de 140) é do **ktlint**, configurado no `.editorconfig`. As regras equivalentes do detekt ficam desligadas para não haver duplicação.
+O estilo (indentação, imports, vírgula final, tamanho de linha de 140, imports sem uso) é do **ktlint**, configurado no `.editorconfig`. Ele cobre o `app`, os `.kts` da raiz (a raiz aplica `persistentcalculator.code.quality`) e o `build-logic` (plugin ktlint aplicado direto; o `ktlintCheck`/`ktlintFormat` da raiz dependem dos dele). As regras equivalentes do detekt ficam desligadas para não haver duplicação.
 
 ## Tarefas
 
@@ -61,8 +61,9 @@ Como a CI só roda no PR da `epic/calculadora-final` para a `main` (ver abaixo),
 
 **`.githooks/pre-commit`**: verificação rápida a cada commit.
 - Se nenhum `.kt`/`.kts` de `PersistentCalculator/` estiver staged, sai na hora, sem chamar o Gradle.
-- Caso contrário, roda `ktlintFormat` **só nesses arquivos** (a lista vai pela variável `KTLINT_STAGED_FILES`, que o plugin de qualidade lê) e depois `detekt`. Se falhar, aborta o commit.
-- Por fim, re-adiciona os arquivos formatados. Quem usa *staging* parcial (`git add -p`) precisa saber que o arquivo formatado volta a ser adicionado **inteiro**.
+- Caso contrário, tira temporariamente as mudanças **não staged** da árvore, roda `ktlintFormat` e `detekt`, re-adiciona os arquivos staged (formatados) e devolve as mudanças não staged. Assim só o conteúdo staged é formatado e commitado, inclusive com `git add -p`. Se falhar, aborta o commit.
+- Se a devolução das mudanças não staged conflitar com a formatação, o diff fica salvo em `.git/pre-commit-unstaged.diff`; aplique com `git apply --3way`.
+- Não há filtro por arquivo: o `ktlintFormat` do ktlint-gradle 14.x ignora filtros e formata o projeto inteiro.
 
 **`.githooks/pre-push`**: a mesma verificação da CI, antes de qualquer push.
 1. Pula se os commits enviados só mexem em `.md`, `.kiro/` ou `docs/`.

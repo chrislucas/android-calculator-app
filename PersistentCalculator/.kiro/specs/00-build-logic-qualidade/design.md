@@ -212,20 +212,13 @@ Partir do arquivo do AndroidEventScheduler (já em nomes 2.x) e ajustar:
 
 ## Pre-commit (`.githooks/pre-commit`)
 
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-repo_root="$(git rev-parse --show-toplevel)"
-project_dir="$repo_root/PersistentCalculator"
-staged=$(git diff --cached --name-only --diff-filter=ACMR -- 'PersistentCalculator/*.kt' 'PersistentCalculator/*.kts' || true)
-[ -z "$staged" ] && exit 0
-list_file="$(mktemp)"; trap 'rm -f "$list_file"' EXIT
-while IFS= read -r path; do echo "$repo_root/$path"; done <<< "$staged" > "$list_file"
-(cd "$project_dir" && KTLINT_STAGED_FILES="$list_file" ./gradlew --quiet ktlintFormat && ./gradlew --quiet detekt)
-while IFS= read -r path; do git add "$repo_root/$path"; done <<< "$staged"
-```
+O `ktlintFormat` do ktlint-gradle 14.x ignora filtros de arquivo e formata o projeto inteiro. Por isso o hook segue o hook oficial do plugin:
+1. Salva as mudanças não staged em `$(git rev-parse --absolute-git-dir)/pre-commit-unstaged.diff` e as tira da árvore com `git apply -R`.
+2. Roda `ktlintFormat && detekt`, encadeados com `&&` (à esquerda de `||`, o `set -e` não vale dentro do subshell).
+3. Se passar, re-adiciona os arquivos staged.
+4. Devolve as mudanças não staged. Se houver conflito com a formatação, mantém o diff salvo e explica como aplicar (`git apply --3way`).
 
-Observação: o `git add` após formatar re-adiciona o arquivo inteiro. Quem usa *staging* parcial (`git add -p`) deve saber disso; está documentado em `docs/build-logic.md`.
+Commit sem `.kt`/`.kts` staged sai na hora, sem chamar o Gradle. O script completo está em `.githooks/pre-commit`.
 
 ## CI (`../.github/workflows/ci-validation.yml`)
 
