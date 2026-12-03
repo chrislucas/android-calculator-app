@@ -1,42 +1,73 @@
 <resources>
     <string name="app_name">PersistentCalculator</string>
-    <string name="rad">Rad</string>
-    <string name="sqrt">√</string>
-    <string name="abs">|x|</string>
-    <string name="sin">sin</string>
-    <string name="cos">cos</string>
-    <string name="tan">tan</string>
-    <string name="pi">π</string>
-    <string name="ln">ln</string>
-    <string name="log">log</string>
-    <string name="inv">1/x</string>
-    <string name="e">e</string>
-    <string name="exp">eˣ</string>
-    <string name="pow2">x²</string>
-    <string name="powy">xʸ</string>
-    <string name="clear">C</string>
-    <string name="parentheses">( )</string>
-    <string name="percent">%</string>
-    <string name="divide">÷</string>
-    <string name="multiply">×</string>
-    <string name="subtract">-</string>
-    <string name="add">+</string>
-    <string name="plus_minus">+/-</string>
-    <string name="equals">=</string>
-    <string name="comma">,</string>
-    <string name="num0">0</string>
-    <string name="num1">1</string>
-    <string name="num2">2</string>
-    <string name="num3">3</string>
-    <string name="num4">4</string>
-    <string name="num5">5</string>
-    <string name="num6">6</string>
-    <string name="num7">7</string>
-    <string name="num8">8</string>
-    <string name="num9">9</string>
-    <string name="arrows">↔</string>
+
+    <!-- Barra de ferramentas -->
     <string name="history">History</string>
     <string name="ruler">Ruler</string>
     <string name="scientific">Scientific Mode</string>
     <string name="backspace">Backspace</string>
+
+    <!-- Rótulos das teclas: símbolos não se traduzem -->
+    <string name="clear" translatable="false">C</string>
+    <string name="parentheses" translatable="false">( )</string>
+    <string name="percent" translatable="false">%</string>
+    <string name="divide" translatable="false">÷</string>
+    <string name="multiply" translatable="false">×</string>
+    <string name="subtract" translatable="false">−</string>
+    <string name="add" translatable="false">+</string>
+    <string name="plus_minus" translatable="false">+/−</string>
+    <string name="equals" translatable="false">=</string>
+    <string name="comma" translatable="false">,</string>
+    <string name="num0" translatable="false">0</string>
+    <string name="num1" translatable="false">1</string>
+    <string name="num2" translatable="false">2</string>
+    <string name="num3" translatable="false">3</string>
+    <string name="num4" translatable="false">4</string>
+    <string name="num5" translatable="false">5</string>
+    <string name="num6" translatable="false">6</string>
+    <string name="num7" translatable="false">7</string>
+    <string name="num8" translatable="false">8</string>
+    <string name="num9" translatable="false">9</string>
+    <string name="arrows" translatable="false">↔</string>
+    <string name="rad">Rad</string>
+    <string name="sqrt" translatable="false">√</string>
+    <string name="abs" translatable="false">|x|</string>
+    <string name="sin">sin</string>
+    <string name="cos">cos</string>
+    <string name="tan">tan</string>
+    <string name="pi" translatable="false">π</string>
+    <string name="ln" translatable="false">ln</string>
+    <string name="log" translatable="false">log</string>
+    <string name="inv" translatable="false">1/x</string>
+    <string name="e" translatable="false">e</string>
+    <string name="exp" translatable="false">eˣ</string>
+    <string name="pow2" translatable="false">x²</string>
+    <string name="powy" translatable="false">xʸ</string>
+
+    <!-- Descrições faladas (TalkBack) das teclas de símbolo -->
+    <string name="cd_clear">clear</string>
+    <string name="cd_parentheses">parentheses</string>
+    <string name="cd_percent">percent</string>
+    <string name="cd_divide">divide</string>
+    <string name="cd_multiply">multiply</string>
+    <string name="cd_subtract">minus</string>
+    <string name="cd_add">plus</string>
+    <string name="cd_plus_minus">change sign</string>
+    <string name="cd_decimal">decimal point</string>
+    <string name="cd_equals">equals</string>
+    <string name="cd_arrows">inverse functions</string>
+    <string name="cd_rad">radians</string>
+    <string name="cd_sqrt">square root</string>
+    <string name="cd_abs">absolute value</string>
+    <string name="cd_sin">sine</string>
+    <string name="cd_cos">cosine</string>
+    <string name="cd_tan">tangent</string>
+    <string name="cd_pi">pi</string>
+    <string name="cd_ln">natural logarithm</string>
+    <string name="cd_log">base 10 logarithm</string>
+    <string name="cd_inv">reciprocal</string>
+    <string name="cd_e">Euler\'s number</string>
+    <string name="cd_exp">e to the power of x</string>
+    <string name="cd_pow2">square</string>
+    <string name="cd_powy">x to the power of y</string>
 </resources>

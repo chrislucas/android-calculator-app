@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.designsystem.component.CalculatorButton
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorRed
@@ -43,25 +45,29 @@ fun ColumnScope.BasicCalculatorKeyboard(
             val rowScope = this
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "C",
+                text = stringResource(R.string.clear),
+                contentDescription = stringResource(R.string.cd_clear),
                 style = TextStyle(color = CalculatorRed, fontSize = 28.sp),
                 onClick = onClearClick,
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "( )",
+                text = stringResource(R.string.parentheses),
+                contentDescription = stringResource(R.string.cd_parentheses),
                 style = TextStyle(color = CalculatorPurple, fontSize = 28.sp),
                 onClick = {}, // Logic not implemented yet
             )
             CalculatorButton(
                 modifier = buttonModifier,
-                text = "%",
+                text = stringResource(R.string.percent),
+                contentDescription = stringResource(R.string.cd_percent),
                 style = TextStyle(color = CalculatorPurple, fontSize = 28.sp),
                 onClick = onPercentageClick,
             )
             CalculatorButton(
                 modifier = buttonModifier,
-                text = "÷",
+                text = stringResource(R.string.divide),
+                contentDescription = stringResource(R.string.cd_divide),
                 style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
                 onClick = onOperatorClick,
                 param = "/",
@@ -73,28 +79,29 @@ fun ColumnScope.BasicCalculatorKeyboard(
             val rowScope = this
             CalculatorButton(
                 modifier = buttonModifier,
-                text = "7",
+                text = stringResource(R.string.num7),
                 onClick = onNumberClick,
                 param = "7",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "8",
+                text = stringResource(R.string.num8),
                 onClick = onNumberClick,
                 param = "8",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "9",
+                text = stringResource(R.string.num9),
                 onClick = onNumberClick,
                 param = "9",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "×",
+                text = stringResource(R.string.multiply),
+                contentDescription = stringResource(R.string.cd_multiply),
                 style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
                 onClick = onOperatorClick,
                 param = "*",
@@ -106,28 +113,29 @@ fun ColumnScope.BasicCalculatorKeyboard(
             val rowScope = this
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "4",
+                text = stringResource(R.string.num4),
                 onClick = onNumberClick,
                 param = "4",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "5",
+                text = stringResource(R.string.num5),
                 onClick = onNumberClick,
                 param = "5",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "6",
+                text = stringResource(R.string.num6),
                 onClick = onNumberClick,
                 param = "6",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "−",
+                text = stringResource(R.string.subtract),
+                contentDescription = stringResource(R.string.cd_subtract),
                 style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
                 onClick = onOperatorClick,
                 param = "-",
@@ -139,28 +147,29 @@ fun ColumnScope.BasicCalculatorKeyboard(
             val rowScope = this
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "1",
+                text = stringResource(R.string.num1),
                 onClick = onNumberClick,
                 param = "1",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "2",
+                text = stringResource(R.string.num2),
                 onClick = onNumberClick,
                 param = "2",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "3",
+                text = stringResource(R.string.num3),
                 onClick = onNumberClick,
                 param = "3",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "+",
+                text = stringResource(R.string.add),
+                contentDescription = stringResource(R.string.cd_add),
                 style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
                 onClick = onOperatorClick,
                 param = "+",
@@ -172,26 +181,29 @@ fun ColumnScope.BasicCalculatorKeyboard(
             val rowScope = this
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "+/−",
+                text = stringResource(R.string.plus_minus),
+                contentDescription = stringResource(R.string.cd_plus_minus),
                 onClick = onPlusMinusClick,
                 style = TextStyle(fontSize = 24.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "0",
+                text = stringResource(R.string.num0),
                 onClick = onNumberClick,
                 param = "0",
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = ",",
+                text = stringResource(R.string.comma),
+                contentDescription = stringResource(R.string.cd_decimal),
                 onClick = onDecimalClick,
                 style = TextStyle(fontSize = 28.sp),
             )
             CalculatorButton(
                 modifier = with(rowScope) { buttonModifier },
-                text = "=",
+                text = stringResource(R.string.equals),
+                contentDescription = stringResource(R.string.cd_equals),
                 style = TextStyle(
                     background = CalculatorPurple,
                     color = Color.White,
