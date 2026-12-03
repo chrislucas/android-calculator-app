@@ -26,6 +26,11 @@ android {
     }
 }
 
+coverageRules {
+    // Motor de expressões (spec 02): Kotlin puro, regra crítica.
+    packageLineCoverage.put("com.br.persistentcalculator.core.expression*", 0.90)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

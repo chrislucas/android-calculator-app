@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Pre-push do PersistentCalculator: roda LOCALMENTE a mesma verificação da CI, que só roda no PR para a main.
 #   1. ktlintFormat corrige o estilo; se mudou algum arquivo, o push para e pede o commit da correção.
-#   2. qualityCheck (ktlint, detekt, lintDebug) + testDebugUnitTest + jacocoDebugUnitTestReport + :app:assembleDebug.
+#   2. qualityCheck (ktlint, detekt, lintDebug) + testDebugUnitTest + jacocoDebugCoverageVerification (relatório +
+#      mínimos de cobertura) + :app:assembleDebug.
 # Sai na hora se os commits enviados não mexem em código/build (só .md, .kiro/, docs/).
 # Ativar: PersistentCalculator/scripts/setup-git-hooks.sh. Não use --no-verify: a CI não roda nos PRs das specs.
 set -euo pipefail
@@ -48,7 +49,7 @@ if [ -n "$(git status --porcelain -- .)" ]; then
 fi
 
 echo "pre-push: qualityCheck, testes, cobertura e build (o mesmo que a CI)..."
-if ! ./gradlew --quiet qualityCheck testDebugUnitTest jacocoDebugUnitTestReport :app:assembleDebug; then
+if ! ./gradlew --quiet qualityCheck testDebugUnitTest jacocoDebugCoverageVerification :app:assembleDebug; then
   echo "pre-push: verificação falhou (veja acima). Corrija antes de enviar; relatórios em app/build/reports/." >&2
   exit 1
 fi
