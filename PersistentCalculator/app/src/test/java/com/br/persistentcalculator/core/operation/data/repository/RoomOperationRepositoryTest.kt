@@ -36,10 +36,18 @@ class RoomOperationRepositoryTest {
 
     /** Fita que anota, a cada `put`, se a operação já estava no banco naquele momento. */
     private val storedBeforePut = mutableListOf<Boolean>()
+
+    /** Linhas no banco no momento de cada `clear` da fita. */
+    private val storedRowsAtClear = mutableListOf<Int>()
     private val observingLog = object : SessionOperationLog by sessionLog {
         override suspend fun put(operation: Operation) {
             storedBeforePut += database.operationDao().getById(operation.id) != null
             sessionLog.put(operation)
+        }
+
+        override suspend fun clear() {
+            storedRowsAtClear += database.operationDao().observeAll().first().size
+            sessionLog.clear()
         }
     }
 
@@ -145,6 +153,32 @@ class RoomOperationRepositoryTest {
         assertEquals(listOf(1_000L, 1_001L, 1_002L), timestamps)
         assertEquals(timestamps, sessionLog.observe().first().map { it.timestamp })
     }
+
+    @Test
+    fun `given database and session log when all are deleted then both are empty and the log is cleared after the database`() = runTest {
+        val repository = repository()
+        repeat(2) { repository.record(newOperation()) }
+
+        repository.deleteAll()
+
+        assertEquals(emptyList<Operation>(), repository.observeAll().first())
+        assertEquals(emptyList<Operation>(), sessionLog.observe().first())
+        assertEquals(listOf(0), storedRowsAtClear)
+    }
+
+    @Test
+    fun `given database failure when all are deleted then the session log keeps its operations and the error reaches the caller`() =
+        runTest {
+            val repository = repository()
+            val recorded = repository.record(newOperation())
+            database.close()
+
+            val failure = runCatching { repository.deleteAll() }.exceptionOrNull()
+
+            assertTrue("$failure", failure is IllegalStateException)
+            assertEquals(listOf(recorded), sessionLog.observe().first())
+            assertEquals(emptyList<Int>(), storedRowsAtClear)
+        }
 
     @Test(expected = SQLiteConstraintException::class)
     fun `given dao failure when recording then the error reaches the caller`() = runTest {

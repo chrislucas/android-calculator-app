@@ -1,6 +1,6 @@
 # 07 — Histórico de operações — Tarefas
 
-- [ ] 1. `RoomOperationRepository.deleteAll` limpa banco e fita + teste (R3.3). Sem UseCases: o ViewModel usa o repositório direto.
+- [x] 1. `RoomOperationRepository.deleteAll` limpa banco e fita + teste (R3.3). Sem UseCases: o ViewModel usa o repositório direto.
 - [ ] 2. `HistorySectionMapper` (TDD, `ZoneId`/`TimeProvider` injetados) (R1.1).
 - [ ] 3. Escopo de aplicação (`named(ScopeNames.APPLICATION)`) em `core.di`; `historyModule` (Koin) em `AppModules`; `HistoryViewModel` com exclusão pendente, desfazer, limpar, copiar, detalhe + `HistoryViewModelTest` (R2, R3, R4.2).
 - [ ] 4. UI: `HistoryContent` (seções, itens com `key`/`contentType`, deslizar para excluir), `OperationDetailSheet`, `ClearHistoryDialog`, `EmptyHistory`; previews (vazio, conteúdo, detalhe aberto, diálogo); strings en/pt-BR; tags e descrições (R1, R2, R3).
