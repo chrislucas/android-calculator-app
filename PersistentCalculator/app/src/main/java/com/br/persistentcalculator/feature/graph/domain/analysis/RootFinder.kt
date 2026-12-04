@@ -16,10 +16,13 @@ import kotlin.math.sign
  * 4. **Raiz dupla** (tangente ao eixo, sem troca de sinal, como `x²` em 0): mínimo local de |f| na grade, refinado pela
  *    seção áurea, vale como raiz se |f| < 1e-9 × escala.
  * 5. Ordena, junta as que distam menos de 1e-9 relativo e devolve no máximo 50.
+ *
+ * Só raízes **isoladas**: `f` zero em todos os pontos definidos (`f ≡ 0`, ou `f − g` de funções iguais) não tem raiz a marcar.
  */
 class RootFinder {
     fun find(function: RealFunction, xMin: Double, xMax: Double, samples: Int): List<CriticalPoint> {
-        val grid = SampleGrid.of(function, xMin, xMax, samples) ?: return emptyList()
+        val grid = SampleGrid.of(function, xMin, xMax, samples)
+        if (grid == null || grid.isIdenticallyZero) return emptyList()
         val candidates = exactZeros(grid) + signChangeRoots(function, grid) + doubleRoots(function, grid)
         return deduplicate(candidates.sorted()).take(MAX_RESULTS).map { CriticalPoint(CriticalPointType.ROOT, it, function(it)) }
     }

@@ -11,6 +11,9 @@ import kotlin.math.abs
 internal class SampleGrid private constructor(val xs: DoubleArray, val ys: DoubleArray, val scale: Double) {
     val lastIndex: Int get() = xs.lastIndex
 
+    /** `f` vale exatamente 0 em todo ponto definido da grade. */
+    val isIdenticallyZero: Boolean get() = ys.all { it == 0.0 || !it.isFinite() }
+
     companion object {
         private const val MIN_SAMPLES = 2
 

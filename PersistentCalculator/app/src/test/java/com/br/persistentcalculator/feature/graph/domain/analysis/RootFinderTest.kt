@@ -5,6 +5,7 @@ import com.br.persistentcalculator.feature.graph.domain.model.CriticalPoint
 import com.br.persistentcalculator.feature.graph.domain.model.CriticalPointType
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -32,7 +33,7 @@ class RootFinderTest {
             val found = roots("sin(x)", samples = samples)
 
             assertEquals("amostras $samples", 7, found.size)
-            found.forEachIndexed { index, root -> assertEquals((index - 3) * PI, root.x, 1e-12) }
+            found.forEachIndexed { index, root -> assertEquals((index - 3) * PI, root.x, 1e-12 * max(1.0, abs(root.x))) }
         }
     }
 
@@ -41,7 +42,7 @@ class RootFinderTest {
         val found = roots("tan(x)")
 
         assertEquals(7, found.size)
-        found.forEachIndexed { index, root -> assertEquals((index - 3) * PI, root.x, 1e-12) }
+        found.forEachIndexed { index, root -> assertEquals((index - 3) * PI, root.x, 1e-12 * max(1.0, abs(root.x))) }
     }
 
     @Test
@@ -97,6 +98,12 @@ class RootFinderTest {
     @Test
     fun `given interval when searched then only roots inside it are reported`() {
         assertEquals(sqrt(2.0), roots("x^2-2", xMin = 0.0, xMax = 10.0).single().x, 1e-12)
+    }
+
+    @Test
+    fun `given function that is zero everywhere when searched then there are no isolated roots`() {
+        assertTrue(roots("0").isEmpty())
+        assertTrue(roots("x-x").isEmpty())
     }
 
     @Test

@@ -8,7 +8,7 @@ Todas as tasks são **TDD**.
 - [x] 4. `AxisTicks` + testes (R4).
 - [x] 5. `NumericDerivative` + `RootFinder` (Newton com salvaguarda, falsas raízes, deduplicação, raiz dupla) + testes (R5.1, R5.2, R5.4).
 - [x] 6. `ExtremaFinder` (seção áurea) + testes (R5.3).
-- [ ] 7. `IntersectionFinder` + testes (R5.5, R5.6).
+- [x] 7. `IntersectionFinder` + testes (R5.5, R5.6).
 - [ ] 8. Regra de cobertura do pacote `feature.graph.domain` ≥ 90% linhas.
 - [ ] 9. Verificação final conforme `criterios-de-aceite.md`.
 
