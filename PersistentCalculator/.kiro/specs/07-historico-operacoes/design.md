@@ -77,3 +77,24 @@ Nenhum UseCase. Observar, excluir e limpar são delegação pura ao `OperationRe
 - `RoomOperationRepositoryTest` (novo caso): `deleteAll` limpa o banco e a fita.
 - `HistoryContentRobolectricTest`: cabeçalhos, item com indicador de continuação, estado vazio, diálogo de confirmação, *bottom sheet* com RPN.
 - Ponta a ponta: calcular na calculadora, abrir o histórico, ver o item; excluir e desfazer.
+
+## Desvios na implementação (spec 07)
+
+| Design | Implementado | Motivo |
+|---|---|---|
+| `java.time` (`ZoneId`, `LocalDate`, `DateTimeFormatter`) com `minSdk` 24 | *Core library desugaring* no convention plugin do app (`desugar_jdk_libs` 2.1.5) | As APIs são da 26; o Lint reprovaria com `NewApi` |
+| `HistoryViewModel(…, mainDispatcher)` | `defaultDispatcher`: o agrupamento roda com `flowOn(DEFAULT)`; efeitos por `trySend`/`send` no `viewModelScope` | O trabalho pesado é o agrupamento; a main só recebe o estado pronto |
+| `HistorySectionMapper(ZoneId.systemDefault(), get())` dentro do `viewModel { }` | `factory<ZoneId>` em `core.di` e `factory { HistorySectionMapper(get(), get()) }` | O `verify` do Koin confere os tipos do construtor; `factory` pega o fuso atual a cada tela |
+| Efeitos sem `NavigateBack` | `HistoryUiEvent.BackPressed` → `HistoryUiEffect.NavigateBack` | R4.2 lista `NavigateBack` |
+| Só `pendingDeletionIds` | Também `deletedIds`: o confirmado segue escondido até o Room emitir | Tirar do conjunto logo após o `delete` fazia o item piscar de volta |
+| Falha ao excluir não prevista | Item volta e Snackbar `history_delete_error` | Excluir que falha em silêncio pareceria funcionar |
+| Copiar "o valor completo" | `toPlainString()` sem zeros à direita, com `-` e `.` (sem formatação de locale) | Colar em qualquer app ou planilha; a tela mostra no locale |
+| Resultado completo no detalhe | `NumberFormatter.formatFullResult` (mesmas regras de `formatResult`, sem arredondar) | O `NumberFormatter` cortava em 12 dígitos |
+| Barra da tela | `Row` própria (voltar, título, menu com "Limpar histórico"), botões de 48 dp | Os insets já vêm do `Scaffold` da `MainActivity`; o `IconButton` do M3 mede 40 dp |
+| Diálogo de limpar | Estado local `rememberSaveable` na `HistoryContent` | Só a confirmação vai ao ViewModel (`ClearAllConfirmed`) |
+| Deslizar para excluir | Para qualquer lado, e também uma ação de acessibilidade "Excluir" | O gesto não chega ao TalkBack |
+| — | Snackbar novo fecha o anterior (que confirma aquela exclusão) | O `SnackbarHostState` enfileira; sem isso, excluir vários esperaria um por um |
+| R5 com 5 000 itens no emulador | Medido no AVD com GPU do host e build de release; `HistorySectionMapperPerformanceTest` na JVM | Ver `docs/desempenho-historico.md` (renderizador por software do AVD distorcia a primeira medição) |
+
+Limitação conhecida: girar a tela com o Snackbar de desfazer aberto cancela o Snackbar; a conta segue escondida e é apagada ao sair da tela (`onCleared`), sem nova chance de desfazer.
+

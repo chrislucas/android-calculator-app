@@ -19,16 +19,16 @@
   - Com o renderizador por software padrão desse AVD (`swangle`), qualquer lista janka, inclusive a de 30 itens (p50 de 65 a 150 ms). Por isso as medições foram feitas com `-gpu host`.
   - Método, problemas encontrados e soluções, passo a passo: [`docs/desempenho-historico.md`](../../../docs/desempenho-historico.md).
   - O agrupamento por dia, única parte que cresce com o total, leva ~0,4 ms para 5 000 operações na JVM (`HistorySectionMapperPerformanceTest`, limite de 50 ms).
-- [ ] 8. Verificação final conforme `criterios-de-aceite.md`.
+- [x] 8. Verificação final conforme `criterios-de-aceite.md`.
 
 ## Critérios de aceite
 
 A spec só é considerada concluída, e o PR só é aberto, quando **todos** estiverem `[x]`, cada um verificado de fato, somados aos critérios gerais de [`criterios-de-aceite.md`](../criterios-de-aceite.md).
 
-- [ ] Lista agrupada por dia (Hoje/Ontem/data), mais recente primeiro, reativa ao banco (testes).
-- [ ] Detalhe mostra resultado completo, RPN, modo de ângulo e data/hora.
-- [ ] Excluir com desfazer: nada sai do banco antes do Snackbar sumir; desfazer não toca no banco (teste); pendentes confirmados ao sair da tela.
-- [ ] Limpar histórico pede confirmação e esvazia banco e fita (teste).
-- [ ] Filhas de operação excluída continuam na lista como raízes.
-- [ ] Calculadora → histórico → voltar preserva a expressão da calculadora (ponta a ponta).
-- [ ] Rolagem com 5 000 itens verificada ou marcada `(não verificado: motivo)`.
+- [x] Lista agrupada por dia (Hoje/Ontem/data), mais recente primeiro, reativa ao banco (testes).
+- [x] Detalhe mostra resultado completo, RPN, modo de ângulo e data/hora.
+- [x] Excluir com desfazer: nada sai do banco antes do Snackbar sumir; desfazer não toca no banco (teste); pendentes confirmados ao sair da tela.
+- [x] Limpar histórico pede confirmação e esvazia banco e fita (teste).
+- [x] Filhas de operação excluída continuam na lista como raízes.
+- [x] Calculadora → histórico → voltar preserva a expressão da calculadora (ponta a ponta).
+- [x] Rolagem com 5 000 itens verificada ou marcada `(não verificado: motivo)`.
