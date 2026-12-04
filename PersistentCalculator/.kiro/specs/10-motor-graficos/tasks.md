@@ -4,7 +4,7 @@ Todas as tasks são **TDD**.
 
 - [x] 1. `PlotFunction`, `FunctionDefinitionParser` + testes (R1).
 - [x] 2. `Viewport` + `ScreenMapper` + testes (R2).
-- [ ] 3. `DiscontinuityDetector` + `FunctionSampler` (base, refinamento, quebra, limite de `Float`, teto) + testes + teste de sanidade de desempenho (R3).
+- [x] 3. `DiscontinuityDetector` + `FunctionSampler` (base, refinamento, quebra, limite de `Float`, teto) + testes + teste de sanidade de desempenho (R3).
 - [ ] 4. `AxisTicks` + testes (R4).
 - [ ] 5. `NumericDerivative` + `RootFinder` (Newton com salvaguarda, falsas raízes, deduplicação, raiz dupla) + testes (R5.1, R5.2, R5.4).
 - [ ] 6. `ExtremaFinder` (seção áurea) + testes (R5.3).
