@@ -30,6 +30,8 @@ android {
 coverageRules {
     // Motor de expressões (spec 02): Kotlin puro, regra crítica.
     packageLineCoverage.put("com.br.persistentcalculator.core.expression*", 0.90)
+    // Motor de gráficos (spec 10): domínio puro, amostragem e análise numérica.
+    packageLineCoverage.put("com.br.persistentcalculator.feature.graph.domain*", 0.90)
 }
 
 dependencies {
