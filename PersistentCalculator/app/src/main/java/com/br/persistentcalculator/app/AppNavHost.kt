@@ -2,19 +2,23 @@ package com.br.persistentcalculator.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.br.persistentcalculator.core.navigation.CalculatorRoute
 import com.br.persistentcalculator.core.navigation.ContinueMode
 import com.br.persistentcalculator.core.navigation.HistoryRoute
+import com.br.persistentcalculator.core.navigation.OperationLineageRoute
 import com.br.persistentcalculator.feature.calculator.navigation.calculatorDestination
 import com.br.persistentcalculator.feature.history.navigation.historyDestination
+import com.br.persistentcalculator.feature.history.navigation.lineageDestination
 
-/** Grafo de navegação do app: único lugar que registra destinos (cada feature expõe o seu). */
+/**
+ * Grafo de navegação do app: único lugar que registra destinos (cada feature expõe o seu) e que decide o que cada
+ * navegação faz com a pilha. [navController] é parâmetro para os testes de navegação conferirem a pilha.
+ */
 @Composable
-fun AppNavHost(modifier: Modifier = Modifier) {
-    val navController = rememberNavController()
+fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController = rememberNavController()) {
     NavHost(
         navController = navController,
         startDestination = CalculatorRoute(),
@@ -30,8 +34,13 @@ fun AppNavHost(modifier: Modifier = Modifier) {
             // navigateUp não sai do destino inicial: um toque duplo em voltar não deixa a pilha vazia.
             onNavigateBack = { navController.navigateUp() },
             onContinue = navController::continueInCalculator,
-            // A tela da cadeia entra na task 7 da spec 08.
-            onOpenLineage = {},
+            onOpenLineage = navController::openLineage,
+        )
+        lineageDestination(
+            onNavigateBack = { navController.navigateUp() },
+            onOpenLineage = navController::openLineage,
+            onSwitchBranch = navController::switchBranch,
+            onContinue = navController::continueInCalculator,
         )
     }
 }
@@ -41,9 +50,24 @@ fun AppNavHost(modifier: Modifier = Modifier) {
  * então continuar várias vezes nunca empilha calculadoras. A nova entrada tem `SavedStateHandle` próprio, onde o
  * argumento é consumido uma vez.
  */
-private fun NavController.continueInCalculator(operationId: String, mode: ContinueMode) {
+private fun NavHostController.continueInCalculator(operationId: String, mode: ContinueMode) {
     navigate(CalculatorRoute(continueFromOperationId = operationId, continueMode = mode)) {
         popUpTo<CalculatorRoute> { inclusive = true }
         launchSingleTop = true
+    }
+}
+
+/**
+ * Ancestral ou filha: empilha (voltar retorna à cadeia anterior). Sem `launchSingleTop`, que reaproveitaria a entrada
+ * do topo (outra operação) por ser o mesmo destino.
+ */
+private fun NavHostController.openLineage(operationId: String) {
+    navigate(OperationLineageRoute(operationId))
+}
+
+/** Outro ramo: substitui a cadeia do topo, para o voltar não percorrer todos os ramos visitados. */
+private fun NavHostController.switchBranch(operationId: String) {
+    navigate(OperationLineageRoute(operationId)) {
+        popUpTo<OperationLineageRoute> { inclusive = true }
     }
 }
