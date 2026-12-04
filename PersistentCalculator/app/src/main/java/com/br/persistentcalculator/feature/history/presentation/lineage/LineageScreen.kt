@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -178,7 +179,12 @@ private fun CurrentOperation(
 
 @Composable
 private fun ContinueAction(iconRes: Int, labelRes: Int, tag: String, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = LineageLayout.BUTTON_SIZE).testTag(tag)) {
+    // Bege do app: o conteúdo padrão do OutlinedButton fica com pouco contraste sobre o fundo preto (visto no AVD).
+    OutlinedButton(
+        onClick = onClick,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = CalculatorBeige),
+        modifier = Modifier.heightIn(min = LineageLayout.BUTTON_SIZE).testTag(tag),
+    ) {
         Icon(painter = painterResource(iconRes), contentDescription = null, modifier = Modifier.size(18.dp))
         Text(text = stringResource(labelRes), modifier = Modifier.padding(start = 8.dp))
     }
