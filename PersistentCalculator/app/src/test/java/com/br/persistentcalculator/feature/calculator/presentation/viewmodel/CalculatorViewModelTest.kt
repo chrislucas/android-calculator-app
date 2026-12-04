@@ -6,6 +6,7 @@ import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.expression.model.SyntaxError
+import com.br.persistentcalculator.core.testing.FakeOperationRepository
 import com.br.persistentcalculator.core.testing.MainDispatcherRule
 import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionEditor
 import com.br.persistentcalculator.feature.calculator.domain.editor.ScientificKeyId
@@ -47,6 +48,7 @@ class CalculatorViewModelTest {
         engine = ExpressionEngine(),
         editor = ExpressionEditor(),
         preferencesRepository = preferencesRepository,
+        operationRepository = FakeOperationRepository(),
         defaultDispatcher = mainDispatcherRule.testDispatcher,
     ).also { advanceUntilIdle() }
 

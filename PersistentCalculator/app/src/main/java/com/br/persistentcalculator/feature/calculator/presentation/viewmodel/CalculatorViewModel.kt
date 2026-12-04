@@ -1,13 +1,19 @@
 package com.br.persistentcalculator.feature.calculator.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.expression.ExpressionEngine
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.EvaluationContext
 import com.br.persistentcalculator.core.expression.model.ExpressionError
 import com.br.persistentcalculator.core.expression.model.ExpressionResult
+import com.br.persistentcalculator.core.expression.model.flatMap
+import com.br.persistentcalculator.core.expression.model.map
+import com.br.persistentcalculator.core.operation.domain.model.NewOperation
+import com.br.persistentcalculator.core.operation.domain.repository.OperationRepository
 import com.br.persistentcalculator.feature.calculator.domain.editor.CalculatorKey
 import com.br.persistentcalculator.feature.calculator.domain.editor.EditorState
 import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionEditor
@@ -24,6 +30,7 @@ import com.br.persistentcalculator.feature.calculator.presentation.state.Calcula
 import com.br.persistentcalculator.feature.calculator.presentation.state.PreviewPolicy
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
 import java.math.BigDecimal
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -41,15 +48,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Calculadora (specs 03 e 04): tecla → [ExpressionEditor] → [ExpressionEngine] no dispatcher `DEFAULT` → visor.
- * A expressão e o "resultado exibido" ficam no [SavedStateHandle] (sobrevivem à morte do processo); modo de ângulo e
- * painel científico vêm do [CalculatorPreferencesRepository] (sem UseCase: só delegação).
+ * Calculadora (specs 03 a 05): tecla → [ExpressionEditor] → [ExpressionEngine] no dispatcher `DEFAULT` → visor.
+ * A expressão, o "resultado exibido" e os ids da cadeia ficam no [SavedStateHandle] (sobrevivem à morte do processo); modo
+ * de ângulo e painel científico vêm do [CalculatorPreferencesRepository]; cada `=` bem-sucedido é gravado no
+ * [OperationRepository]. Os dois repositórios são usados direto (sem UseCase: só delegação).
  */
 class CalculatorViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val engine: ExpressionEngine,
     private val editor: ExpressionEditor,
     private val preferencesRepository: CalculatorPreferencesRepository,
+    private val operationRepository: OperationRepository,
     private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val editorState = MutableStateFlow(restoreEditorState())
@@ -115,21 +124,47 @@ class CalculatorViewModel(
         updateEditor(edited)
     }
 
-    /** R3: sucesso exibe o resultado; falha (inclusive incompleta) exibe a mensagem; vazio é ignorado. */
+    /**
+     * `=` (specs 03 e 05): sucesso grava a operação e exibe o resultado; falha (inclusive incompleta) exibe a mensagem e não
+     * grava; vazio ou resultado já exibido (`=` repetido) é ignorado.
+     */
     private fun onEquals() {
         val state = editorState.value
         val angleMode = preferences.value?.angleMode ?: return
         if (state.expression.isEmpty() || state.isResultShown) return
         viewModelScope.launch {
-            val result = evaluate(state.expression, angleMode)
+            // Compila uma vez: a RPN vai para a operação gravada e a mesma árvore é avaliada.
+            val evaluation = withContext(defaultDispatcher) {
+                engine.compile(state.expression).flatMap { compiled ->
+                    compiled.evaluate(EvaluationContext(angleMode)).map { value -> compiled to value }
+                }
+            }
             // Tecla apertada durante a avaliação: o `=` vale para uma expressão que não está mais no visor.
             if (editorState.value != state || preferences.value?.angleMode != angleMode) return@launch
-            when (result) {
-                is ExpressionResult.Success -> updateEditor(editor.showResult(state, result.value))
-                is ExpressionResult.Failure -> equalsError.value = result.error
+            when (evaluation) {
+                is ExpressionResult.Success -> {
+                    val (compiled, value) = evaluation.value
+                    val operationId =
+                        record(NewOperation(state.expression, compiled.postfixNotation, value, angleMode, state.parentOperationId))
+                    if (editorState.value == state) updateEditor(editor.showResult(state, value, operationId))
+                }
+
+                is ExpressionResult.Failure -> equalsError.value = evaluation.error
             }
         }
     }
+
+    /**
+     * Grava e devolve o id. Qualquer falha do banco (disco cheio, I/O, restrição) vira Snackbar e o resultado continua na
+     * tela, sem id (R4.5); cancelamento segue adiante.
+     */
+    private suspend fun record(newOperation: NewOperation): String? = runCatching { operationRepository.record(newOperation).id }
+        .getOrElse { error ->
+            if (error is CancellationException) throw error
+            Log.w(TAG, "Falha ao gravar a operação", error)
+            _uiEffect.send(CalculatorUiEffect.ShowMessage(R.string.operation_save_error))
+            null
+        }
 
     private fun onScientificEvent(event: ScientificEvent) {
         val current = preferences.value ?: return
@@ -166,6 +201,8 @@ class CalculatorViewModel(
         savedStateHandle[KEY_EXPRESSION] = state.expression
         savedStateHandle[KEY_RESULT_SHOWN] = state.isResultShown
         savedStateHandle[KEY_LAST_RESULT] = state.lastResult?.toString()
+        savedStateHandle[KEY_LAST_OPERATION_ID] = state.lastOperationId
+        savedStateHandle[KEY_PARENT_OPERATION_ID] = state.parentOperationId
     }
 
     private suspend fun evaluate(expression: String, angleMode: AngleMode): ExpressionResult<BigDecimal> =
@@ -175,6 +212,8 @@ class CalculatorViewModel(
         expression = savedStateHandle[KEY_EXPRESSION] ?: "",
         isResultShown = savedStateHandle[KEY_RESULT_SHOWN] ?: false,
         lastResult = savedStateHandle.get<String>(KEY_LAST_RESULT)?.let(::BigDecimal),
+        lastOperationId = savedStateHandle[KEY_LAST_OPERATION_ID],
+        parentOperationId = savedStateHandle[KEY_PARENT_OPERATION_ID],
     )
 
     private fun toUiState(
@@ -205,5 +244,8 @@ class CalculatorViewModel(
         const val KEY_EXPRESSION = "calculator.expression"
         const val KEY_RESULT_SHOWN = "calculator.result_shown"
         const val KEY_LAST_RESULT = "calculator.last_result"
+        const val KEY_LAST_OPERATION_ID = "calculator.last_operation_id"
+        const val KEY_PARENT_OPERATION_ID = "calculator.parent_operation_id"
+        private const val TAG = "CalculatorViewModel"
     }
 }

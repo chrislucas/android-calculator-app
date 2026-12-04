@@ -20,6 +20,7 @@ import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorT
 import com.br.persistentcalculator.core.expression.ExpressionEngine
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
 import com.br.persistentcalculator.core.expression.model.MathError
+import com.br.persistentcalculator.core.testing.FakeOperationRepository
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionEditor
 import com.br.persistentcalculator.feature.calculator.domain.repository.FakeCalculatorPreferencesRepository
@@ -125,6 +126,7 @@ class CalculatorContentRobolectricTest {
                 ExpressionEngine(),
                 ExpressionEditor(),
                 FakeCalculatorPreferencesRepository(),
+                FakeOperationRepository(),
                 Dispatchers.Main,
             )
         composeRule.setContent {
