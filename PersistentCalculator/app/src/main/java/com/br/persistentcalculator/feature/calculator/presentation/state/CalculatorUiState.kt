@@ -14,5 +14,8 @@ sealed class CalculatorUiState {
         val angleMode: AngleMode = AngleMode.DEG,
         val isSecondFunctionActive: Boolean = false,
         val isScientificPanelVisible: Boolean = false,
+        val canUndo: Boolean = false,
+        val canRedo: Boolean = false,
+        val tape: List<TapeEntryUi> = emptyList(),
     ) : CalculatorUiState()
 }

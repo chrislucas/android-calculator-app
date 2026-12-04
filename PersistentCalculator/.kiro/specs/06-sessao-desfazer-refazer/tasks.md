@@ -4,7 +4,7 @@
 - [x] 2. `SessionOperationLog` + `InMemorySessionOperationLog` + `single`s no `operationModule` (Koin) + testes; `KoinModulesVerificationTest` verde (R1.1, R1.2, R1.5).
 - [x] 3. `RoomOperationRepository.record` com `MonotonicTimeProvider` grava no banco e depois na fita + testes (R1.3, R1.4).
 - [x] 4. `EditHistory` (TDD) (R3.1, R3.2).
-- [ ] 5. ViewModel (recebe `SessionOperationLog` direto): eventos de desfazer/refazer e fita, `canUndo`/`canRedo`, `tape` no estado + testes (R2.2, R3).
+- [x] 5. ViewModel (recebe `SessionOperationLog` direto): eventos de desfazer/refazer e fita, `canUndo`/`canRedo`, `tape` no estado + testes (R2.2, R3).
 - [ ] 6. UI: `SessionTape` (rolagem para o fim, recolher em tela baixa), botões de desfazer/refazer com estado habilitado e descrições; previews; strings en/pt-BR (R2, R3.4).
 - [ ] 7. `SessionTapeRobolectricTest` + ponta a ponta: três cálculos aparecem na fita; desfazer volta à expressão anterior ao `=`.
 - [ ] 8. Verificação final conforme `criterios-de-aceite.md`.
