@@ -1,0 +1,111 @@
+package com.br.persistentcalculator.core.operation.data.repository
+
+import android.database.sqlite.SQLiteConstraintException
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.br.persistentcalculator.core.common.IdProvider
+import com.br.persistentcalculator.core.database.CalculatorDatabase
+import com.br.persistentcalculator.core.expression.model.AngleMode
+import com.br.persistentcalculator.core.operation.domain.model.NewOperation
+import com.br.persistentcalculator.core.operation.domain.model.Operation
+import com.br.persistentcalculator.core.testing.FakeIdProvider
+import com.br.persistentcalculator.core.testing.FakeTimeProvider
+import java.math.BigDecimal
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class RoomOperationRepositoryTest {
+    private val database = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), CalculatorDatabase::class.java)
+        .allowMainThreadQueries()
+        .build()
+    private val timeProvider = FakeTimeProvider(startMillis = 1_000L)
+
+    private fun TestScope.repository(idProvider: IdProvider = FakeIdProvider()) = RoomOperationRepository(
+        dao = database.operationDao(),
+        idProvider = idProvider,
+        timeProvider = timeProvider,
+        ioDispatcher = StandardTestDispatcher(testScheduler),
+    )
+
+    private fun newOperation(expression: String = "2+3", result: String = "5", parentId: String? = null) = NewOperation(
+        expression = expression,
+        postfixNotation = "2 3 +",
+        result = BigDecimal(result),
+        angleMode = AngleMode.DEG,
+        parentId = parentId,
+    )
+
+    @After
+    fun tearDown() {
+        database.close()
+    }
+
+    @Test
+    fun `given new operation when recorded then id and timestamp come from the providers and it is stored`() = runTest {
+        val repository = repository()
+
+        val recorded = repository.record(newOperation())
+
+        val expected = Operation("id-1", null, 1_000L, "2+3", "2 3 +", BigDecimal("5"), AngleMode.DEG)
+        assertEquals(expected, recorded)
+        assertEquals(expected, repository.getById("id-1"))
+        assertEquals(listOf(expected), repository.observeAll().first())
+        assertEquals(expected, repository.observeById("id-1").first())
+    }
+
+    @Test
+    fun `given chained operations when read then children and lineage are mapped`() = runTest {
+        val repository = repository()
+        val root = repository.record(newOperation())
+        timeProvider.advanceBy(10)
+        val child = repository.record(newOperation(expression = "5×4", result = "20", parentId = root.id))
+
+        assertEquals(listOf(child), repository.getChildren(root.id))
+        assertEquals(listOf(root, child), repository.getLineage(child.id))
+        assertEquals(listOf(child, root), repository.observeAll().first())
+    }
+
+    @Test
+    fun `given parent deleted before the next equals when recorded then the operation becomes a root`() = runTest {
+        val repository = repository()
+        val parent = repository.record(newOperation())
+        repository.delete(parent.id)
+
+        val recorded = repository.record(newOperation(parentId = parent.id))
+
+        assertNull(recorded.parentId)
+        assertNull(repository.getById(recorded.id)?.parentId)
+    }
+
+    @Test
+    fun `given operations when deleted one by one or all then they are gone`() = runTest {
+        val repository = repository()
+        val first = repository.record(newOperation())
+        repository.record(newOperation())
+
+        repository.delete(first.id)
+        val afterDelete = repository.observeAll().first().map { it.id }
+        repository.deleteAll()
+
+        assertEquals(listOf("id-2"), afterDelete)
+        assertEquals(emptyList<Operation>(), repository.observeAll().first())
+    }
+
+    @Test(expected = SQLiteConstraintException::class)
+    fun `given dao failure when recording then the error reaches the caller`() = runTest {
+        // Mesmo id duas vezes: o insert (ABORT) falha e o repositório não engole o erro.
+        val repository = repository(idProvider = { "same" })
+        repository.record(newOperation())
+
+        repository.record(newOperation())
+    }
+}

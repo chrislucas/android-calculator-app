@@ -2,7 +2,7 @@
 
 - [x] 1. Build: convention `persistentcalculator.room` e aplicação no `:app`; validar `assembleDebug` com Room + KSP + AGP 9 antes de seguir; é o primeiro KSP do projeto e o maior risco desta spec; se falhar, parar e consultar o autor (R5).
 - [x] 2. Domínio: `Operation`, `NewOperation`, `OperationRepository` (R1, R3.1).
-- [ ] 3. Dados: `OperationEntity`, `OperationDao` (com `WITH RECURSIVE`), `CalculatorDatabase`, `databaseModule`, `OperationMapper`, `RoomOperationRepository` (com `record`), `operationModule` (ambos em `coreModules`; `KoinModulesVerificationTest` verde) + `OperationMapperTest`, `OperationDaoTest`, `RoomOperationRepositoryTest` (R2, R3).
+- [x] 3. Dados: `OperationEntity`, `OperationDao` (com `WITH RECURSIVE`), `CalculatorDatabase`, `databaseModule`, `OperationMapper`, `RoomOperationRepository` (com `record`), `operationModule` (ambos em `coreModules`; `KoinModulesVerificationTest` verde) + `OperationMapperTest`, `OperationDaoTest`, `RoomOperationRepositoryTest` (R2, R3).
 - [ ] 4. `FakeOperationRepository` em `core.testing` (atribui id/timestamp por `FakeIdProvider`/`FakeTimeProvider`) + teste (R4.1).
 - [ ] 5. Calculadora: `CalculatorViewModel` recebe `OperationRepository` direto; `EditorState` com `lastOperationId`/`parentOperationId`, `NewOperation` com RPN no `=`, não duplicar, encadeamento, efeito `ShowMessage` + Snackbar na tela, ids no `SavedStateHandle` + testes de ViewModel (R4.2–R4.5).
 - [ ] 6. Strings en/pt-BR (`operation_save_error`).
