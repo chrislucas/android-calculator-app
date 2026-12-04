@@ -83,3 +83,21 @@ Nenhum UseCase: são algoritmos de domínio puros (sem Koin, sem Android). Nas s
 - `ExtremaFinderTest`: `x²` mínimo em 0; `sin(x)` máximos em π/2 + 2kπ; `x³` sem extremos.
 - `IntersectionFinderTest`: `x²` e `x+2` → `(−1, 1)` e `(2, 4)`.
 - `FunctionSamplerPerformanceTest` (sanidade R3.5).
+
+## Desvios na implementação (spec 10)
+
+| Design | Implementado | Motivo |
+|---|---|---|
+| `PlotPoint.kt` em `model/` | Não criado | Ninguém precisou: a amostragem usa arrays em `PlotSegment` e toda análise devolve `CriticalPoint` (tipo, x, y) |
+| `CriticalPoint(type, x, y, functionIds)` | `functionIds` com padrão `emptySet()` | Os buscadores recebem uma `RealFunction` anônima; quem junta funções e análise (a 12) preenche os ids |
+| `RootFinder.find` sem tipo de retorno definido | `List<CriticalPoint>` do tipo `ROOT`, como `ExtremaFinder` e `IntersectionFinder` | Uma forma só de resultado para a 12 desenhar |
+| "Escala do viewport" nas tolerâncias de R5.2/R5.4 | Mediana de \|f\| nos pontos definidos da amostragem (`SampleGrid.scale`) | A assinatura `find(f, xMin, xMax, samples)` não recebe o viewport; a mediana não se deixa inflar pelos valores perto de assíntotas |
+| Raiz dupla quando "um extremo tiver \|f\| < 1e-9 · escala" | Mínimo local estrito de \|f\| sem troca de sinal, refinado pela seção áurea (helper interno `GoldenSectionSearch`, o mesmo do `ExtremaFinder`) | Mesmo critério sem o `RootFinder` depender do `ExtremaFinder` |
+| — | `RootFinder` só reporta raízes **isoladas**: `f` exatamente 0 em toda a grade não tem raiz | `f − g` de funções iguais virava 50 "interseções" |
+| "Descartar pontos em descontinuidade" (extremos) | Teste de continuidade: `f(x* ± δ)`, δ = passo da grade / 1000, a 10% de `f(x*)` (ou da escala) | Num polo simétrico (`1/x²`) a derivada troca de sinal e a diferença central em `x*` dá quase zero; valor e derivada sozinhos não distinguem polo de pico estreito real |
+| `Viewport` com operações limitadas | Construtor exige limites finitos e `max > min`; largura mínima também relativa (1e-11 · \|centro\|) e centro em ±1e12 | Longe da origem, uma largura de 1e-9 fica abaixo da precisão do `Double` e daria `xMin == xMax` |
+| `zoomAxes(factorX, factorY, focus)` | `zoomAxes(factorX, factorY, focusX, focusY)`; `zoom` delega a ele | Mesma forma de `zoom` |
+| Amostragem: quebra só pelo `DiscontinuityDetector` | Salto maior que a altura do viewport que sobra no último nível de bissecção (ou sem orçamento) também fecha o segmento; vizinhos fora da tela do mesmo lado são ligados sem refinar | Num degrau (`abs(x)/x`) o ponto médio cai num dos lados e o detector não acusa; sem a regra, o degrau virava linha vertical. Ligar o trecho invisível poupa orçamento e evita quebras espúrias na subida de `tan` |
+| `AxisTicks.compute` devolve marcas e casas decimais | `AxisScale(step, decimals, isScientific, ticks)` com `AxisTick(value, label)`; rótulo canônico (ponto, `-`, `2E6`) calculado em `BigDecimal`; notação científica por eixo | Separador e sinal do locale são da UI (spec 11, `NumberFormatter`); `BigDecimal` evita `0.30000000000000004`; por eixo, para não misturar `500000` com `1E6` |
+| `FunctionDefinitionParser` remove o prefixo | Troca o prefixo por espaços do mesmo tamanho | O lexer ignora espaços: a posição do erro continua a do texto digitado |
+| Testes de raiz "erro < 1e-12" | `x² − 2` com 1e-12 absoluto (critério); raízes com \|x\| > 1 com 1e-12 · max(1, \|x\|) | É o critério de parada de R5.2: quando o último passo é bissecção, a precisão é a tolerância relativa |

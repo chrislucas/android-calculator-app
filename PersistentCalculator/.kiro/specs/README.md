@@ -17,7 +17,7 @@ Cada pasta contém `requirements.md` (o quê), `design.md` (como), `tasks.md` (c
 | 04 | [`04-modo-cientifico`](./04-modo-cientifico/) | Teclado científico, funções inversas (2nd), DEG/RAD persistido, π, e, eˣ, x², xʸ, √, \|x\|, 1/x, ln, log, n! | 03 |
 | 05 | [`05-persistencia-operacoes`](./05-persistencia-operacoes/) | `core.operation` + Room: `Operation(id UUID, parentId?, timestamp, expression, postfix, result, angleMode)`; `=` grava; encadear após `=` gera filha | 03 |
 | 06 | [`06-sessao-desfazer-refazer`](./06-sessao-desfazer-refazer/) | Fita da sessão em memória (chave = timestamp), desfazer/refazer da edição (Memento) | 05 |
-| 07 | [`07-historico-operacoes`](./07-historico-operacoes/) | `feature.history`: lista agrupada por dia, detalhe, reutilizar, excluir, limpar tudo | 05 |
+| 07 | [`07-historico-operacoes`](./07-historico-operacoes/) | `feature.history`: lista agrupada por dia, detalhe, reutilizar, excluir, limpar tudo | 05, 06 (fita no limpar tudo) |
 | 08 | [`08-cadeias-operacoes`](./08-cadeias-operacoes/) | Continuar de uma operação (nova filha), tela de linhagem (ancestrais e ramos), navegar entre cadeias | 07, 06 |
 | 09 | [`09-agrupadores-autocompletar`](./09-agrupadores-autocompletar/) | Chaves `{}` e colchetes `[]`, fechamento automático (parênteses fantasmas), destaque do par | 02, 03 (06 por conflito) |
 | 10 | [`10-motor-graficos`](./10-motor-graficos/) | `feature.graph.domain`: viewport, amostragem adaptativa, descontinuidades, marcas de eixo, raízes (Newton com salvaguarda), extremos, interseções | 02 |
