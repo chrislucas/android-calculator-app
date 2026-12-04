@@ -1,6 +1,6 @@
 # 04 — Modo científico — Tarefas
 
-- [ ] 1. Domínio (TDD): novas `CalculatorKey`, `ScientificKeyLayout` e regras do `ExpressionEditor` (inserção de função, pós-fixos, apagar função inteira) + testes (R1).
+- [x] 1. Domínio (TDD): novas `CalculatorKey`, `ScientificKeyLayout` e regras do `ExpressionEditor` (inserção de função, pós-fixos, apagar função inteira) + testes (R1).
 - [ ] 2. `core.datastore` (DataStore único) + `CalculatorPreferences`, `CalculatorPreferencesRepository`, implementação `internal`, `dataStoreModule` em `coreModules` + repositório no `calculatorModule` (Koin) + `DataStoreCalculatorPreferencesRepositoryTest` (R3.1, R3.2, R3.4).
 - [ ] 3. `FakeCalculatorPreferencesRepository` em `core.testing` (ou no teste da feature) + `KoinModulesVerificationTest` verde com os módulos novos.
 - [ ] 4. ViewModel com `CalculatorPreferencesRepository` direto (sem UseCase): `Loading` até as preferências, família `ScientificEvent`, `2nd` uma vez, modo de ângulo na prévia + testes (R2, R3.3).

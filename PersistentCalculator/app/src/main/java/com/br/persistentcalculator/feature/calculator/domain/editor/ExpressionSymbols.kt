@@ -1,6 +1,8 @@
 package com.br.persistentcalculator.feature.calculator.domain.editor
 
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
+import com.br.persistentcalculator.core.expression.model.MathConstant
+import com.br.persistentcalculator.core.expression.model.MathFunction
 
 /** Símbolos da expressão canônica do editor (os de exibição; o motor os normaliza). */
 internal object ExpressionSymbols {
@@ -20,8 +22,17 @@ internal object ExpressionSymbols {
     /** Depois destes, `−` é sinal (negativo), não subtração. */
     val SIGN_CONTEXT = setOf(TIMES, DIVIDE, POWER, OPEN_PARENTHESIS)
 
-    /** Caracteres que fecham um operando (além dos dígitos): `)`, `%`, `!`. */
-    val OPERAND_END = setOf(CLOSE_PARENTHESIS, PERCENT, FACTORIAL)
+    /** Caracteres que fecham um operando (além dos dígitos): `)`, `%`, `!` e as constantes `π`, `e`. */
+    val OPERAND_END = setOf(CLOSE_PARENTHESIS, PERCENT, FACTORIAL) + MathConstant.entries.map { it.symbol.single() }
+
+    /** `nome(` de todas as grafias de função, do mais longo ao mais curto (apagar remove o nome inteiro). */
+    val FUNCTION_OPENINGS: List<String> = MathFunction.entries
+        .flatMap { it.spellings }
+        .map { it + OPEN_PARENTHESIS }
+        .sortedByDescending { it.length }
+
+    /** Grafia de tecla quando houver (`√`, `sin⁻¹`); senão o nome canônico (`ln`). */
+    fun functionText(function: MathFunction): String = function.synonyms.firstOrNull() ?: function.symbol
 
     fun of(operator: BinaryOperator): Char = when (operator) {
         BinaryOperator.ADD -> PLUS

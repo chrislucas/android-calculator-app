@@ -4,8 +4,8 @@ import androidx.annotation.StringRes
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.expression.model.ExpressionError
 import com.br.persistentcalculator.core.expression.model.MathError
-import com.br.persistentcalculator.core.expression.model.MathFunction
 import com.br.persistentcalculator.core.expression.model.SyntaxError
+import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionSymbols
 
 /** Mensagem de erro para a tela: resource e argumentos de formatação (nunca `e.message`). */
 data class ErrorMessage(@param:StringRes val resId: Int, val formatArgs: List<String> = emptyList())
@@ -36,7 +36,7 @@ object ExpressionErrorMessages {
 
         is SyntaxError.FunctionWithoutParenthesis -> ErrorMessage(
             R.string.error_function_without_parenthesis,
-            listOf(displayName(error.function)),
+            listOf(ExpressionSymbols.functionText(error.function)),
         )
     }
 
@@ -45,14 +45,11 @@ object ExpressionErrorMessages {
 
         is MathError.DomainError ->
             error.function
-                ?.let { ErrorMessage(R.string.error_domain_function, listOf(displayName(it))) }
+                ?.let { ErrorMessage(R.string.error_domain_function, listOf(ExpressionSymbols.functionText(it))) }
                 ?: ErrorMessage(R.string.error_domain_power_factorial)
 
         MathError.Overflow -> ErrorMessage(R.string.error_overflow)
 
         is MathError.UndefinedVariable -> ErrorMessage(R.string.error_undefined_variable, listOf(error.name))
     }
-
-    /** Grafia de tecla quando houver (`√`, `sin⁻¹`); senão o nome canônico (`ln`). */
-    private fun displayName(function: MathFunction): String = function.synonyms.firstOrNull() ?: function.symbol
 }
