@@ -4,7 +4,7 @@
 - [x] 2. Rota: `ContinueMode` e `CalculatorRoute(continueFromOperationId, continueMode)` (R1.3).
 - [x] 3. `ContinuationStateFactory` (TDD, helper puro da calculadora) (R1.1, R1.2, R3.3).
 - [x] 4. Calculadora: leitura da rota, `Loading`, consumo único, Snackbar de não encontrada, `ContinuationBanner` com descartar vínculo + testes (R1.2–R1.4, R1.6).
-- [ ] 5. Histórico: ações **Continuar do resultado**, **Editar expressão** e **Ver cadeia** no detalhe; contagem de filhas no item (R2.5).
+- [x] 5. Histórico: ações **Continuar do resultado**, **Editar expressão** e **Ver cadeia** no detalhe; contagem de filhas no item (R2.5).
 - [ ] 6. Tela da cadeia: estado/eventos/efeitos, `LineageViewModel` (repositório direto; registrado no `historyModule`), `LineageScreen`, `LineageTimeline`, `BranchSwitcher`; previews (raiz, meio com ramos, `NotFound`); strings en/pt-BR (R2.1–R2.4).
 - [ ] 7. Navegação: `lineageDestination`, regras de `popUpTo`/`launchSingleTop` (R1.5, design).
 - [ ] 8. Testes de UI + ponta a ponta do design.

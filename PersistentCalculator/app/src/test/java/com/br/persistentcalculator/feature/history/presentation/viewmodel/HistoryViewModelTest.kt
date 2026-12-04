@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.expression.model.AngleMode
+import com.br.persistentcalculator.core.navigation.ContinueMode
 import com.br.persistentcalculator.core.operation.domain.model.NewOperation
 import com.br.persistentcalculator.core.operation.domain.model.Operation
 import com.br.persistentcalculator.core.testing.FakeOperationRepository
@@ -14,6 +15,7 @@ import com.br.persistentcalculator.core.testing.MainDispatcherRule
 import com.br.persistentcalculator.feature.history.presentation.effect.HistoryUiEffect
 import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent
 import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent.DeleteEvent
+import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent.NavigationEvent
 import com.br.persistentcalculator.feature.history.presentation.mapper.HistorySectionMapper
 import com.br.persistentcalculator.feature.history.presentation.state.DayLabel
 import com.br.persistentcalculator.feature.history.presentation.state.HistoryUiState
@@ -289,5 +291,64 @@ class HistoryViewModelTest {
         viewModel.onEvent(HistoryUiEvent.BackPressed)
 
         assertTrue(effects.single() is HistoryUiEffect.NavigateBack)
+    }
+
+    @Test
+    fun `given detail actions when continue edit and view chain are clicked then navigation effects carry the id`() = runViewModelTest {
+        val operation = record("2+3", "5")
+        val viewModel = createViewModel()
+        val effects = collectEffects(viewModel)
+
+        viewModel.onEvent(NavigationEvent.ContinueClicked(operation.id, ContinueMode.FROM_RESULT))
+        viewModel.onEvent(NavigationEvent.ContinueClicked(operation.id, ContinueMode.EDIT_EXPRESSION))
+        viewModel.onEvent(NavigationEvent.ViewLineageClicked(operation.id))
+
+        assertEquals(
+            listOf(
+                HistoryUiEffect.NavigateToCalculator(operation.id, ContinueMode.FROM_RESULT),
+                HistoryUiEffect.NavigateToCalculator(operation.id, ContinueMode.EDIT_EXPRESSION),
+                HistoryUiEffect.NavigateToLineage(operation.id),
+            ),
+            effects,
+        )
+    }
+
+    @Test
+    fun `given operation pending deletion when continue is clicked then nothing is emitted`() = runViewModelTest {
+        val operation = record("2+3", "5")
+        val viewModel = createViewModel()
+        val effects = collectEffects(viewModel)
+        viewModel.onEvent(DeleteEvent.DeleteRequested(operation.id))
+
+        viewModel.onEvent(NavigationEvent.ContinueClicked(operation.id, ContinueMode.FROM_RESULT))
+        viewModel.onEvent(NavigationEvent.ViewLineageClicked(operation.id))
+
+        assertEquals(listOf<HistoryUiEffect>(HistoryUiEffect.ShowUndoDelete(operation.id)), effects)
+    }
+
+    @Test
+    fun `given parent with children when loaded then its item shows the count and hidden children are not counted`() = runViewModelTest {
+        val parent = record("2+3", "5")
+        val first = record("5×4", "20", parentId = parent.id)
+        record("5+1", "6", parentId = parent.id)
+        val viewModel = createViewModel()
+        val countOf = { viewModel.content.sections.flatMap { it.items }.associate { it.id to it.childCount }.getValue(parent.id) }
+        val before = countOf()
+
+        viewModel.onEvent(DeleteEvent.DeleteRequested(first.id))
+        advanceUntilIdle()
+
+        assertEquals(2 to 1, before to countOf())
+    }
+
+    @Test
+    fun `given new child recorded while open when observed then the parent count goes up`() = runViewModelTest {
+        val parent = record("2+3", "5")
+        val viewModel = createViewModel()
+
+        record("5×4", "20", parentId = parent.id)
+        advanceUntilIdle()
+
+        assertEquals(1, viewModel.content.sections.flatMap { it.items }.single { it.id == parent.id }.childCount)
     }
 }

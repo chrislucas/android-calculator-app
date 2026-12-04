@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasTestTag
@@ -18,9 +19,11 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.AngleMode
+import com.br.persistentcalculator.core.navigation.ContinueMode
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent
 import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent.DeleteEvent
+import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent.NavigationEvent
 import com.br.persistentcalculator.feature.history.presentation.state.DayLabel
 import com.br.persistentcalculator.feature.history.presentation.state.HistorySectionUi
 import com.br.persistentcalculator.feature.history.presentation.state.HistoryUiState
@@ -47,7 +50,7 @@ class HistoryContentRobolectricTest {
     val composeRule = createComposeRule()
 
     private val continuation = OperationItemUi("op-2", "3.5×1000000", BigDecimal("3500000"), LocalTime.of(9, 42), isContinuation = true)
-    private val root = OperationItemUi("op-1", "1.5+2", BigDecimal("3.5"), LocalTime.of(9, 41), isContinuation = false)
+    private val root = OperationItemUi("op-1", "1.5+2", BigDecimal("3.5"), LocalTime.of(9, 41), isContinuation = false, childCount = 2)
     private val older = OperationItemUi("op-0", "1÷3", BigDecimal("0.3333333333333333333333333333333333"), LocalTime.of(18, 5), false)
     private val sections = listOf(
         HistorySectionUi(DayLabel.Today, listOf(continuation, root)),
@@ -211,5 +214,46 @@ class HistoryContentRobolectricTest {
         composeRule.onNodeWithTag(SemanticsTags.HISTORY_BACK).assertIsDisplayed()
         composeRule.onNodeWithTag(SemanticsTags.HISTORY_MENU).assertIsDisplayed()
         item("op-2").assertIsDisplayed()
+    }
+
+    @Test
+    fun `given item with children when shown then only it shows the count`() {
+        setContent(HistoryUiState.Content(sections))
+
+        val counts = composeRule.onAllNodesWithTag(SemanticsTags.HISTORY_ITEM_CHILD_COUNT, useUnmergedTree = true).fetchSemanticsNodes()
+        composeRule.onNodeWithText("2 continuations", useUnmergedTree = true).assertIsDisplayed()
+        assertEquals(1, counts.size)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h891dp")
+    fun `given portuguese when an item has one child then the count is singular`() {
+        setContent(HistoryUiState.Content(listOf(HistorySectionUi(DayLabel.Today, listOf(root.copy(childCount = 1))))))
+
+        composeRule.onNodeWithText("1 continuação", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `given open detail when continue edit and view chain are clicked then the navigation events carry its id`() {
+        setContent(HistoryUiState.Content(sections, detail))
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(hasTestTag(SemanticsTags.HISTORY_DETAIL_LINEAGE)).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag(SemanticsTags.HISTORY_DETAIL_CONTINUE).assertTextContains("Continue from result")
+            .assertHeightIsAtLeast(48.dp).performClick()
+        composeRule.onNodeWithTag(SemanticsTags.HISTORY_DETAIL_EDIT).assertTextContains("Edit expression")
+            .assertHeightIsAtLeast(48.dp).performClick()
+        composeRule.onNodeWithTag(SemanticsTags.HISTORY_DETAIL_LINEAGE).assertTextContains("View chain")
+            .assertHeightIsAtLeast(48.dp).performClick()
+
+        assertEquals(
+            listOf(
+                NavigationEvent.ContinueClicked("op-0", ContinueMode.FROM_RESULT),
+                NavigationEvent.ContinueClicked("op-0", ContinueMode.EDIT_EXPRESSION),
+                NavigationEvent.ViewLineageClicked("op-0"),
+            ),
+            events,
+        )
     }
 }

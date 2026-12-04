@@ -111,4 +111,12 @@
     <string name="operation_not_found">Operação não encontrada</string>
     <string name="continuation_banner">Continuando de %1$s = %2$s</string>
     <string name="continuation_discard">Descartar vínculo</string>
+    <string name="history_continue_from_result">Continuar do resultado</string>
+    <string name="history_edit_expression">Editar expressão</string>
+    <string name="history_view_lineage">Ver cadeia</string>
+    <plurals name="history_child_count">
+        <item quantity="one">%d continuação</item>
+        <item quantity="many">%d continuações</item>
+        <item quantity="other">%d continuações</item>
+    </plurals>
 </resources>

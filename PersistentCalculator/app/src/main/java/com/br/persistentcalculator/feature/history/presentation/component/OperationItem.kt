@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -111,6 +113,14 @@ private fun ItemBody(item: OperationItemUi, formats: HistoryFormats, onClick: ()
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(text = formats.time.format(item.time), color = ItemLayout.SECONDARY_TEXT)
+            if (item.childCount > 0) {
+                Text(
+                    text = pluralStringResource(R.plurals.history_child_count, item.childCount, item.childCount),
+                    color = CalculatorPurple,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.testTag(SemanticsTags.HISTORY_ITEM_CHILD_COUNT),
+                )
+            }
             if (item.isContinuation) {
                 Icon(
                     painter = painterResource(R.drawable.ic_link),
@@ -134,7 +144,7 @@ private fun DeleteBackground() {
 }
 
 private object ItemPreviewData {
-    val ROOT = OperationItemUi("1", "1.5+2", BigDecimal("3.5"), LocalTime.of(9, 41), isContinuation = false)
+    val ROOT = OperationItemUi("1", "1.5+2", BigDecimal("3.5"), LocalTime.of(9, 41), isContinuation = false, childCount = 2)
     val CONTINUATION = OperationItemUi("2", "3.5×1000000", BigDecimal("3500000"), LocalTime.of(9, 42), isContinuation = true)
 }
 

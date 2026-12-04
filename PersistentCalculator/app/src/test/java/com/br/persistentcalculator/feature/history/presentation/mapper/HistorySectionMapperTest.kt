@@ -2,6 +2,7 @@ package com.br.persistentcalculator.feature.history.presentation.mapper
 
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.operation.domain.model.Operation
+import com.br.persistentcalculator.core.operation.domain.model.OperationWithChildCount
 import com.br.persistentcalculator.core.testing.FakeTimeProvider
 import com.br.persistentcalculator.feature.history.presentation.state.DayLabel
 import com.br.persistentcalculator.feature.history.presentation.state.HistorySectionUi
@@ -36,6 +37,8 @@ class HistorySectionMapperTest {
         angleMode = AngleMode.RAD,
     )
 
+    private fun List<Operation>.counted(): List<OperationWithChildCount> = map { OperationWithChildCount(it, childCount = 0) }
+
     private fun item(id: String, time: LocalTime, isContinuation: Boolean = false, result: String = "5") =
         OperationItemUi(id, "2+3", BigDecimal(result), time, isContinuation)
 
@@ -54,7 +57,7 @@ class HistorySectionMapperTest {
             operation("nov-30", LocalDateTime.of(2026, 11, 30, 7, 5)),
         )
 
-        val sections = mapper().toSections(operations)
+        val sections = mapper().toSections(operations.counted())
 
         assertEquals(
             listOf(
@@ -75,7 +78,7 @@ class HistorySectionMapperTest {
             operation("today-2", now.minusHours(1)),
         )
 
-        val sections = mapper().toSections(operations)
+        val sections = mapper().toSections(operations.counted())
 
         assertEquals(listOf(DayLabel.Today, DayLabel.Yesterday), sections.map { it.day })
         assertEquals(listOf("today-2", "today-1"), sections.first().items.map { it.id })
@@ -89,7 +92,7 @@ class HistorySectionMapperTest {
             operation("before", justAfterMidnight.minusNanos(1_000_000)),
         )
 
-        val sections = mapper(nowAt = justAfterMidnight.plusMinutes(1)).toSections(operations)
+        val sections = mapper(nowAt = justAfterMidnight.plusMinutes(1)).toSections(operations.counted())
 
         assertEquals(
             listOf(
@@ -106,9 +109,9 @@ class HistorySectionMapperTest {
         val mapper = HistorySectionMapper(saoPaulo, timeProvider)
         val operations = listOf(operation("late", LocalDateTime.of(2026, 12, 4, 23, 0)))
 
-        val before = mapper.toSections(operations).single().day
+        val before = mapper.toSections(operations.counted()).single().day
         timeProvider.advanceBy(2 * 60_000L)
-        val after = mapper.toSections(operations).single().day
+        val after = mapper.toSections(operations.counted()).single().day
 
         assertEquals(DayLabel.Today, before)
         assertEquals(DayLabel.Yesterday, after)
@@ -120,7 +123,7 @@ class HistorySectionMapperTest {
         val operations = listOf(operation("late", LocalDateTime.of(2026, 12, 4, 22, 30)))
         val utcNow = LocalDateTime.of(2026, 12, 4, 23, 0)
 
-        val sections = mapper(zone = ZoneId.of("UTC"), nowAt = utcNow).toSections(operations)
+        val sections = mapper(zone = ZoneId.of("UTC"), nowAt = utcNow).toSections(operations.counted())
 
         assertEquals(listOf(HistorySectionUi(DayLabel.Today, listOf(item("late", LocalTime.of(1, 30))))), sections)
     }
@@ -132,10 +135,22 @@ class HistorySectionMapperTest {
             operation("root", now.minusMinutes(2)),
         )
 
-        val items = mapper().toSections(operations).single().items
+        val items = mapper().toSections(operations.counted()).single().items
 
         assertEquals(listOf(true, false), items.map { it.isContinuation })
         assertEquals(BigDecimal("0.3333333333333333333333333333333333"), items.first().result)
+    }
+
+    @Test
+    fun `given operations with children when mapped then each item carries its child count`() {
+        val operations = listOf(
+            OperationWithChildCount(operation("leaf", now.minusMinutes(1), parentId = "parent"), childCount = 0),
+            OperationWithChildCount(operation("parent", now.minusMinutes(2)), childCount = 3),
+        )
+
+        val items = mapper().toSections(operations).single().items
+
+        assertEquals(listOf("leaf" to 0, "parent" to 3), items.map { it.id to it.childCount })
     }
 
     @Test

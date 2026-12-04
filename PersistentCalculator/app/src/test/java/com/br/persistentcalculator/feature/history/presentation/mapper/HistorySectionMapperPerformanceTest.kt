@@ -2,6 +2,7 @@ package com.br.persistentcalculator.feature.history.presentation.mapper
 
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.operation.domain.model.Operation
+import com.br.persistentcalculator.core.operation.domain.model.OperationWithChildCount
 import com.br.persistentcalculator.core.testing.FakeTimeProvider
 import java.math.BigDecimal
 import java.time.ZoneId
@@ -19,14 +20,17 @@ class HistorySectionMapperPerformanceTest {
         val now = 1_796_378_400_000L
         val step = 60L * 24 * 3600 * 1000 / OPERATIONS
         val operations = List(OPERATIONS) { index ->
-            Operation(
-                id = "op-$index",
-                parentId = if (index % 3 == 0 && index > 0) "op-${index - 1}" else null,
-                timestamp = now - index * step,
-                expression = "$index×7",
-                postfixNotation = "$index 7 ×",
-                result = BigDecimal(index * 7),
-                angleMode = AngleMode.DEG,
+            OperationWithChildCount(
+                Operation(
+                    id = "op-$index",
+                    parentId = if (index % 3 == 0 && index > 0) "op-${index - 1}" else null,
+                    timestamp = now - index * step,
+                    expression = "$index×7",
+                    postfixNotation = "$index 7 ×",
+                    result = BigDecimal(index * 7),
+                    angleMode = AngleMode.DEG,
+                ),
+                childCount = if ((index + 1) % 3 == 0) 1 else 0,
             )
         }
         val mapper = HistorySectionMapper(ZoneId.of("America/Sao_Paulo"), FakeTimeProvider(startMillis = now))

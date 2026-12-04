@@ -66,6 +66,10 @@ object SemanticsTags {
     const val HISTORY_DETAIL_DATE = "history_detail_date"
     const val HISTORY_DETAIL_COPY = "history_detail_copy"
     const val HISTORY_DETAIL_DELETE = "history_detail_delete"
+    const val HISTORY_DETAIL_CONTINUE = "history_detail_continue"
+    const val HISTORY_DETAIL_EDIT = "history_detail_edit"
+    const val HISTORY_DETAIL_LINEAGE = "history_detail_lineage"
+    const val HISTORY_ITEM_CHILD_COUNT = "history_item_child_count"
 
     // Continuação de uma operação (spec 08)
     const val CONTINUATION_BANNER = "calculator_continuation_banner"
