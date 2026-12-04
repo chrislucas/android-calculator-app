@@ -385,6 +385,10 @@ Visto na seção 4.2.
 
 Na task 1 da spec 05, um `@Database` provisório foi criado para validar a cadeia e depois apagado, mas o JSON dele **reapareceu** em `app/schemas` no build seguinte, vindo do estado incremental do KSP. Rodar `./gradlew :app:assembleDebug --rerun-tasks` e apagar a pasta à mão resolveu. Ao remover ou renomear um `@Database`, confira `git status app/schemas` antes do commit.
 
+### 8.5 O incremental do KSP quebrou de vez (spec 06)
+
+Na spec 06, o primeiro build depois de mudar um `.kt` qualquer passou a falhar em `:app:kspDebugKotlin` com *"Number of loaded files in snapshots differs"*. Era reproduzível com uma mudança trivial. `--rerun-tasks` não bastava; só apagar `app/build/kspCaches` destravava, e o erro voltava na mudança seguinte. A correção foi `ksp.incremental=false` no `gradle.properties`: o Room é reprocessado inteiro a cada mudança (~1,5 s com um banco e um DAO), e a mesma sonda passou três vezes seguidas. Ao subir KSP ou AGP, tente religar o incremental e repita a sonda antes de manter a linha.
+
 ## 9. Evoluindo o banco: o roteiro da versão 2
 
 O que o plugin já resolve e o que continua sendo trabalho de quem muda o banco:
