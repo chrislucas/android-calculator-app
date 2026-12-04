@@ -40,6 +40,7 @@ object SemanticsTags {
     const val TOOLBAR_UNDO = "calculator_toolbar_undo"
     const val TOOLBAR_REDO = "calculator_toolbar_redo"
     const val SESSION_TAPE = "calculator_session_tape"
+    const val SESSION_TAPE_LIST = "calculator_session_tape_list"
     const val SESSION_TAPE_TOGGLE = "calculator_session_tape_toggle"
     const val SESSION_TAPE_ENTRY_PREFIX = "calculator_session_tape_entry_"
 }

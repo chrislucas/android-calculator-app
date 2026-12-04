@@ -6,7 +6,7 @@
 - [x] 4. `EditHistory` (TDD) (R3.1, R3.2).
 - [x] 5. ViewModel (recebe `SessionOperationLog` direto): eventos de desfazer/refazer e fita, `canUndo`/`canRedo`, `tape` no estado + testes (R2.2, R3).
 - [x] 6. UI: `SessionTape` (rolagem para o fim, recolher em tela baixa), botões de desfazer/refazer com estado habilitado e descrições; previews; strings en/pt-BR (R2, R3.4).
-- [ ] 7. `SessionTapeRobolectricTest` + ponta a ponta: três cálculos aparecem na fita; desfazer volta à expressão anterior ao `=`.
+- [x] 7. `SessionTapeRobolectricTest` + ponta a ponta: três cálculos aparecem na fita; desfazer volta à expressão anterior ao `=`.
 - [ ] 8. Verificação final conforme `criterios-de-aceite.md`.
 
 ## Critérios de aceite

@@ -101,7 +101,10 @@ private fun TapeList(entries: List<TapeEntryUi>, onEntryClick: (Long) -> Unit) {
     val listState = rememberLazyListState()
     // R2.1: a conta nova aparece embaixo e a lista desce até ela.
     LaunchedEffect(entries.size) { listState.animateScrollToItem(entries.lastIndex) }
-    LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().heightIn(max = TapeLayout.MAX_HEIGHT)) {
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxWidth().heightIn(max = TapeLayout.MAX_HEIGHT).testTag(SemanticsTags.SESSION_TAPE_LIST),
+    ) {
         items(entries, key = { it.timestamp }) { entry ->
             val text = stringResource(
                 R.string.session_tape_entry,
