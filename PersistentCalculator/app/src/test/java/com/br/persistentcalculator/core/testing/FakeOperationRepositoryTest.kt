@@ -2,6 +2,8 @@ package com.br.persistentcalculator.core.testing
 
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.operation.domain.model.NewOperation
+import com.br.persistentcalculator.core.operation.domain.model.OperationLineage
+import com.br.persistentcalculator.core.operation.domain.model.OperationWithChildCount
 import java.io.IOException
 import java.math.BigDecimal
 import kotlinx.coroutines.flow.first
@@ -25,7 +27,11 @@ class FakeOperationRepositoryTest {
         assertEquals("id-1" to 100L, first.id to first.timestamp)
         assertEquals(Triple("id-2", 105L, "id-1"), Triple(second.id, second.timestamp, second.parentId))
         assertEquals(listOf(second, first), repository.observeAll().first())
-        assertEquals(listOf(first, second), repository.getLineage(second.id))
+        assertEquals(OperationLineage(listOf(first), second, emptyList(), listOf(second), 0), repository.getLineage(second.id))
+        assertEquals(
+            listOf(OperationWithChildCount(second, 0), OperationWithChildCount(first, 1)),
+            repository.observeAllWithChildCount().first(),
+        )
         assertEquals(listOf(second), repository.getChildren(first.id))
     }
 

@@ -92,3 +92,21 @@ Nenhum UseCase. Montar a `OperationLineage` (linhagem + filhas + irmãs) é comp
 - `LineageViewModelTest`: conteúdo, `NotFound` ao excluir, ramo anterior/próximo nos limites, efeitos de navegação.
 - `LineageContentRobolectricTest`: linha do tempo, destaque, "ramo 2 de 3".
 - Ponta a ponta: calcular `2+3=`; histórico → detalhe → **Continuar do resultado** → `×4=`; abrir **Ver cadeia** da nova operação e ver `2+3` como ancestral.
+
+## Desvios na implementação (spec 08)
+
+| Design | Implementado | Motivo |
+|---|---|---|
+| `siblingIndex` = "posição da atual em `siblings`" | `-1` quando não há irmãs (raiz); montagem pura em `OperationLineage.of(path, children, siblings)`, usada pelo repositório Room e pelo fake | Raiz tem `siblings` vazia; uma montagem só evita o fake divergir do Room |
+| Leitura da rota e consumo no `CalculatorViewModel` | `CalculatorContinuation` (mesmo pacote) lê a rota, segura o `Loading`, aplica uma vez (`calculator.continuation_consumed` no `SavedStateHandle`) e observa a operação-pai para o aviso | O ViewModel passaria do `TooManyFunctions` do detekt; o mesmo padrão do `CalculatorEditorSession` (06) |
+| `ContinuationBanner` com "ação para descartar o vínculo" | `EditEvent.DiscardContinuationPressed` e `CalculatorUiState.Ready.continuation: ContinuationUi?`; o aviso some se a operação-pai for apagada | O aviso observa a pai (`observeById`) em vez de guardar uma cópia |
+| `LineageViewModel(get(), get(), get(named(DispatcherNames.MAIN)))` | `LineageViewModel(savedStateHandle, operationRepository, defaultDispatcher)`, leitura da cadeia com `flowOn(DEFAULT)` | Mesmo critério da 07: a main só recebe o estado pronto. O id vem da rota (`toRoute<OperationLineageRoute>()`) |
+| `LineageUiEffect.NavigateToLineage` para ancestral, filha **e** ramo | `NavigateToLineage` (empilha) e `SwitchBranch` (substitui) | O `AppNavHost` precisa saber qual regra de pilha aplicar |
+| — | `LineageUiState.Content(OperationLineageUi)` com `LineageNodeUi` e `BranchUi(position, total, previousId, nextId)`; falha de leitura vira `NotFound` | A tela não recebe modelos de domínio; `NotFound` oferece voltar em vez de travar em `Loading` |
+| Ações do detalhe do histórico | `HistoryUiEvent.NavigationEvent` (`ContinueClicked(id, mode)`, `ViewLineageClicked(id)`) → `HistoryUiEffect.NavigateToCalculator`/`NavigateToLineage`; o detalhe passa a receber `onEvent` e quebra os botões em `FlowRow` | Cinco botões não cabem numa linha com fonte grande |
+| Contagem de filhas no item | Texto "N continuações" (`plurals`); filhas com exclusão pendente não contam | Excluir uma filha e ver a contagem antiga pareceria erro |
+| `AppNavHost` sem parâmetros | `AppNavHost(modifier, navController = rememberNavController())`; ancestral/filha empilham **sem** `launchSingleTop` | Testes de navegação conferem a pilha; `launchSingleTop` reaproveitaria a cadeia do topo (mesmo destino, outro id) |
+| — | `testImplementation(libs.androidx.navigation.testing)` (já no catálogo desde a 01); testes de ViewModel que leem rota com Robolectric | O `toRoute` decodifica os argumentos por `Bundle`, que na JVM pura volta vazio (até `String`); por isso `feature.history.presentation.lineage` não entra na cobertura do JaCoCo |
+
+No aviso em pt-BR a expressão segue o `formatExpression` do visor (vírgula decimal, sem separador de milhar: "1234,5×2"); o resultado é agrupado ("2.469").
+

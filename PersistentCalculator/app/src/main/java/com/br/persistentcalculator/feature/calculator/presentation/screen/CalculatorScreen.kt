@@ -39,6 +39,7 @@ import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.feature.calculator.presentation.component.BasicCalculatorKeyboard
 import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorDisplay
 import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorToolbar
+import com.br.persistentcalculator.feature.calculator.presentation.component.ContinuationBanner
 import com.br.persistentcalculator.feature.calculator.presentation.component.ScientificKeyboard
 import com.br.persistentcalculator.feature.calculator.presentation.component.SessionTape
 import com.br.persistentcalculator.feature.calculator.presentation.effect.CalculatorUiEffect
@@ -207,9 +208,13 @@ private fun ScientificPanel(
     )
 }
 
+/** Fita da sessão e, logo abaixo, o aviso de continuação (spec 08, R1.6), os dois acima do visor. */
 @Composable
 private fun Tape(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit, isCollapsible: Boolean) {
     SessionTape(entries = state.tape, onEntryClick = { onEvent(TapeEvent.EntryClicked(it)) }, isCollapsible = isCollapsible)
+    state.continuation?.let { continuation ->
+        ContinuationBanner(continuation = continuation, onDiscard = { onEvent(EditEvent.DiscardContinuationPressed) })
+    }
 }
 
 @Composable

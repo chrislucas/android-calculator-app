@@ -205,6 +205,8 @@ internal fun HistoryScreen(
 - Fuso **injetado** (`ZoneId`, `factory` em `core.di`, spec 07): datas por dia com `java.time` (disponível com `minSdk` 24 graças ao *core library desugaring*), nunca `ZoneId.systemDefault()` dentro de regra.
 - Trabalho que precisa sobreviver ao ViewModel (ex.: confirmar exclusões pendentes no `onCleared`) vai para o escopo do processo, `get(named(ScopeNames.APPLICATION))` (IO + `SupervisorJob`, spec 07). Nunca `GlobalScope`.
 - Estado que precisa sobreviver à morte do processo (expressão no visor, viewport do gráfico) vai para o `SavedStateHandle`.
+- Argumento de rota que **inicializa** estado editável (ex.: `CalculatorRoute(continueFromOperationId)`, spec 08) é lido com `savedStateHandle.toRoute<…>()` e consumido **uma vez**: a marca de consumido fica no próprio `SavedStateHandle`, para rotação e morte do processo não reaplicarem o argumento por cima da edição. Testes que leem a rota usam `SavedStateHandle(route = …)` (`navigation-testing`) com Robolectric: o `toRoute` decodifica os argumentos por `Bundle`, que na JVM pura volta vazio (o JaCoCo do projeto não conta esses testes).
+- Regras de pilha (`popUpTo`, `launchSingleTop`) ficam só no `AppNavHost`; as telas emitem efeitos com a intenção (abrir, trocar, continuar) e o `AppNavHost` decide o que cada uma faz com a pilha (spec 08). `launchSingleTop` não serve para o mesmo destino com outro argumento: reaproveitaria a entrada do topo.
 - Erros chegam à UI como tipos (`ExpressionError`) mapeados para `@StringRes` na apresentação; nunca `e.message`.
 
 ## 5. Regras de UI

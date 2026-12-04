@@ -30,6 +30,7 @@ import com.br.persistentcalculator.feature.calculator.presentation.event.Calcula
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.ScientificEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.TapeEvent
 import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
+import com.br.persistentcalculator.feature.calculator.presentation.state.ContinuationUi
 import com.br.persistentcalculator.feature.calculator.presentation.state.PreviewPolicy
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
 import com.br.persistentcalculator.feature.calculator.presentation.state.TapeEntryUi
@@ -70,6 +71,7 @@ class CalculatorViewModel(
     private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val session = CalculatorEditorSession(savedStateHandle)
+    private val continuation = CalculatorContinuation(savedStateHandle, operationRepository, session.state.map { it.parentOperationId })
     private val livePreview = MutableStateFlow<ResultPreview>(ResultPreview.None)
 
     /** Erro do último `=`; some na próxima edição. */
@@ -87,9 +89,7 @@ class CalculatorViewModel(
     val uiState: StateFlow<CalculatorUiState> =
         combine(
             combine(session.state, livePreview, equalsError, session.undoRedo, ::EditorView),
-            preferences,
-            isSecondFunctionActive,
-            tape,
+            combine(preferences, isSecondFunctionActive, tape, continuation.isLoading, continuation.parent, ::Surroundings),
             ::toUiState,
         ).stateIn(viewModelScope, SharingStarted.Eagerly, CalculatorUiState.Loading)
 
@@ -97,6 +97,13 @@ class CalculatorViewModel(
     val uiEffect: Flow<CalculatorUiEffect> = _uiEffect.receiveAsFlow()
 
     init {
+        // Spec 08: abrir continuando de uma operação (uma vez por entrada de navegação).
+        viewModelScope.launch {
+            continuation.consume(
+                onLoaded = ::edit,
+                onNotFound = { _uiEffect.trySend(CalculatorUiEffect.ShowMessage(R.string.operation_not_found)) },
+            )
+        }
         viewModelScope.launch {
             preferencesRepository.preferences.collect { preferences.value = it }
         }
@@ -138,6 +145,7 @@ class CalculatorViewModel(
         when (event) {
             EditEvent.BackspacePressed -> edit(editor.backspace(session.current))
             EditEvent.ClearPressed -> edit(editor.clear())
+            EditEvent.DiscardContinuationPressed -> edit(session.current.copy(parentOperationId = null))
             EditEvent.HistoryEditEvent.UndoPressed -> if (session.undo()) equalsError.value = null
             EditEvent.HistoryEditEvent.RedoPressed -> if (session.redo()) equalsError.value = null
         }
@@ -232,13 +240,9 @@ class CalculatorViewModel(
     private suspend fun evaluate(expression: String, angleMode: AngleMode): ExpressionResult<BigDecimal> =
         withContext(defaultDispatcher) { engine.evaluate(expression, EvaluationContext(angleMode)) }
 
-    private fun toUiState(
-        view: EditorView,
-        preferences: CalculatorPreferences?,
-        isSecondActive: Boolean,
-        tape: List<TapeEntryUi>,
-    ): CalculatorUiState {
-        if (preferences == null) return CalculatorUiState.Loading
+    private fun toUiState(view: EditorView, surroundings: Surroundings): CalculatorUiState {
+        val (preferences, isSecondActive, tape, isLoadingContinuation, parent) = surroundings
+        if (preferences == null || isLoadingContinuation) return CalculatorUiState.Loading
         val (state, preview, error, undoRedo) = view
         val lastResult = state.lastResult
         val shownPreview = when {
@@ -256,11 +260,21 @@ class CalculatorViewModel(
             canUndo = undoRedo.canUndo,
             canRedo = undoRedo.canRedo,
             tape = tape,
+            continuation = parent.takeIf { state.parentOperationId != null },
         )
     }
 
     /** O que vem do editor, junto, para o `combine` final caber em cinco fluxos. */
     private data class EditorView(val state: EditorState, val preview: ResultPreview, val error: ExpressionError?, val undoRedo: UndoRedo)
+
+    /** O resto da tela: preferências, `2nd`, fita e a continuação (spec 08). */
+    private data class Surroundings(
+        val preferences: CalculatorPreferences?,
+        val isSecondActive: Boolean,
+        val tape: List<TapeEntryUi>,
+        val isLoadingContinuation: Boolean,
+        val parent: ContinuationUi?,
+    )
 
     private companion object {
         const val TAG = "CalculatorViewModel"

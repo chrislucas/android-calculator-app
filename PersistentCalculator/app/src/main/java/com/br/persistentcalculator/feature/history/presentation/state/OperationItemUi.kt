@@ -13,4 +13,6 @@ data class OperationItemUi(
     val result: BigDecimal,
     val time: LocalTime,
     val isContinuation: Boolean,
+    /** Continuações gravadas a partir desta (spec 08, R2.5). */
+    val childCount: Int = 0,
 )

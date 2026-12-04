@@ -48,6 +48,7 @@ import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.AngleMode
+import com.br.persistentcalculator.core.navigation.ContinueMode
 import com.br.persistentcalculator.core.ui.CollectEffects
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.feature.history.presentation.component.ClearHistoryDialog
@@ -79,7 +80,13 @@ import org.koin.compose.viewmodel.koinViewModel
  * - Copiar: área de transferência; no Android 13+ o sistema já confirma, então o Snackbar só aparece abaixo da API 33 (R2.2).
  */
 @Composable
-fun HistoryScreen(onNavigateBack: () -> Unit, modifier: Modifier = Modifier, viewModel: HistoryViewModel = koinViewModel()) {
+fun HistoryScreen(
+    onNavigateBack: () -> Unit,
+    onContinue: (operationId: String, mode: ContinueMode) -> Unit,
+    onOpenLineage: (operationId: String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: HistoryViewModel = koinViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -114,6 +121,10 @@ fun HistoryScreen(onNavigateBack: () -> Unit, modifier: Modifier = Modifier, vie
             is HistoryUiEffect.ShowMessage -> scope.launch { snackbarHostState.showSnackbar(resources.getString(effect.messageRes)) }
 
             HistoryUiEffect.NavigateBack -> onNavigateBack()
+
+            is HistoryUiEffect.NavigateToCalculator -> onContinue(effect.operationId, effect.mode)
+
+            is HistoryUiEffect.NavigateToLineage -> onOpenLineage(effect.operationId)
         }
     }
     Box(modifier = modifier) {
@@ -143,12 +154,7 @@ fun HistoryContent(uiState: HistoryUiState, onEvent: (HistoryUiEvent) -> Unit, m
     }
     val detail = (uiState as? HistoryUiState.Content)?.selectedDetail
     if (detail != null) {
-        OperationDetailSheet(
-            detail = detail,
-            onCopyClick = { onEvent(HistoryUiEvent.CopyResultClicked(detail.id)) },
-            onDeleteClick = { onEvent(DeleteEvent.DeleteRequested(detail.id)) },
-            onDismiss = { onEvent(HistoryUiEvent.DetailDismissed) },
-        )
+        OperationDetailSheet(detail = detail, onEvent = onEvent)
     }
     if (isClearDialogVisible) {
         ClearHistoryDialog(

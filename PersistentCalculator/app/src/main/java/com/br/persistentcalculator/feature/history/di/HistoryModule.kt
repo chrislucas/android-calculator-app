@@ -2,6 +2,7 @@ package com.br.persistentcalculator.feature.history.di
 
 import com.br.persistentcalculator.core.common.DispatcherNames
 import com.br.persistentcalculator.core.common.ScopeNames
+import com.br.persistentcalculator.feature.history.presentation.lineage.LineageViewModel
 import com.br.persistentcalculator.feature.history.presentation.mapper.HistorySectionMapper
 import com.br.persistentcalculator.feature.history.presentation.viewmodel.HistoryViewModel
 import org.koin.core.module.dsl.viewModel
@@ -16,6 +17,13 @@ val historyModule = module {
             operationRepository = get(),
             sectionMapper = get(),
             applicationScope = get(named(ScopeNames.APPLICATION)),
+            defaultDispatcher = get(named(DispatcherNames.DEFAULT)),
+        )
+    }
+    viewModel {
+        LineageViewModel(
+            savedStateHandle = get(),
+            operationRepository = get(),
             defaultDispatcher = get(named(DispatcherNames.DEFAULT)),
         )
     }

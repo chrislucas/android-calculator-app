@@ -2,6 +2,7 @@ package com.br.persistentcalculator.feature.history.presentation.mapper
 
 import com.br.persistentcalculator.core.common.TimeProvider
 import com.br.persistentcalculator.core.operation.domain.model.Operation
+import com.br.persistentcalculator.core.operation.domain.model.OperationWithChildCount
 import com.br.persistentcalculator.feature.history.presentation.state.DayLabel
 import com.br.persistentcalculator.feature.history.presentation.state.HistorySectionUi
 import com.br.persistentcalculator.feature.history.presentation.state.OperationDetailUi
@@ -17,14 +18,14 @@ import java.time.ZoneId
  * Regra pura: a UI só escreve os rótulos e formata números, datas e horas no locale.
  */
 class HistorySectionMapper(private val zoneId: ZoneId, private val timeProvider: TimeProvider) {
-    fun toSections(operations: List<Operation>): List<HistorySectionUi> {
+    fun toSections(operations: List<OperationWithChildCount>): List<HistorySectionUi> {
         val today = localDateTime(timeProvider.nowMillis()).toLocalDate()
         return operations
-            .sortedByDescending { it.timestamp }
-            .map { operation -> localDateTime(operation.timestamp) to operation }
+            .sortedByDescending { it.operation.timestamp }
+            .map { counted -> localDateTime(counted.operation.timestamp) to counted }
             .groupBy(keySelector = { (dateTime, _) ->
                 dateTime.toLocalDate()
-            }, valueTransform = { (dateTime, operation) -> operation.toItem(dateTime) })
+            }, valueTransform = { (dateTime, counted) -> counted.operation.toItem(dateTime, counted.childCount) })
             .map { (date, items) -> HistorySectionUi(dayLabel(date, today), items) }
     }
 
@@ -39,12 +40,13 @@ class HistorySectionMapper(private val zoneId: ZoneId, private val timeProvider:
 
     private fun localDateTime(epochMillis: Long): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(epochMillis), zoneId)
 
-    private fun Operation.toItem(dateTime: LocalDateTime) = OperationItemUi(
+    private fun Operation.toItem(dateTime: LocalDateTime, childCount: Int) = OperationItemUi(
         id = id,
         expression = expression,
         result = result,
         time = dateTime.toLocalTime(),
         isContinuation = parentId != null,
+        childCount = childCount,
     )
 
     private fun dayLabel(date: LocalDate, today: LocalDate): DayLabel = when (date) {

@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.operation.domain.model.Operation
+import com.br.persistentcalculator.core.operation.domain.model.OperationWithChildCount
 import com.br.persistentcalculator.core.operation.domain.repository.OperationRepository
 import com.br.persistentcalculator.feature.history.presentation.effect.HistoryUiEffect
 import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent
 import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent.DeleteEvent
+import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent.NavigationEvent
 import com.br.persistentcalculator.feature.history.presentation.mapper.HistorySectionMapper
 import com.br.persistentcalculator.feature.history.presentation.state.HistoryUiState
 import kotlinx.coroutines.CoroutineDispatcher
@@ -37,9 +39,9 @@ class HistoryViewModel(
     private val applicationScope: CoroutineScope,
     defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
-    /** `null` até a primeira leitura do banco. */
-    private val operations: StateFlow<List<Operation>?> =
-        operationRepository.observeAll().stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** `null` até a primeira leitura do banco. Cada operação vem com o número de filhas (consulta agregada, spec 08). */
+    private val operations: StateFlow<List<OperationWithChildCount>?> =
+        operationRepository.observeAllWithChildCount().stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val pendingDeletionIds = MutableStateFlow<Set<String>>(emptySet())
 
     /** Já apagados no banco: seguem escondidos até o Room emitir a lista nova, para o item não piscar de volta. */
@@ -66,6 +68,8 @@ class HistoryViewModel(
 
             HistoryUiEvent.BackPressed -> _uiEffect.trySend(HistoryUiEffect.NavigateBack)
 
+            is NavigationEvent -> onNavigationEvent(event)
+
             is DeleteEvent -> onDeleteEvent(event)
         }
     }
@@ -76,6 +80,18 @@ class HistoryViewModel(
             is DeleteEvent.UndoDeleteClicked -> pendingDeletionIds.update { it - event.operationId }
             is DeleteEvent.DeleteSnackbarDismissed -> confirmDeletion(event.operationId)
             DeleteEvent.ClearAllConfirmed -> clearAll()
+        }
+    }
+
+    private fun onNavigationEvent(event: NavigationEvent) {
+        when (event) {
+            is NavigationEvent.ContinueClicked -> visibleOperation(event.operationId)?.let { operation ->
+                _uiEffect.trySend(HistoryUiEffect.NavigateToCalculator(operation.id, event.mode))
+            }
+
+            is NavigationEvent.ViewLineageClicked -> visibleOperation(event.operationId)?.let { operation ->
+                _uiEffect.trySend(HistoryUiEffect.NavigateToLineage(operation.id))
+            }
         }
     }
 
@@ -110,10 +126,16 @@ class HistoryViewModel(
     }
 
     private fun visibleOperation(operationId: String): Operation? = operations.value
-        ?.firstOrNull { it.id == operationId && it.id !in pendingDeletionIds.value && it.id !in deletedIds.value }
+        ?.firstOrNull { it.operation.id == operationId && operationId !in pendingDeletionIds.value && operationId !in deletedIds.value }
+        ?.operation
 
-    private fun toUiState(operations: List<Operation>?, pending: Set<String>, deleted: Set<String>, selectedId: String?): HistoryUiState {
-        val visible = operations?.filterNot { it.id in pending || it.id in deleted }
+    private fun toUiState(
+        operations: List<OperationWithChildCount>?,
+        pending: Set<String>,
+        deleted: Set<String>,
+        selectedId: String?,
+    ): HistoryUiState {
+        val visible = operations?.let { withoutHidden(it, hidden = pending + deleted) }
         return when {
             visible == null -> HistoryUiState.Loading
 
@@ -121,9 +143,23 @@ class HistoryViewModel(
 
             else -> HistoryUiState.Content(
                 sections = sectionMapper.toSections(visible),
-                selectedDetail = selectedId?.let { id -> visible.firstOrNull { it.id == id } }?.let(sectionMapper::toDetail),
+                selectedDetail = selectedId?.let { id -> visible.firstOrNull { it.operation.id == id } }
+                    ?.let { sectionMapper.toDetail(it.operation) },
             )
         }
+    }
+
+    /** Tira as escondidas (excluídas, com ou sem desfazer pendente) e desconta-as da contagem de filhas do pai. */
+    private fun withoutHidden(operations: List<OperationWithChildCount>, hidden: Set<String>): List<OperationWithChildCount> {
+        if (hidden.isEmpty()) return operations
+        val hiddenChildrenByParent = operations
+            .filter { it.operation.id in hidden }
+            .mapNotNull { it.operation.parentId }
+            .groupingBy { it }
+            .eachCount()
+        return operations
+            .filterNot { it.operation.id in hidden }
+            .map { counted -> counted.copy(childCount = counted.childCount - (hiddenChildrenByParent[counted.operation.id] ?: 0)) }
     }
 
     /** Pendentes ao sair da tela (voltar com o Snackbar aberto) não se perdem: são apagados no escopo do processo. */

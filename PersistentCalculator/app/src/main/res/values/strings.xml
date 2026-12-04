@@ -140,4 +140,25 @@
     <string name="history_detail_date">Date and time</string>
     <string name="history_angle_degrees">Degrees</string>
     <string name="history_angle_radians">Radians</string>
+    <!-- Continuação (spec 08) -->
+    <string name="operation_not_found">Calculation not found</string>
+    <string name="continuation_banner">Continuing from %1$s = %2$s</string>
+    <string name="continuation_discard">Stop continuing</string>
+    <string name="history_continue_from_result">Continue from result</string>
+    <string name="history_edit_expression">Edit expression</string>
+    <string name="history_view_lineage">View chain</string>
+    <plurals name="history_child_count">
+        <item quantity="one">%d continuation</item>
+        <item quantity="other">%d continuations</item>
+    </plurals>
+    <!-- Tela da cadeia (spec 08) -->
+    <string name="lineage_title">Chain</string>
+    <string name="lineage_current">Current calculation</string>
+    <string name="lineage_open">Open its chain</string>
+    <string name="lineage_children">Continuations</string>
+    <string name="lineage_no_children">No continuations yet</string>
+    <string name="lineage_branch_position">Branch %1$d of %2$d</string>
+    <string name="lineage_previous_branch">Previous branch</string>
+    <string name="lineage_next_branch">Next branch</string>
+    <string name="lineage_not_found">This calculation no longer exists</string>
 </resources>

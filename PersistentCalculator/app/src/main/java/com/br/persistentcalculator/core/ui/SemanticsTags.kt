@@ -66,4 +66,27 @@ object SemanticsTags {
     const val HISTORY_DETAIL_DATE = "history_detail_date"
     const val HISTORY_DETAIL_COPY = "history_detail_copy"
     const val HISTORY_DETAIL_DELETE = "history_detail_delete"
+    const val HISTORY_DETAIL_CONTINUE = "history_detail_continue"
+    const val HISTORY_DETAIL_EDIT = "history_detail_edit"
+    const val HISTORY_DETAIL_LINEAGE = "history_detail_lineage"
+    const val HISTORY_ITEM_CHILD_COUNT = "history_item_child_count"
+
+    // Continuação de uma operação (spec 08)
+    const val CONTINUATION_BANNER = "calculator_continuation_banner"
+    const val CONTINUATION_DISCARD = "calculator_continuation_discard"
+
+    // Tela da cadeia (spec 08): ancestral ou filha = LINEAGE_NODE_PREFIX + id da operação
+    const val LINEAGE_SCREEN = "lineage_screen"
+    const val LINEAGE_BACK = "lineage_back"
+    const val LINEAGE_LIST = "lineage_list"
+    const val LINEAGE_NODE_PREFIX = "lineage_node_"
+    const val LINEAGE_CURRENT = "lineage_current"
+    const val LINEAGE_CHILDREN_HEADER = "lineage_children_header"
+    const val LINEAGE_NO_CHILDREN = "lineage_no_children"
+    const val LINEAGE_BRANCH_POSITION = "lineage_branch_position"
+    const val LINEAGE_PREVIOUS_BRANCH = "lineage_previous_branch"
+    const val LINEAGE_NEXT_BRANCH = "lineage_next_branch"
+    const val LINEAGE_CONTINUE = "lineage_continue"
+    const val LINEAGE_EDIT = "lineage_edit"
+    const val LINEAGE_NOT_FOUND = "lineage_not_found"
 }

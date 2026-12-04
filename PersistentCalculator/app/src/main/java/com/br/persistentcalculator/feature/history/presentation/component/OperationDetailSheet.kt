@@ -2,7 +2,7 @@ package com.br.persistentcalculator.feature.history.presentation.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -24,29 +24,33 @@ import androidx.compose.ui.unit.dp
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.AngleMode
+import com.br.persistentcalculator.core.navigation.ContinueMode
 import com.br.persistentcalculator.core.ui.SemanticsTags
+import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent
+import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent.DeleteEvent
+import com.br.persistentcalculator.feature.history.presentation.event.HistoryUiEvent.NavigationEvent
 import com.br.persistentcalculator.feature.history.presentation.state.OperationDetailUi
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
-/** Detalhe de uma operação (R2.1) numa *bottom sheet*: resultado completo, RPN, modo de ângulo, data/hora, copiar e excluir. */
+/**
+ * Detalhe de uma operação (R2.1) numa *bottom sheet*: resultado completo, RPN, modo de ângulo, data/hora, copiar, excluir e,
+ * desde a spec 08, continuar do resultado, editar a expressão e ver a cadeia.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun OperationDetailSheet(
-    detail: OperationDetailUi,
-    onCopyClick: () -> Unit,
-    onDeleteClick: () -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier.testTag(SemanticsTags.HISTORY_DETAIL_SHEET)) {
-        OperationDetailContent(detail = detail, onCopyClick = onCopyClick, onDeleteClick = onDeleteClick)
+internal fun OperationDetailSheet(detail: OperationDetailUi, onEvent: (HistoryUiEvent) -> Unit, modifier: Modifier = Modifier) {
+    ModalBottomSheet(
+        onDismissRequest = { onEvent(HistoryUiEvent.DetailDismissed) },
+        modifier = modifier.testTag(SemanticsTags.HISTORY_DETAIL_SHEET),
+    ) {
+        OperationDetailContent(detail = detail, onEvent = onEvent)
     }
 }
 
 /** Corpo da *sheet*, separado para preview e para ser lido sem a janela da *sheet*. */
 @Composable
-internal fun OperationDetailContent(detail: OperationDetailUi, onCopyClick: () -> Unit, onDeleteClick: () -> Unit) {
+internal fun OperationDetailContent(detail: OperationDetailUi, onEvent: (HistoryUiEvent) -> Unit) {
     val formats = rememberHistoryFormats()
     val angleMode = stringResource(
         when (detail.angleMode) {
@@ -67,9 +71,28 @@ internal fun OperationDetailContent(detail: OperationDetailUi, onCopyClick: () -
         DetailField(R.string.history_detail_rpn, detail.postfixNotation, SemanticsTags.HISTORY_DETAIL_RPN)
         DetailField(R.string.history_detail_angle_mode, angleMode, SemanticsTags.HISTORY_DETAIL_ANGLE_MODE)
         DetailField(R.string.history_detail_date, formats.dateTime.format(detail.dateTime), SemanticsTags.HISTORY_DETAIL_DATE)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DetailAction(R.drawable.ic_copy, R.string.history_copy_result, SemanticsTags.HISTORY_DETAIL_COPY, onCopyClick)
-            DetailAction(R.drawable.ic_delete, R.string.history_delete, SemanticsTags.HISTORY_DETAIL_DELETE, onDeleteClick)
+        DetailActions(operationId = detail.id, onEvent = onEvent)
+    }
+}
+
+/** Botões do detalhe; quebram linha quando não cabem (fonte grande, tela estreita). */
+@Composable
+private fun DetailActions(operationId: String, onEvent: (HistoryUiEvent) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        DetailAction(R.drawable.ic_link, R.string.history_continue_from_result, SemanticsTags.HISTORY_DETAIL_CONTINUE) {
+            onEvent(NavigationEvent.ContinueClicked(operationId, ContinueMode.FROM_RESULT))
+        }
+        DetailAction(R.drawable.ic_edit, R.string.history_edit_expression, SemanticsTags.HISTORY_DETAIL_EDIT) {
+            onEvent(NavigationEvent.ContinueClicked(operationId, ContinueMode.EDIT_EXPRESSION))
+        }
+        DetailAction(R.drawable.ic_lineage, R.string.history_view_lineage, SemanticsTags.HISTORY_DETAIL_LINEAGE) {
+            onEvent(NavigationEvent.ViewLineageClicked(operationId))
+        }
+        DetailAction(R.drawable.ic_copy, R.string.history_copy_result, SemanticsTags.HISTORY_DETAIL_COPY) {
+            onEvent(HistoryUiEvent.CopyResultClicked(operationId))
+        }
+        DetailAction(R.drawable.ic_delete, R.string.history_delete, SemanticsTags.HISTORY_DETAIL_DELETE) {
+            onEvent(DeleteEvent.DeleteRequested(operationId))
         }
     }
 }
@@ -105,11 +128,11 @@ private object DetailPreviewData {
 @Preview(showBackground = true)
 @Composable
 private fun OperationDetailContentPreview() {
-    PersistentCalculatorTheme { OperationDetailContent(DetailPreviewData.DETAIL, onCopyClick = {}, onDeleteClick = {}) }
+    PersistentCalculatorTheme { OperationDetailContent(DetailPreviewData.DETAIL, onEvent = {}) }
 }
 
 @Preview(showBackground = true, locale = "pt-rBR")
 @Composable
 private fun OperationDetailContentPortuguesePreview() {
-    PersistentCalculatorTheme { OperationDetailContent(DetailPreviewData.DETAIL, onCopyClick = {}, onDeleteClick = {}) }
+    PersistentCalculatorTheme { OperationDetailContent(DetailPreviewData.DETAIL, onEvent = {}) }
 }

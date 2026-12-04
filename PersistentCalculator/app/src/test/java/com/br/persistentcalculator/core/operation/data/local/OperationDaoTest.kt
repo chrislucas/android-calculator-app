@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.br.persistentcalculator.core.database.CalculatorDatabase
 import com.br.persistentcalculator.core.operation.data.operationEntity
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -73,6 +74,34 @@ class OperationDaoTest {
         dao.insert(operationEntity("grandchild", parentId = "early", timestamp = 40))
 
         assertEquals(listOf("early", "late"), dao.getChildren("root").map { it.id })
+    }
+
+    @Test
+    fun `given operations with zero one and three children when observed with counts then each count is right in one query`() = runTest {
+        dao.insert(operationEntity("none", timestamp = 1))
+        dao.insert(operationEntity("one", timestamp = 2))
+        dao.insert(operationEntity("three", timestamp = 3))
+        dao.insert(operationEntity("one-child", parentId = "one", timestamp = 4))
+        (1..3).forEach { dao.insert(operationEntity("three-child-$it", parentId = "three", timestamp = 4L + it)) }
+        dao.insert(operationEntity("grandchild", parentId = "three-child-1", timestamp = 10))
+
+        val rows = dao.observeAllWithChildCount().first()
+
+        assertEquals(
+            mapOf(
+                "none" to 0,
+                "one" to 1,
+                "three" to 3,
+                "one-child" to 0,
+                "three-child-1" to 1,
+                "three-child-2" to 0,
+                "three-child-3" to 0,
+                "grandchild" to 0,
+            ),
+            rows.associate { it.operation.id to it.childCount },
+        )
+        // Mesma ordem de observeAll (mais recente primeiro) e cada operação uma vez só, apesar do JOIN.
+        assertEquals(dao.observeAll().first().map { it.id }, rows.map { it.operation.id })
     }
 
     @Test

@@ -107,4 +107,26 @@
     <string name="history_detail_date">Data e hora</string>
     <string name="history_angle_degrees">Graus</string>
     <string name="history_angle_radians">Radianos</string>
+    <!-- Continuação (spec 08) -->
+    <string name="operation_not_found">Operação não encontrada</string>
+    <string name="continuation_banner">Continuando de %1$s = %2$s</string>
+    <string name="continuation_discard">Descartar vínculo</string>
+    <string name="history_continue_from_result">Continuar do resultado</string>
+    <string name="history_edit_expression">Editar expressão</string>
+    <string name="history_view_lineage">Ver cadeia</string>
+    <plurals name="history_child_count">
+        <item quantity="one">%d continuação</item>
+        <item quantity="many">%d continuações</item>
+        <item quantity="other">%d continuações</item>
+    </plurals>
+    <!-- Tela da cadeia (spec 08) -->
+    <string name="lineage_title">Cadeia</string>
+    <string name="lineage_current">Operação atual</string>
+    <string name="lineage_open">Abrir a cadeia dela</string>
+    <string name="lineage_children">Continuações</string>
+    <string name="lineage_no_children">Nenhuma continuação ainda</string>
+    <string name="lineage_branch_position">Ramo %1$d de %2$d</string>
+    <string name="lineage_previous_branch">Ramo anterior</string>
+    <string name="lineage_next_branch">Próximo ramo</string>
+    <string name="lineage_not_found">Esta operação não existe mais</string>
 </resources>
