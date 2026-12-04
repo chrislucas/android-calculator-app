@@ -27,6 +27,7 @@ import com.br.persistentcalculator.feature.calculator.presentation.event.Calcula
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.InputEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.NavigationEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.ScientificEvent
 import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
 import com.br.persistentcalculator.feature.calculator.presentation.viewmodel.CalculatorViewModel
@@ -109,9 +110,9 @@ class CalculatorContentRobolectricTest {
             SemanticsTags.KEY_EQUALS to CalculatorUiEvent.EqualsPressed,
             SemanticsTags.TOOLBAR_HISTORY to NavigationEvent.HistoryClicked,
             SemanticsTags.TOOLBAR_GRAPH to NavigationEvent.GraphClicked,
+            SemanticsTags.TOOLBAR_SCIENTIFIC to ScientificEvent.ScientificPanelToggled,
         )
         expected.keys.forEach(::click)
-        click(SemanticsTags.TOOLBAR_SCIENTIFIC) // sem efeito até a spec 04
 
         assertEquals(expected.values.toList(), events)
     }

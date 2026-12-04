@@ -1,36 +1,44 @@
 package com.br.persistentcalculator.feature.calculator.presentation.screen
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.ui.CollectEffects
 import com.br.persistentcalculator.core.ui.SemanticsTags
+import com.br.persistentcalculator.feature.calculator.presentation.component.BasicCalculatorKeyboard
 import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorDisplay
-import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorKeyboard
 import com.br.persistentcalculator.feature.calculator.presentation.component.CalculatorToolbar
+import com.br.persistentcalculator.feature.calculator.presentation.component.ScientificKeyboard
 import com.br.persistentcalculator.feature.calculator.presentation.effect.CalculatorUiEffect
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.NavigationEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.ScientificEvent
 import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
 import com.br.persistentcalculator.feature.calculator.presentation.viewmodel.CalculatorViewModel
@@ -40,6 +48,12 @@ import org.koin.compose.viewmodel.koinViewModel
 private object ScreenLayout {
     /** Teclado com o dobro do peso do visor no retrato: o visor fica com um terço da altura. */
     const val PORTRAIT_KEYBOARD_WEIGHT = 2f
+
+    /** A partir desta largura o painel científico fica sempre ao lado do básico (R4.2). */
+    val WIDE_MIN_WIDTH = 600.dp
+
+    /** Altura do painel científico no retrato estreito: 4 linhas de ~48 dp + espaçamento. */
+    val PORTRAIT_PANEL_HEIGHT = 216.dp
 }
 
 @Composable
@@ -59,7 +73,11 @@ fun CalculatorScreen(
     CalculatorContent(uiState = uiState, onEvent = viewModel::onEvent, modifier = modifier)
 }
 
-/** Conteúdo stateless da calculadora. Retrato: visor em cima, teclado embaixo. Paisagem: lado a lado. */
+/**
+ * Conteúdo stateless da calculadora.
+ * - Retrato estreito: visor, barra e teclado básico; o painel científico abre acima do básico com animação (R4.1).
+ * - Paisagem: visor | painel científico | básico, lado a lado. Retrato com ≥ 600 dp: painel ao lado do básico (R4.2).
+ */
 @Composable
 fun CalculatorContent(uiState: CalculatorUiState, onEvent: (CalculatorUiEvent) -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(
@@ -68,55 +86,102 @@ fun CalculatorContent(uiState: CalculatorUiState, onEvent: (CalculatorUiEvent) -
             .fillMaxSize()
             .background(CalculatorBackground),
     ) {
+        val state = when (uiState) {
+            // R3.3: só o fundo até ler as preferências, para o painel e o modo não aparecerem e mudarem na frente do usuário.
+            CalculatorUiState.Loading -> {
+                Box(modifier = Modifier.fillMaxSize().testTag(SemanticsTags.CALCULATOR_LOADING))
+                return@BoxWithConstraints
+            }
+
+            is CalculatorUiState.Ready -> uiState
+        }
         val isLandscape = maxWidth > maxHeight
-        if (isLandscape) {
-            Row(modifier = Modifier.padding(8.dp)) {
-                Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                    DisplayArea(uiState = uiState, modifier = Modifier.weight(1f))
-                    Toolbar(onEvent)
-                }
-                CalculatorKeyboard(
-                    isScientific = false,
-                    onEvent = onEvent,
-                    buttonSpacing = 8.dp,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-            }
-        } else {
-            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                DisplayArea(uiState = uiState, modifier = Modifier.weight(1f))
-                Toolbar(onEvent)
-                HorizontalDivider(modifier = Modifier.padding(bottom = 16.dp), thickness = 0.5.dp, color = Color.DarkGray)
-                CalculatorKeyboard(
-                    isScientific = false,
-                    onEvent = onEvent,
-                    modifier = Modifier.weight(ScreenLayout.PORTRAIT_KEYBOARD_WEIGHT).fillMaxWidth(),
-                )
-            }
+        when {
+            isLandscape -> LandscapeLayout(state, onEvent)
+            maxWidth >= ScreenLayout.WIDE_MIN_WIDTH -> WidePortraitLayout(state, onEvent)
+            else -> PortraitLayout(state, onEvent)
         }
     }
 }
 
 @Composable
-private fun DisplayArea(uiState: CalculatorUiState, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.Bottom) {
-        when (uiState) {
-            // Spec 08: carregando a operação de onde continuar. Visor vazio até lá.
-            CalculatorUiState.Loading -> Unit
+private fun LandscapeLayout(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit) {
+    Row(modifier = Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
+            CalculatorDisplay(state = state, modifier = Modifier.weight(1f).fillMaxWidth())
+            Toolbar(state, onEvent, isPanelToggleable = false)
+        }
+        ScientificPanel(state, onEvent, modifier = Modifier.weight(1f).fillMaxHeight())
+        BasicCalculatorKeyboard(onEvent = onEvent, buttonSpacing = 8.dp, modifier = Modifier.weight(1f).fillMaxHeight())
+    }
+}
 
-            is CalculatorUiState.Ready -> CalculatorDisplay(state = uiState, modifier = Modifier.fillMaxWidth())
+@Composable
+private fun WidePortraitLayout(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit) {
+    Column(modifier = Modifier.padding(16.dp)) {
+        CalculatorDisplay(state = state, modifier = Modifier.weight(1f).fillMaxWidth())
+        Toolbar(state, onEvent, isPanelToggleable = false)
+        Divider()
+        Row(
+            modifier = Modifier.weight(ScreenLayout.PORTRAIT_KEYBOARD_WEIGHT).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            ScientificPanel(state, onEvent, buttonSpacing = 16.dp, modifier = Modifier.weight(1f).fillMaxHeight())
+            BasicCalculatorKeyboard(onEvent = onEvent, modifier = Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
 
 @Composable
-private fun Toolbar(onEvent: (CalculatorUiEvent) -> Unit) {
+private fun PortraitLayout(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit) {
+    Column(modifier = Modifier.padding(16.dp)) {
+        CalculatorDisplay(state = state, modifier = Modifier.weight(1f).fillMaxWidth())
+        Toolbar(state, onEvent, isPanelToggleable = true)
+        Divider()
+        AnimatedVisibility(visible = state.isScientificPanelVisible, enter = expandVertically(), exit = shrinkVertically()) {
+            ScientificPanel(
+                state,
+                onEvent,
+                modifier = Modifier
+                    .padding(bottom = 16.dp)
+                    .fillMaxWidth()
+                    .height(ScreenLayout.PORTRAIT_PANEL_HEIGHT),
+            )
+        }
+        BasicCalculatorKeyboard(onEvent = onEvent, modifier = Modifier.weight(ScreenLayout.PORTRAIT_KEYBOARD_WEIGHT).fillMaxWidth())
+    }
+}
+
+@Composable
+private fun ScientificPanel(
+    state: CalculatorUiState.Ready,
+    onEvent: (CalculatorUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    buttonSpacing: Dp = 8.dp,
+) {
+    ScientificKeyboard(
+        angleMode = state.angleMode,
+        isSecondFunctionActive = state.isSecondFunctionActive,
+        onEvent = onEvent,
+        buttonSpacing = buttonSpacing,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun Divider() {
+    HorizontalDivider(modifier = Modifier.padding(bottom = 16.dp), thickness = 0.5.dp, color = Color.DarkGray)
+}
+
+/** [isPanelToggleable] falso quando o painel está sempre visível (tela larga): o botão do painel some. */
+@Composable
+private fun Toolbar(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit, isPanelToggleable: Boolean) {
     CalculatorToolbar(
         onHistoryClick = { onEvent(NavigationEvent.HistoryClicked) },
         onGraphClick = { onEvent(NavigationEvent.GraphClicked) },
-        // Modo científico sem efeito até a spec 04.
-        onScientificClick = {},
+        onScientificClick = if (isPanelToggleable) ({ onEvent(ScientificEvent.ScientificPanelToggled) }) else null,
         onBackspaceClick = { onEvent(EditEvent.BackspacePressed) },
+        isScientificPanelVisible = state.isScientificPanelVisible,
     )
 }
 
@@ -170,6 +235,48 @@ private fun CalculatorContentLandscapePreview() {
             onEvent = {
             },
         )
+    }
+}
+
+@Preview(showSystemUi = true)
+@Composable
+private fun CalculatorContentScientificPanelPreview() {
+    PersistentCalculatorTheme {
+        CalculatorContent(
+            uiState = CalculatorUiState.Ready(
+                "sin(30)",
+                ResultPreview.Value(BigDecimal("0.5")),
+                isResultShown = false,
+                isScientificPanelVisible = true,
+            ),
+            onEvent = {},
+        )
+    }
+}
+
+@Preview(showSystemUi = true)
+@Composable
+private fun CalculatorContentSecondActiveRadiansPreview() {
+    PersistentCalculatorTheme {
+        CalculatorContent(
+            uiState = CalculatorUiState.Ready(
+                "2sin⁻¹(",
+                ResultPreview.None,
+                isResultShown = false,
+                angleMode = AngleMode.RAD,
+                isSecondFunctionActive = true,
+                isScientificPanelVisible = true,
+            ),
+            onEvent = {},
+        )
+    }
+}
+
+@Preview(showSystemUi = true, device = "spec:width=800dp,height=1280dp,dpi=240")
+@Composable
+private fun CalculatorContentTabletPortraitPreview() {
+    PersistentCalculatorTheme {
+        CalculatorContent(uiState = CalculatorUiState.Ready("π×2", ResultPreview.Value(BigDecimal("6.28318530718")), false), onEvent = {})
     }
 }
 
