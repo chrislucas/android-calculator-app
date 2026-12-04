@@ -7,7 +7,7 @@ import com.br.persistentcalculator.core.expression.model.getOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Spec 09: colchetes e chaves no motor. */
+/** Spec 09: colchetes e chaves no motor e fechamentos que faltam. */
 class GroupingExpressionEngineTest {
     private val engine = ExpressionEngine()
 
@@ -41,5 +41,38 @@ class GroupingExpressionEngineTest {
     @Test
     fun `given mixed groupings when compiled then rpn has no grouping symbols`() {
         assertEquals("2 3 + 4 ×", engine.compile("[2+3]*{4}").getOrNull()?.postfixNotation)
+    }
+
+    @Test
+    fun `given open parenthesis and bracket when missing closings are read then innermost comes first`() {
+        assertEquals(listOf(GroupingKind.BRACKET, GroupingKind.PARENTHESIS), engine.missingClosings("2×(3+[4−1"))
+    }
+
+    @Test
+    fun `given open function and brace when missing closings are read then both are listed`() {
+        assertEquals(listOf(GroupingKind.PARENTHESIS, GroupingKind.BRACE), engine.missingClosings("{2+sin("))
+    }
+
+    @Test
+    fun `given balanced expression when missing closings are read then the list is empty`() {
+        assertEquals(emptyList<GroupingKind>(), engine.missingClosings("2+3"))
+        assertEquals(emptyList<GroupingKind>(), engine.missingClosings("[2+3]×{4}"))
+        assertEquals(emptyList<GroupingKind>(), engine.missingClosings(""))
+    }
+
+    @Test
+    fun `given incomplete operand inside a group when missing closings are read then only groupings matter`() {
+        assertEquals(listOf(GroupingKind.PARENTHESIS), engine.missingClosings("2×(3+"))
+    }
+
+    @Test
+    fun `given expression the lexer rejects when missing closings are read then the list is empty`() {
+        assertEquals(emptyList<GroupingKind>(), engine.missingClosings("2#("))
+    }
+
+    @Test
+    fun `given closing that appending cannot fix when missing closings are read then the list is empty`() {
+        assertEquals(emptyList<GroupingKind>(), engine.missingClosings("(2+3]"))
+        assertEquals(emptyList<GroupingKind>(), engine.missingClosings("2)+("))
     }
 }

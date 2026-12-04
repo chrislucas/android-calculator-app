@@ -15,6 +15,22 @@ internal object SyntaxValidator {
         return Run(tokens, endPosition).check()
     }
 
+    /**
+     * Fechamentos que faltam, do mais interno ao mais externo, olhando só os agrupadores. Vazio quando a
+     * expressão está balanceada ou quando acrescentar no fim não a balanceia (fechamento sobrando ou de outro tipo).
+     */
+    fun missingClosings(tokens: List<Token>): List<GroupingKind> {
+        val open = ArrayDeque<GroupingKind>()
+        tokens.forEach { token ->
+            when {
+                token is Token.OpenGroup -> open.addLast(token.kind)
+                token is Token.CloseGroup && open.lastOrNull() == token.kind -> open.removeLast()
+                token is Token.CloseGroup -> return emptyList()
+            }
+        }
+        return open.reversed()
+    }
+
     private class Run(private val tokens: List<Token>, private val endPosition: Int) {
         private var expectOperand = true
         private val openGroups = ArrayDeque<Token.OpenGroup>()
