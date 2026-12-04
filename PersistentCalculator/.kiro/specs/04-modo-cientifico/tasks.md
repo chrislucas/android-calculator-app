@@ -6,7 +6,7 @@
 - [x] 4. ViewModel com `CalculatorPreferencesRepository` direto (sem UseCase): `Loading` até as preferências, família `ScientificEvent`, `2nd` uma vez, modo de ângulo na prévia + testes (R2, R3.3).
 - [x] 5. UI: `ScientificKeyboard` com rótulos/descrições trocados por `2nd`, indicador DEG/RAD no visor, `AnimatedVisibility` em retrato e painel lateral em paisagem/≥ 600 dp; previews (retrato, paisagem, `2nd` ativo, RAD) (R4).
 - [x] 6. Strings en/pt-BR dos rótulos e descrições faladas.
-- [ ] 7. `ScientificKeyboardRobolectricTest` + ponta a ponta com `MainActivity`.
+- [x] 7. `ScientificKeyboardRobolectricTest` + ponta a ponta com `MainActivity`.
 - [ ] 8. Verificação final conforme `criterios-de-aceite.md`.
 
 ## Critérios de aceite
