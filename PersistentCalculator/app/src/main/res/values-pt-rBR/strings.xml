@@ -119,4 +119,14 @@
         <item quantity="many">%d continuações</item>
         <item quantity="other">%d continuações</item>
     </plurals>
+    <!-- Tela da cadeia (spec 08) -->
+    <string name="lineage_title">Cadeia</string>
+    <string name="lineage_current">Operação atual</string>
+    <string name="lineage_open">Abrir a cadeia dela</string>
+    <string name="lineage_children">Continuações</string>
+    <string name="lineage_no_children">Nenhuma continuação ainda</string>
+    <string name="lineage_branch_position">Ramo %1$d de %2$d</string>
+    <string name="lineage_previous_branch">Ramo anterior</string>
+    <string name="lineage_next_branch">Próximo ramo</string>
+    <string name="lineage_not_found">Esta operação não existe mais</string>
 </resources>

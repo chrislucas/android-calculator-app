@@ -151,4 +151,14 @@
         <item quantity="one">%d continuation</item>
         <item quantity="other">%d continuations</item>
     </plurals>
+    <!-- Tela da cadeia (spec 08) -->
+    <string name="lineage_title">Chain</string>
+    <string name="lineage_current">Current calculation</string>
+    <string name="lineage_open">Open its chain</string>
+    <string name="lineage_children">Continuations</string>
+    <string name="lineage_no_children">No continuations yet</string>
+    <string name="lineage_branch_position">Branch %1$d of %2$d</string>
+    <string name="lineage_previous_branch">Previous branch</string>
+    <string name="lineage_next_branch">Next branch</string>
+    <string name="lineage_not_found">This calculation no longer exists</string>
 </resources>
