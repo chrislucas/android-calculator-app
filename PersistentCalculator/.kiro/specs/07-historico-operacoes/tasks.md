@@ -17,6 +17,7 @@
 
   - Com 5 000 itens, a rolagem fica igual à de 30: a `LazyColumn` só compõe o que aparece. Sem Paging 3.
   - Com o renderizador por software padrão desse AVD (`swangle`), qualquer lista janka, inclusive a de 30 itens (p50 de 65 a 150 ms). Por isso as medições foram feitas com `-gpu host`.
+  - Método, problemas encontrados e soluções, passo a passo: [`docs/desempenho-historico.md`](../../../docs/desempenho-historico.md).
   - O agrupamento por dia, única parte que cresce com o total, leva ~0,4 ms para 5 000 operações na JVM (`HistorySectionMapperPerformanceTest`, limite de 50 ms).
 - [ ] 8. Verificação final conforme `criterios-de-aceite.md`.
 
