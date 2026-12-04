@@ -6,7 +6,7 @@
 - [x] 4. `FakeOperationRepository` em `core.testing` (atribui id/timestamp por `FakeIdProvider`/`FakeTimeProvider`) + teste (R4.1).
 - [x] 5. Calculadora: `CalculatorViewModel` recebe `OperationRepository` direto; `EditorState` com `lastOperationId`/`parentOperationId`, `NewOperation` com RPN no `=`, não duplicar, encadeamento, efeito `ShowMessage` + Snackbar na tela, ids no `SavedStateHandle` + testes de ViewModel (R4.2–R4.5).
 - [x] 6. Strings en/pt-BR (`operation_save_error`).
-- [ ] 7. Teste ponta a ponta com banco em memória (override do `single<CalculatorDatabase>` no Koin).
+- [x] 7. Teste ponta a ponta com banco em memória (override do `single<CalculatorDatabase>` no Koin).
 - [ ] 8. Verificação final conforme `criterios-de-aceite.md`; marco M2 se houver emulador.
 
 ## Critérios de aceite
