@@ -11,6 +11,8 @@ import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.operation.data.memory.InMemorySessionOperationLog
 import com.br.persistentcalculator.core.operation.domain.model.NewOperation
 import com.br.persistentcalculator.core.operation.domain.model.Operation
+import com.br.persistentcalculator.core.operation.domain.model.OperationLineage
+import com.br.persistentcalculator.core.operation.domain.model.OperationWithChildCount
 import com.br.persistentcalculator.core.operation.domain.session.SessionOperationLog
 import com.br.persistentcalculator.core.testing.FakeIdProvider
 import com.br.persistentcalculator.core.testing.FakeTimeProvider
@@ -93,8 +95,67 @@ class RoomOperationRepositoryTest {
         val child = repository.record(newOperation(expression = "5×4", result = "20", parentId = root.id))
 
         assertEquals(listOf(child), repository.getChildren(root.id))
-        assertEquals(listOf(root, child), repository.getLineage(child.id))
+        assertEquals(OperationLineage(listOf(root), child, emptyList(), listOf(child), 0), repository.getLineage(child.id))
         assertEquals(listOf(child, root), repository.observeAll().first())
+    }
+
+    /** Grava em sequência, 10 ms entre uma e outra (filhas saem da mais antiga para a mais nova). */
+    private suspend fun RoomOperationRepository.chain(vararg parents: String?): List<Operation> = parents.map { parentId ->
+        record(newOperation(parentId = parentId)).also { timeProvider.advanceBy(10) }
+    }
+
+    @Test
+    fun `given root without children when lineage is read then it has no ancestors siblings or children`() = runTest {
+        val repository = repository()
+        val (root) = repository.chain(null)
+
+        assertEquals(OperationLineage(emptyList(), root, emptyList(), emptyList(), -1), repository.getLineage(root.id))
+    }
+
+    @Test
+    fun `given middle child with three siblings when lineage is read then index and children are right`() = runTest {
+        val repository = repository()
+        val (root) = repository.chain(null)
+        val (first, middle, last) = repository.chain(root.id, root.id, root.id)
+        val (grandchild) = repository.chain(middle.id)
+
+        val lineage = repository.getLineage(middle.id)
+
+        assertEquals(OperationLineage(listOf(root), middle, listOf(grandchild), listOf(first, middle, last), 1), lineage)
+    }
+
+    @Test
+    fun `given chain of depth 4 when lineage is read then ancestors go from the root to the parent`() = runTest {
+        val repository = repository()
+        val (root) = repository.chain(null)
+        val (level1) = repository.chain(root.id)
+        val (level2) = repository.chain(level1.id)
+        val (level3) = repository.chain(level2.id)
+
+        val lineage = repository.getLineage(level3.id)
+
+        assertEquals(listOf(root, level1, level2), lineage?.ancestors)
+        assertEquals(level3, lineage?.current)
+        assertEquals(listOf(level3) to 0, lineage?.siblings to lineage?.siblingIndex)
+    }
+
+    @Test
+    fun `given unknown id when lineage is read then it is null`() = runTest {
+        assertNull(repository().getLineage("missing"))
+    }
+
+    @Test
+    fun `given operations with children when observed with counts then each one carries its count newest first`() = runTest {
+        val repository = repository()
+        val (root) = repository.chain(null)
+        val (first, second) = repository.chain(root.id, root.id)
+
+        val counts = repository.observeAllWithChildCount().first()
+
+        assertEquals(
+            listOf(OperationWithChildCount(second, 0), OperationWithChildCount(first, 0), OperationWithChildCount(root, 2)),
+            counts,
+        )
     }
 
     @Test

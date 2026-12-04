@@ -14,6 +14,16 @@ interface OperationDao {
     @Query("SELECT * FROM operations ORDER BY timestamp DESC")
     fun observeAll(): Flow<List<OperationEntity>>
 
+    /** Mais recente primeiro, cada uma com o número de filhas diretas, numa consulta só (spec 08, R3.2). */
+    @Query(
+        """
+        SELECT o.*, COUNT(c.id) AS child_count FROM operations o
+        LEFT JOIN operations c ON c.parent_id = o.id
+        GROUP BY o.id ORDER BY o.timestamp DESC
+        """,
+    )
+    fun observeAllWithChildCount(): Flow<List<OperationWithChildCountRow>>
+
     @Query("SELECT * FROM operations WHERE id = :id")
     suspend fun getById(id: String): OperationEntity?
 

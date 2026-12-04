@@ -1,6 +1,6 @@
 # 08 — Cadeias de operações — Tarefas
 
-- [ ] 1. Domínio e dados: `OperationLineage`, `OperationWithChildCount`, `OperationRepository.getLineage(id): OperationLineage?` montado no `RoomOperationRepository`, `observeAllWithChildCount` no DAO/repositório; `FakeOperationRepository` atualizado + testes (R3).
+- [x] 1. Domínio e dados: `OperationLineage`, `OperationWithChildCount`, `OperationRepository.getLineage(id): OperationLineage?` montado no `RoomOperationRepository`, `observeAllWithChildCount` no DAO/repositório; `FakeOperationRepository` atualizado + testes (R3).
 - [ ] 2. Rota: `ContinueMode` e `CalculatorRoute(continueFromOperationId, continueMode)` (R1.3).
 - [ ] 3. `ContinuationStateFactory` (TDD, helper puro da calculadora) (R1.1, R1.2, R3.3).
 - [ ] 4. Calculadora: leitura da rota, `Loading`, consumo único, Snackbar de não encontrada, `ContinuationBanner` com descartar vínculo + testes (R1.2–R1.4, R1.6).

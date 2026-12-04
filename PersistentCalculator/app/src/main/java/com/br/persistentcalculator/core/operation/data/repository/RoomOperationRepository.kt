@@ -6,6 +6,8 @@ import com.br.persistentcalculator.core.operation.data.local.OperationDao
 import com.br.persistentcalculator.core.operation.data.mapper.OperationMapper
 import com.br.persistentcalculator.core.operation.domain.model.NewOperation
 import com.br.persistentcalculator.core.operation.domain.model.Operation
+import com.br.persistentcalculator.core.operation.domain.model.OperationLineage
+import com.br.persistentcalculator.core.operation.domain.model.OperationWithChildCount
 import com.br.persistentcalculator.core.operation.domain.repository.OperationRepository
 import com.br.persistentcalculator.core.operation.domain.session.SessionOperationLog
 import kotlinx.coroutines.CoroutineDispatcher
@@ -39,6 +41,10 @@ internal class RoomOperationRepository(
     override fun observeAll(): Flow<List<Operation>> =
         dao.observeAll().map { entities -> entities.map(OperationMapper::toDomain) }.flowOn(ioDispatcher)
 
+    override fun observeAllWithChildCount(): Flow<List<OperationWithChildCount>> = dao.observeAllWithChildCount()
+        .map { rows -> rows.map { OperationWithChildCount(OperationMapper.toDomain(it.operation), it.childCount) } }
+        .flowOn(ioDispatcher)
+
     override suspend fun getById(id: String): Operation? = withContext(ioDispatcher) { dao.getById(id)?.let(OperationMapper::toDomain) }
 
     override fun observeById(id: String): Flow<Operation?> =
@@ -47,8 +53,14 @@ internal class RoomOperationRepository(
     override suspend fun getChildren(id: String): List<Operation> =
         withContext(ioDispatcher) { dao.getChildren(id).map(OperationMapper::toDomain) }
 
-    override suspend fun getLineage(id: String): List<Operation> =
-        withContext(ioDispatcher) { dao.getLineage(id, MAX_LINEAGE_DEPTH).map(OperationMapper::toDomain) }
+    /** Três leituras (caminho, filhas, irmãs) montadas por [OperationLineage.of]. */
+    override suspend fun getLineage(id: String): OperationLineage? = withContext(ioDispatcher) {
+        val path = dao.getLineage(id, MAX_LINEAGE_DEPTH).map(OperationMapper::toDomain)
+        val current = path.lastOrNull() ?: return@withContext null
+        val children = dao.getChildren(current.id).map(OperationMapper::toDomain)
+        val siblings = current.parentId?.let { parentId -> dao.getChildren(parentId).map(OperationMapper::toDomain) }.orEmpty()
+        OperationLineage.of(path, children, siblings)
+    }
 
     override suspend fun delete(id: String) = withContext(ioDispatcher) { dao.deleteById(id) }
 

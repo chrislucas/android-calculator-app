@@ -4,6 +4,8 @@ import com.br.persistentcalculator.core.common.IdProvider
 import com.br.persistentcalculator.core.common.TimeProvider
 import com.br.persistentcalculator.core.operation.domain.model.NewOperation
 import com.br.persistentcalculator.core.operation.domain.model.Operation
+import com.br.persistentcalculator.core.operation.domain.model.OperationLineage
+import com.br.persistentcalculator.core.operation.domain.model.OperationWithChildCount
 import com.br.persistentcalculator.core.operation.domain.repository.OperationRepository
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
@@ -51,13 +53,17 @@ class FakeOperationRepository(
 
     override suspend fun getChildren(id: String): List<Operation> = operations.value.filter { it.parentId == id }.sortedBy { it.timestamp }
 
-    override suspend fun getLineage(id: String): List<Operation> = generateSequence(
-        operations.value.firstOrNull {
-            it.id == id
-        },
-    ) { current -> operations.value.firstOrNull { it.id == current.parentId } }
-        .toList()
-        .reversed()
+    override suspend fun getLineage(id: String): OperationLineage? {
+        val path = generateSequence(operations.value.firstOrNull { it.id == id }) { current ->
+            operations.value.firstOrNull { it.id == current.parentId }
+        }.toList().reversed()
+        val current = path.lastOrNull() ?: return null
+        return OperationLineage.of(path, getChildren(current.id), current.parentId?.let { getChildren(it) }.orEmpty())
+    }
+
+    override fun observeAllWithChildCount(): Flow<List<OperationWithChildCount>> = operations.map { list ->
+        list.newestFirst().map { operation -> OperationWithChildCount(operation, list.count { it.parentId == operation.id }) }
+    }
 
     override suspend fun delete(id: String) {
         if (failOnDelete) throw IOException("falha simulada ao apagar")
