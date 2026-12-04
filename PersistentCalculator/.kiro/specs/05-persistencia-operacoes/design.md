@@ -134,3 +134,16 @@ Nenhum UseCase. Atribuir `id`/`timestamp` é responsabilidade do repositório (`
 - `CalculatorViewModelTest` (novos; `FakeOperationRepository` em `core.testing`): `=` grava uma vez com a RPN correta e o `parentId` certo; `=` repetido não grava; operador após resultado → `parentId` = última; dígito após resultado → `parentId = null`; falha ao gravar emite `ShowMessage` e mantém o resultado.
 - Ponta a ponta Robolectric (Koin com banco em memória: `loadKoinModules(module { single { Room.inMemoryDatabaseBuilder(…).allowMainThreadQueries().build() } })` sobrescrevendo o `single<CalculatorDatabase>`): calcular `2+3=` e `×4=` e conferir no banco duas operações, a segunda filha da primeira.
 - Schema `app/schemas/.../1.json` gerado e commitado.
+
+## Desvios na implementação (spec 05)
+
+| Design | Implementado | Motivo |
+|---|---|---|
+| `getLineage(id, maxDepth = MAX_LINEAGE_DEPTH)` com valor padrão no DAO | `getLineage(id, maxDepth)` sem padrão; `RoomOperationRepository.MAX_LINEAGE_DEPTH` passa o limite | Valor padrão em função abstrata de DAO depende do gerador do Room; o limite é regra do repositório |
+| `record` grava `newOperation.parentId` como veio | Pai que não existe mais vira `null` (raiz) | O pai pode ser apagado no histórico (07) entre o `=` e a continuação; gravar o id violaria a chave estrangeira e a conta seria perdida |
+| `engine.compile` além da avaliação | `=` compila **uma** vez e avalia a mesma `CompiledExpression` (RPN e valor da mesma árvore) | Evita compilar duas vezes; a prévia ao vivo continua com `engine.evaluate` |
+| `runCatching { record }` | `runCatching` que repassa `CancellationException` e registra a falha no log | Cancelamento do `viewModelScope` não pode virar Snackbar |
+| Encadeamento só no `=`, operador e dígito | Regras completas no `ExpressionEditor` (`EditorChainTest`): pós-fixos e `+/−` depois do resultado também geram filha; funções, constantes, `eˣ`, `10ˣ` geram raiz; **apagar** a conta exibida gera raiz; numa continuação o pai fica até a expressão ficar vazia | A tabela do design não cobria as teclas da 04 nem o apagar |
+| `FakeOperationRepository` em `core.testing` | Idem, com `failOnRecord` e as mesmas regras do Room (ordem, pai apagado vira raiz) | Testes de falha (R4.5) e de cadeia sem banco |
+
+Decisões não previstas: o resultado aparece depois da gravação (alguns ms no dispatcher `IO`), para que continuar logo depois do `=` já tenha o id do pai; a coluna `result` guarda `BigDecimal.toString()` (ex.: `2E+1`), que volta com o mesmo valor **e** escala; Snackbar com `SnackbarHost` sobre o conteúdo no `CalculatorScreen` (o conteúdo segue stateless) e mostrado numa corrotina própria, para não segurar os efeitos de navegação; `CALCULATOR_SNACKBAR` em `SemanticsTags`. O `MainDispatcherRuleTest` (spec 01) vazava uma exceção não capturada para o próximo `runTest` da mesma JVM e passou a usar um `CoroutineExceptionHandler` local (a nova ordem dos testes expôs o defeito).

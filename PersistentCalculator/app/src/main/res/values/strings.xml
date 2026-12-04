@@ -83,6 +83,9 @@
     <string name="cd_ten_pow">ten to the power of x</string>
     <string name="cd_factorial">factorial</string>
 
+    <!-- Avisos da calculadora (Snackbar) -->
+    <string name="operation_save_error">Couldn\'t save this calculation to history</string>
+
     <!-- Mensagens de erro do motor de expressões (ExpressionErrorMessages) -->
     <string name="error_incomplete_expression">Incomplete expression</string>
     <string name="error_unexpected_character">Invalid character</string>

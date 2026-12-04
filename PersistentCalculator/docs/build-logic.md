@@ -24,6 +24,7 @@ As versões vêm de `gradle/libs.versions.toml`, que o `build-logic` também lê
 | `persistentcalculator.android.compose` | Compilador Compose (`org.jetbrains.kotlin.plugin.compose`), `buildFeatures.compose`, BOM e as dependências base de UI, tooling e teste de Compose. |
 | `persistentcalculator.code.quality` | **detekt** (`dev.detekt`, 2.0 alpha: a 1.23.x não entende o Kotlin 2.x atual) com `config/detekt/detekt.yml` sobre o padrão, e `config/detekt/baseline.xml` se existir. Analisa `src/` inteiro (main, test e androidTest). **ktlint** (`org.jlleitschuh.gradle.ktlint`) no estilo `android_studio`, com as regras de Compose (`io.nlopez.compose.rules:ktlint`). **Avisos do Kotlin como erro** por propriedade. Registra a tarefa `qualityCheck`. |
 | `persistentcalculator.android.lint` | Bloco `lint` dos módulos Android: `abortOnError`, `checkDependencies`, relatórios HTML/XML/SARIF, `config/lint/lint.xml` e `warningsAsErrors` por propriedade. Desliga as regras que dependem da data/rede (`NewerVersionAvailable`, `GradleDependency`, `AndroidGradlePluginVersion`, `OldTargetApi`), porque as atualizações chegam pelo Dependabot e subir o `targetSdk` é decisão explícita, não algo que quebra o build quando sai SDK novo. Liga `lintDebug` ao `qualityCheck`. |
+| `persistentcalculator.room` | KSP (`com.google.devtools.ksp`) e plugin Gradle do Room (`androidx.room`) com `schemaDirectory("$projectDir/schemas")` (schema versionado no git, base dos testes de migração), mais `room-runtime`, `room-ktx`, `room-compiler` (via `ksp`) e `room-testing` nos testes. Os plugins entram na raiz com `apply false` (versão do catálogo) e o `build-logic` os tem como `compileOnly`. Primeiro KSP do projeto (spec 05): o Koin não usa. |
 | `persistentcalculator.android.coverage` | JaCoCo nos testes unitários `debug` (`enableUnitTestCoverage`). Registra `jacocoDebugUnitTestReport` (HTML + XML, sem classes geradas: `R`, `BuildConfig`, `ComposableSingletons`, `*Preview*`, `*_Impl` do Room, `$serializer`, módulos Koin) e `jacocoDebugCoverageVerification`. Regras por pacote na extensão `coverageRules { packageLineCoverage.put("pacote*", 0.90) }` (cada pacote que casar precisa do mínimo sozinho). |
 
 O estilo (indentação, imports, vírgula final, tamanho de linha de 140, imports sem uso) é do **ktlint**, configurado no `.editorconfig`. Ele cobre o `app`, os `.kts` da raiz (a raiz aplica `persistentcalculator.code.quality`) e o `build-logic` (plugin ktlint aplicado direto; o `ktlintCheck`/`ktlintFormat` da raiz dependem dos dele). As regras equivalentes do detekt ficam desligadas para não haver duplicação.
@@ -96,13 +97,14 @@ Como a CI só roda no PR da `epic/calculadora-final` para a `main` (ver abaixo),
 build-logic/
 ├── settings.gradle.kts            # lê ../gradle/libs.versions.toml
 └── convention/
-    ├── build.gradle.kts           # registra os cinco plugins
+    ├── build.gradle.kts           # registra os seis plugins
     └── src/main/kotlin/
         ├── AndroidApplicationConventionPlugin.kt
         ├── AndroidComposeConventionPlugin.kt
         ├── CodeQualityConventionPlugin.kt
         ├── AndroidLintConventionPlugin.kt
         ├── AndroidCoverageConventionPlugin.kt
+        ├── AndroidRoomConventionPlugin.kt
         └── com/br/persistentcalculator/buildlogic/{QualityProperties,CoverageExtension,ProjectExtensions}.kt
 config/detekt/detekt.yml           # baseline.xml só se gerada (hoje não existe)
 config/lint/lint.xml

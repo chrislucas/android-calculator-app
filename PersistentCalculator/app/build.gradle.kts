@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.persistentcalculator.android.application)
     alias(libs.plugins.persistentcalculator.android.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.persistentcalculator.room)
 }
 
 android {

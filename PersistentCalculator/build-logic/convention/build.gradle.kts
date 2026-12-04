@@ -27,6 +27,9 @@ dependencies {
     // Só para compilar: o AGP e o Kotlin reais vêm do projeto que aplica o plugin.
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePluginApi)
+    // Room/KSP: aplicados pelo id; a versão vem do `apply false` da raiz (mesmo padrão do AGP acima).
+    compileOnly(libs.ksp.gradlePlugin)
+    compileOnly(libs.room.gradlePlugin)
 }
 
 ktlint {
@@ -54,6 +57,10 @@ gradlePlugin {
         register("androidCoverage") {
             id = "persistentcalculator.android.coverage"
             implementationClass = "AndroidCoverageConventionPlugin"
+        }
+        register("androidRoom") {
+            id = "persistentcalculator.room"
+            implementationClass = "AndroidRoomConventionPlugin"
         }
     }
 }

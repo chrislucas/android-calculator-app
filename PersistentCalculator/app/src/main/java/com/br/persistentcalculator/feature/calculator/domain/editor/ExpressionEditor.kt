@@ -26,19 +26,26 @@ class ExpressionEditor {
             CalculatorKey.Power -> appendOperator(expression, BinaryOperator.POWER)
             is CalculatorKey.ScientificKey -> ScientificEdits.append(expression, key)
         }
-        return EditorState(expression = edited)
+        return EditorState(expression = edited, parentOperationId = state.parentOperationId)
     }
 
-    /** Apaga um caractere; uma função no fim (`sin(`, `√(`) sai inteira (spec 04, R1.5). */
+    /**
+     * Apaga um caractere; uma função no fim (`sin(`, `√(`) sai inteira (spec 04, R1.5). Apagar com o resultado exibido edita
+     * a conta anterior, então a expressão vira raiz; numa continuação, o pai fica enquanto sobrar algo dela.
+     */
     fun backspace(state: EditorState): EditorState {
         val expression = state.expression
         val functionOpening = ExpressionSymbols.FUNCTION_OPENINGS.firstOrNull { expression.endsWith(it) }
-        return EditorState(expression = expression.dropLast(functionOpening?.length ?: 1))
+        val edited = expression.dropLast(functionOpening?.length ?: 1)
+        val parentId = state.parentOperationId.takeUnless { state.isResultShown || edited.isEmpty() }
+        return EditorState(expression = edited, parentOperationId = parentId)
     }
 
     fun clear(): EditorState = EditorState()
 
-    fun showResult(state: EditorState, result: BigDecimal): EditorState = state.copy(isResultShown = true, lastResult = result)
+    /** `=` bem-sucedido; [operationId] é a operação gravada (nulo se a gravação falhou: continuar dela gera raiz). */
+    fun showResult(state: EditorState, result: BigDecimal, operationId: String? = null): EditorState =
+        state.copy(isResultShown = true, lastResult = result, lastOperationId = operationId)
 
     /**
      * R3.3: dígito, ponto, `(`, função, constante, `eˣ` e `10ˣ` começam outra expressão; operadores e pós-fixos continuam a
@@ -51,7 +58,8 @@ class ExpressionEditor {
             is CalculatorKey.Operator, CalculatorKey.Percent, CalculatorKey.ToggleSign -> false
             is CalculatorKey.ScientificKey -> ScientificEdits.startsNewExpression(key)
         }
-        return press(EditorState(expression = if (startsNew) "" else continued), key)
+        val next = if (startsNew) EditorState() else EditorState(expression = continued, parentOperationId = state.lastOperationId)
+        return press(next, key)
     }
 
     private fun appendDigit(expression: String, digit: Int): String {

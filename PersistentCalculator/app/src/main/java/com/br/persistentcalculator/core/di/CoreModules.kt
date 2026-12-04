@@ -3,8 +3,10 @@ package com.br.persistentcalculator.core.di
 import com.br.persistentcalculator.core.common.DispatcherNames
 import com.br.persistentcalculator.core.common.IdProvider
 import com.br.persistentcalculator.core.common.TimeProvider
+import com.br.persistentcalculator.core.database.databaseModule
 import com.br.persistentcalculator.core.datastore.dataStoreModule
 import com.br.persistentcalculator.core.expression.ExpressionEngine
+import com.br.persistentcalculator.core.operation.di.operationModule
 import java.util.UUID
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -30,4 +32,11 @@ val expressionModule = module {
     single { ExpressionEngine() }
 }
 
-val coreModules: List<Module> = listOf(dispatchersModule, providersModule, expressionModule, dataStoreModule)
+val coreModules: List<Module> = listOf(
+    dispatchersModule,
+    providersModule,
+    expressionModule,
+    dataStoreModule,
+    databaseModule,
+    operationModule,
+)

@@ -21,6 +21,7 @@ val calculatorModule = module {
             engine = get(),
             editor = get(),
             preferencesRepository = get(),
+            operationRepository = get(),
             defaultDispatcher = get(named(DispatcherNames.DEFAULT)),
         )
     }

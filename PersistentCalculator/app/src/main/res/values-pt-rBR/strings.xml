@@ -49,6 +49,9 @@
     <string name="cd_ten_pow">dez elevado a x</string>
     <string name="cd_factorial">fatorial</string>
 
+    <!-- Avisos da calculadora (Snackbar) -->
+    <string name="operation_save_error">Não foi possível salvar esta conta no histórico</string>
+
     <!-- Mensagens de erro do motor de expressões (ExpressionErrorMessages) -->
     <string name="error_incomplete_expression">Expressão incompleta</string>
     <string name="error_unexpected_character">Caractere inválido</string>
