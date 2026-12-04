@@ -27,13 +27,17 @@
     <string name="num7" translatable="false">7</string>
     <string name="num8" translatable="false">8</string>
     <string name="num9" translatable="false">9</string>
-    <string name="arrows" translatable="false">↔</string>
-    <string name="rad">Rad</string>
+    <string name="second" translatable="false">2nd</string>
+    <string name="deg" translatable="false">DEG</string>
+    <string name="rad" translatable="false">RAD</string>
     <string name="sqrt" translatable="false">√</string>
     <string name="abs" translatable="false">|x|</string>
     <string name="sin">sin</string>
     <string name="cos">cos</string>
     <string name="tan">tan</string>
+    <string name="asin">sin⁻¹</string>
+    <string name="acos">cos⁻¹</string>
+    <string name="atan">tan⁻¹</string>
     <string name="pi" translatable="false">π</string>
     <string name="ln" translatable="false">ln</string>
     <string name="log" translatable="false">log</string>
@@ -42,6 +46,8 @@
     <string name="exp" translatable="false">eˣ</string>
     <string name="pow2" translatable="false">x²</string>
     <string name="powy" translatable="false">xʸ</string>
+    <string name="ten_pow" translatable="false">10ˣ</string>
+    <string name="factorial" translatable="false">n!</string>
 
     <!-- Descrições faladas (TalkBack) das teclas de símbolo -->
     <string name="cd_clear">clear</string>
@@ -54,13 +60,18 @@
     <string name="cd_plus_minus">change sign</string>
     <string name="cd_decimal">decimal point</string>
     <string name="cd_equals">equals</string>
-    <string name="cd_arrows">inverse functions</string>
-    <string name="cd_rad">radians</string>
+    <string name="cd_second">second function</string>
+    <string name="cd_angle_mode">angle mode: %1$s</string>
+    <string name="cd_degrees">degrees</string>
+    <string name="cd_radians">radians</string>
     <string name="cd_sqrt">square root</string>
     <string name="cd_abs">absolute value</string>
     <string name="cd_sin">sine</string>
     <string name="cd_cos">cosine</string>
     <string name="cd_tan">tangent</string>
+    <string name="cd_asin">inverse sine</string>
+    <string name="cd_acos">inverse cosine</string>
+    <string name="cd_atan">inverse tangent</string>
     <string name="cd_pi">pi</string>
     <string name="cd_ln">natural logarithm</string>
     <string name="cd_log">base 10 logarithm</string>
@@ -69,6 +80,8 @@
     <string name="cd_exp">e to the power of x</string>
     <string name="cd_pow2">square</string>
     <string name="cd_powy">x to the power of y</string>
+    <string name="cd_ten_pow">ten to the power of x</string>
+    <string name="cd_factorial">factorial</string>
 
     <!-- Mensagens de erro do motor de expressões (ExpressionErrorMessages) -->
     <string name="error_incomplete_expression">Incomplete expression</string>

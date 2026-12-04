@@ -76,3 +76,21 @@ Nenhum UseCase: observar e gravar preferências é delegação pura ao `Calculat
 - `CalculatorViewModelTest` (novos; repositório fake): `Loading` até ler preferências; `sin(30)` em DEG mostra `0.5` e em RAD `−0.988031624092862`; alternar modo recalcula a prévia; `2nd` desliga após uma função.
 - `ScientificKeyboardRobolectricTest`: rótulos e descrições mudam com `2nd`; tags.
 - Ponta a ponta: abrir painel, `sin` `3` `0` `)` `=` → `0.5`; reabrir a Activity e o painel continua aberto e o modo continua `DEG`.
+
+## Desvios na implementação (spec 04)
+
+| Design | Implementado | Motivo |
+|---|---|---|
+| Teclas científicas direto em `CalculatorKey` | Sub-interface `sealed` `CalculatorKey.ScientificKey`; a inserção fica em `ScientificEdits` (internal) | `ExpressionEditor` ficaria acima do limite de funções do detekt; `pressAfterResult` decide "recomeça ou continua" sem listar as 8 teclas. `Power` (`xʸ`) segue como operador binário do editor (substitui o operador anterior) |
+| `ScientificKeyLayout` como lista de pares tecla/inversa | `enum ScientificKeyId` + `resolve(id, isSecondActive)` + `hasInverse(id)` | O evento leva um id estável; a UI tira rótulo e descrição falada da tecla **resolvida** (`ScientificKeyLabels`), então não há segunda tabela de inversas |
+| `AngleModeIndicator.kt` próprio | Indicador dentro do `CalculatorDisplay` | É só um `Text` do visor; arquivo a mais sem reuso |
+| — | `10ˣ` depois de operando insere `×10^(` | Sem o `×`, `2` + `10^(` vira o número `210^(` |
+| — | `π` e `e` contam como fim de operando | Permite `π²`, `π%`, `(π)` e `e+` como em qualquer número |
+| — | Botão do painel na barra some quando o painel é fixo (paisagem, ≥ 600 dp) e tem semântica `selected` | Botão sem efeito confunde; estado aberto/fechado não pode depender só da cor |
+| `Loading` com visor vazio (03) | `Loading` mostra só o fundo (`CALCULATOR_LOADING`) | R3.3: o painel e o modo não podem aparecer e mudar na frente do usuário |
+| — | `=` e eventos científicos ignorados antes de ler as preferências | Avaliar com um modo de ângulo presumido daria resultado errado |
+| — | Valor de modo desconhecido no arquivo vira o padrão; falha de **escrita** só vai para o log | Mesma regra de R3.4 aplicada à escrita: preferência não derruba a calculadora |
+| `"calculator_settings"` literal | `DataStoreFiles.SETTINGS` (`object` próprio) | ktlint exige SCREAMING em `const val` e o detekt deste projeto exige PascalCase em constante de topo |
+| `FakeCalculatorPreferencesRepository` em `core.testing` | No pacote de teste da feature | A task permitia os dois; só a calculadora usa |
+
+Decisões não previstas: em pt-BR os rótulos são `sen`/`tg` (e `sen⁻¹`/`tg⁻¹`), mas a expressão guarda o nome canônico (`sin(`, `tan(`), que é o que o motor e o histórico entendem; `KeyboardKeys.kt` reúne `KeyRow`/`KeyboardKey` dos dois teclados; `ScientificCalculatorKeyboard` e `CalculatorKeyboard` (só visuais) foram apagados, com as strings `arrows`, `cd_arrows` e `cd_rad`; `rad` virou `RAD` não traduzível, junto com `DEG`. Ponta a ponta em Robolectric relança a Activity no mesmo processo; a persistência com o processo morto (`am force-stop`) foi conferida no AVD `Pixel_Tablet`.

@@ -22,10 +22,12 @@ import com.br.persistentcalculator.core.expression.model.BinaryOperator
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionEditor
+import com.br.persistentcalculator.feature.calculator.domain.repository.FakeCalculatorPreferencesRepository
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.InputEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.NavigationEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.ScientificEvent
 import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
 import com.br.persistentcalculator.feature.calculator.presentation.viewmodel.CalculatorViewModel
@@ -108,16 +110,23 @@ class CalculatorContentRobolectricTest {
             SemanticsTags.KEY_EQUALS to CalculatorUiEvent.EqualsPressed,
             SemanticsTags.TOOLBAR_HISTORY to NavigationEvent.HistoryClicked,
             SemanticsTags.TOOLBAR_GRAPH to NavigationEvent.GraphClicked,
+            SemanticsTags.TOOLBAR_SCIENTIFIC to ScientificEvent.ScientificPanelToggled,
         )
         expected.keys.forEach(::click)
-        click(SemanticsTags.TOOLBAR_SCIENTIFIC) // sem efeito até a spec 04
 
         assertEquals(expected.values.toList(), events)
     }
 
     @Test
     fun `given real view model when 7 times 6 is typed then expression and live preview are shown`() {
-        val viewModel = CalculatorViewModel(SavedStateHandle(), ExpressionEngine(), ExpressionEditor(), Dispatchers.Main)
+        val viewModel =
+            CalculatorViewModel(
+                SavedStateHandle(),
+                ExpressionEngine(),
+                ExpressionEditor(),
+                FakeCalculatorPreferencesRepository(),
+                Dispatchers.Main,
+            )
         composeRule.setContent {
             PersistentCalculatorTheme { CalculatorScreen(onNavigateToHistory = {}, onNavigateToGraph = {}, viewModel = viewModel) }
         }

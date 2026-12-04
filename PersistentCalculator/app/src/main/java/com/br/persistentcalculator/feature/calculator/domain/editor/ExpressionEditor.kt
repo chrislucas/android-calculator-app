@@ -23,23 +23,35 @@ class ExpressionEditor {
             CalculatorKey.Parenthesis -> appendParenthesis(expression)
             CalculatorKey.Percent -> appendPercent(expression)
             CalculatorKey.ToggleSign -> toggleSign(expression)
+            CalculatorKey.Power -> appendOperator(expression, BinaryOperator.POWER)
+            is CalculatorKey.ScientificKey -> ScientificEdits.append(expression, key)
         }
         return EditorState(expression = edited)
     }
 
-    fun backspace(state: EditorState): EditorState = EditorState(expression = state.expression.dropLast(1))
+    /** Apaga um caractere; uma função no fim (`sin(`, `√(`) sai inteira (spec 04, R1.5). */
+    fun backspace(state: EditorState): EditorState {
+        val expression = state.expression
+        val functionOpening = ExpressionSymbols.FUNCTION_OPENINGS.firstOrNull { expression.endsWith(it) }
+        return EditorState(expression = expression.dropLast(functionOpening?.length ?: 1))
+    }
 
     fun clear(): EditorState = EditorState()
 
     fun showResult(state: EditorState, result: BigDecimal): EditorState = state.copy(isResultShown = true, lastResult = result)
 
-    /** R3.3: dígito, ponto e `(` começam outra expressão; o resto continua a partir do resultado completo. */
+    /**
+     * R3.3: dígito, ponto, `(`, função, constante, `eˣ` e `10ˣ` começam outra expressão; operadores e pós-fixos continuam a
+     * partir do resultado completo.
+     */
     private fun pressAfterResult(state: EditorState, key: CalculatorKey): EditorState {
         val continued = state.lastResult?.let(ResultSerializer::toCanonical) ?: state.expression
-        return when (key) {
-            is CalculatorKey.Digit, CalculatorKey.DecimalPoint, CalculatorKey.Parenthesis -> press(EditorState(), key)
-            is CalculatorKey.Operator, CalculatorKey.Percent, CalculatorKey.ToggleSign -> press(EditorState(expression = continued), key)
+        val startsNew = when (key) {
+            is CalculatorKey.Digit, CalculatorKey.DecimalPoint, CalculatorKey.Parenthesis -> true
+            is CalculatorKey.Operator, CalculatorKey.Percent, CalculatorKey.ToggleSign -> false
+            is CalculatorKey.ScientificKey -> ScientificEdits.startsNewExpression(key)
         }
+        return press(EditorState(expression = if (startsNew) "" else continued), key)
     }
 
     private fun appendDigit(expression: String, digit: Int): String {

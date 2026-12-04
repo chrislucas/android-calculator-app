@@ -8,10 +8,12 @@
     <string name="backspace">Apagar</string>
 
     <!-- Rótulos traduzíveis das teclas (os símbolos ficam só em values/) -->
-    <string name="rad">Rad</string>
     <string name="sin">sen</string>
     <string name="cos">cos</string>
     <string name="tan">tg</string>
+    <string name="asin">sen⁻¹</string>
+    <string name="acos">cos⁻¹</string>
+    <string name="atan">tg⁻¹</string>
 
     <!-- Descrições faladas (TalkBack) das teclas de símbolo -->
     <string name="cd_clear">limpar</string>
@@ -24,13 +26,18 @@
     <string name="cd_plus_minus">trocar sinal</string>
     <string name="cd_decimal">vírgula decimal</string>
     <string name="cd_equals">igual</string>
-    <string name="cd_arrows">funções inversas</string>
-    <string name="cd_rad">radianos</string>
+    <string name="cd_second">segunda função</string>
+    <string name="cd_angle_mode">modo de ângulo: %1$s</string>
+    <string name="cd_degrees">graus</string>
+    <string name="cd_radians">radianos</string>
     <string name="cd_sqrt">raiz quadrada</string>
     <string name="cd_abs">valor absoluto</string>
     <string name="cd_sin">seno</string>
     <string name="cd_cos">cosseno</string>
     <string name="cd_tan">tangente</string>
+    <string name="cd_asin">arco seno</string>
+    <string name="cd_acos">arco cosseno</string>
+    <string name="cd_atan">arco tangente</string>
     <string name="cd_pi">pi</string>
     <string name="cd_ln">logaritmo natural</string>
     <string name="cd_log">logaritmo na base 10</string>
@@ -39,6 +46,8 @@
     <string name="cd_exp">e elevado a x</string>
     <string name="cd_pow2">ao quadrado</string>
     <string name="cd_powy">x elevado a y</string>
+    <string name="cd_ten_pow">dez elevado a x</string>
+    <string name="cd_factorial">fatorial</string>
 
     <!-- Mensagens de erro do motor de expressões (ExpressionErrorMessages) -->
     <string name="error_incomplete_expression">Expressão incompleta</string>

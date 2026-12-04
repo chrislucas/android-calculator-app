@@ -26,4 +26,12 @@ object SemanticsTags {
     const val KEY_TOGGLE_SIGN = "calculator_key_toggle_sign"
     const val KEY_CLEAR = "calculator_key_clear"
     const val KEY_EQUALS = "calculator_key_equals"
+
+    // Modo científico (spec 04): tecla do painel = KEY_SCIENTIFIC_PREFIX + ScientificKeyId em minúsculas (ex.: `…_sin`)
+    const val CALCULATOR_LOADING = "calculator_loading"
+    const val DISPLAY_ANGLE_MODE = "calculator_display_angle_mode"
+    const val SCIENTIFIC_PANEL = "calculator_scientific_panel"
+    const val KEY_SECOND = "calculator_key_second"
+    const val KEY_ANGLE_MODE = "calculator_key_angle_mode"
+    const val KEY_SCIENTIFIC_PREFIX = "calculator_key_scientific_"
 }

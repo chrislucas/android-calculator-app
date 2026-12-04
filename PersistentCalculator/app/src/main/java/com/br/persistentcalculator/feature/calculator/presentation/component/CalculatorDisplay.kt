@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -30,16 +31,20 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorRed
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.expression.model.MathFunction
 import com.br.persistentcalculator.core.expression.model.SyntaxError
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
 import com.br.persistentcalculator.feature.calculator.presentation.mapper.ExpressionErrorMessages
+import com.br.persistentcalculator.feature.calculator.presentation.mapper.ScientificKeyLabels
 import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
 import java.math.BigDecimal
@@ -52,6 +57,7 @@ private object DisplaySizes {
     const val SHOWN_RESULT_SP = 48
     const val SECONDARY_ALPHA = 0.6f
     const val EMPTY_EXPRESSION = "0"
+    const val ANGLE_MODE_SP = 14
 }
 
 /**
@@ -79,6 +85,7 @@ fun CalculatorDisplay(state: CalculatorUiState.Ready, modifier: Modifier = Modif
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.Bottom,
     ) {
+        AngleModeIndicator(angleMode = state.angleMode, modifier = Modifier.align(Alignment.Start))
         ExpressionText(
             text = expression,
             fontSize = expressionSize,
@@ -88,6 +95,20 @@ fun CalculatorDisplay(state: CalculatorUiState.Ready, modifier: Modifier = Modif
         )
         ResultText(preview = state.preview, isResultShown = state.isResultShown, formatter = formatter)
     }
+}
+
+/** Modo de ângulo atual no canto do visor (R2.1); falado por extenso ("graus"), não como sigla. */
+@Composable
+private fun AngleModeIndicator(angleMode: AngleMode, modifier: Modifier = Modifier) {
+    val label = ScientificKeyLabels.labelFor(angleMode)
+    val description = stringResource(R.string.cd_angle_mode, stringResource(label.description))
+    Text(
+        text = stringResource(label.label),
+        style = TextStyle(color = CalculatorPurple, fontSize = DisplaySizes.ANGLE_MODE_SP.sp, fontWeight = FontWeight.Medium),
+        modifier = modifier
+            .semantics { contentDescription = description }
+            .testTag(SemanticsTags.DISPLAY_ANGLE_MODE),
+    )
 }
 
 @Composable
@@ -220,6 +241,19 @@ private fun CalculatorDisplayDomainErrorPreview() {
             expression = "√(−4)",
             preview = ResultPreview.Error(MathError.DomainError(MathFunction.SQRT), isFinal = true),
             isResultShown = false,
+        ),
+    )
+}
+
+@Preview
+@Composable
+private fun CalculatorDisplayRadiansPreview() {
+    DisplayPreviewFrame(
+        CalculatorUiState.Ready(
+            expression = "sin(30)",
+            preview = ResultPreview.Value(BigDecimal("-0.988031624092862")),
+            isResultShown = false,
+            angleMode = AngleMode.RAD,
         ),
     )
 }

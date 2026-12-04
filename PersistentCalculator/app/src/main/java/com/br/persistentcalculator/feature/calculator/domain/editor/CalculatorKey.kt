@@ -1,6 +1,8 @@
 package com.br.persistentcalculator.feature.calculator.domain.editor
 
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
+import com.br.persistentcalculator.core.expression.model.MathConstant
+import com.br.persistentcalculator.core.expression.model.MathFunction
 
 /** Teclas que editam a expressão. Apagar, limpar e `=` não editam por tecla: são operações do [ExpressionEditor]. */
 sealed interface CalculatorKey {
@@ -25,4 +27,30 @@ sealed interface CalculatorKey {
 
     /** Botão `+/−`: alterna o sinal do último número (R1.6). */
     data object ToggleSign : CalculatorKey
+
+    /** Teclas do painel científico (spec 04). A tecla visível vira uma destas pelo [ScientificKeyLayout]. */
+    sealed interface ScientificKey : CalculatorKey
+
+    /** Insere `nome(` com a grafia de exibição (`sin(`, `sin⁻¹(`, `√(`). */
+    data class Function(val function: MathFunction) : ScientificKey
+
+    data class Constant(val constant: MathConstant) : ScientificKey
+
+    /** `x²`: `^2` depois de um operando. */
+    data object Square : ScientificKey
+
+    /** `xʸ`: o operador `^`. */
+    data object Power : ScientificKey
+
+    /** `1/x`: `^(−1)` depois de um operando. */
+    data object Reciprocal : ScientificKey
+
+    /** `n!`: `!` depois de um operando. */
+    data object Factorial : ScientificKey
+
+    /** `eˣ`: `e^(`. */
+    data object ExpOfE : ScientificKey
+
+    /** `10ˣ`: `10^(` (com `×` antes se vier depois de um operando, para não grudar no número). */
+    data object TenToThePower : ScientificKey
 }
