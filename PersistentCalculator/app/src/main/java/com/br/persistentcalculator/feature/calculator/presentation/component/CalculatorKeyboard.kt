@@ -1,25 +1,24 @@
 package com.br.persistentcalculator.feature.calculator.presentation.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
 
+/** Teclado da calculadora: o básico ocupa a altura que sobra; o científico (spec 04) entra acima dele. */
 @Composable
 fun CalculatorKeyboard(
     isScientific: Boolean,
-    onClearClick: () -> Unit,
-    onOperatorClick: (String) -> Unit,
-    onNumberClick: (String) -> Unit,
-    onPercentageClick: () -> Unit,
-    onPlusMinusClick: () -> Unit,
-    onDecimalClick: () -> Unit,
-    onEqualsClick: () -> Unit,
+    onEvent: (CalculatorUiEvent) -> Unit,
     modifier: Modifier = Modifier,
     buttonSpacing: Dp = 16.dp,
 ) {
@@ -28,54 +27,36 @@ fun CalculatorKeyboard(
             ScientificCalculatorKeyboard(buttonSpacing = 10.dp)
             Spacer(modifier = Modifier.height(20.dp))
         }
+        BasicCalculatorKeyboard(onEvent = onEvent, buttonSpacing = buttonSpacing, modifier = Modifier.weight(1f))
+    }
+}
 
-        BasicCalculatorKeyboard(
-            buttonSpacing = buttonSpacing,
-            onClearClick = onClearClick,
-            onOperatorClick = onOperatorClick,
-            onNumberClick = onNumberClick,
-            onPercentageClick = onPercentageClick,
-            onPlusMinusClick = onPlusMinusClick,
-            onDecimalClick = onDecimalClick,
-            onEqualsClick = onEqualsClick,
+@Preview
+@Composable
+private fun CalculatorKeyboardPreview() {
+    PersistentCalculatorTheme {
+        CalculatorKeyboard(
+            isScientific = false,
+            onEvent = {},
+            modifier = Modifier
+                .background(CalculatorBackground)
+                .padding(16.dp)
+                .height(480.dp),
         )
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun CalculatorKeyboardPreview() {
-    PersistentCalculatorTheme {
-        Column {
-            CalculatorKeyboard(
-                isScientific = false,
-                onClearClick = {},
-                onOperatorClick = {},
-                onNumberClick = {},
-                onPercentageClick = {},
-                onPlusMinusClick = {},
-                onDecimalClick = {},
-                onEqualsClick = {},
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true)
+@Preview
 @Composable
 private fun ScientificCalculatorKeyboardPreview() {
     PersistentCalculatorTheme {
-        Column {
-            CalculatorKeyboard(
-                isScientific = true,
-                onClearClick = {},
-                onOperatorClick = {},
-                onNumberClick = {},
-                onPercentageClick = {},
-                onPlusMinusClick = {},
-                onDecimalClick = {},
-                onEqualsClick = {},
-            )
-        }
+        CalculatorKeyboard(
+            isScientific = true,
+            onEvent = {},
+            modifier = Modifier
+                .background(CalculatorBackground)
+                .padding(16.dp)
+                .height(720.dp),
+        )
     }
 }

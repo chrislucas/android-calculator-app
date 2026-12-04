@@ -3,4 +3,27 @@ package com.br.persistentcalculator.core.ui
 /** `testTag`s do app. Cada spec acrescenta as suas; testes de UI só localizam nós por estas constantes. */
 object SemanticsTags {
     const val CALCULATOR_SCREEN = "calculator_screen"
+
+    // Visor da calculadora (spec 03)
+    const val DISPLAY_EXPRESSION = "calculator_display_expression"
+    const val DISPLAY_RESULT = "calculator_display_result"
+
+    // Barra da calculadora (spec 03)
+    const val TOOLBAR_HISTORY = "calculator_toolbar_history"
+    const val TOOLBAR_GRAPH = "calculator_toolbar_graph"
+    const val TOOLBAR_SCIENTIFIC = "calculator_toolbar_scientific"
+    const val KEY_BACKSPACE = "calculator_key_backspace"
+
+    // Teclado básico (spec 03): dígito n = KEY_DIGIT_PREFIX + n
+    const val KEY_DIGIT_PREFIX = "calculator_key_digit_"
+    const val KEY_DECIMAL = "calculator_key_decimal"
+    const val KEY_PLUS = "calculator_key_plus"
+    const val KEY_MINUS = "calculator_key_minus"
+    const val KEY_MULTIPLY = "calculator_key_multiply"
+    const val KEY_DIVIDE = "calculator_key_divide"
+    const val KEY_PARENTHESIS = "calculator_key_parenthesis"
+    const val KEY_PERCENT = "calculator_key_percent"
+    const val KEY_TOGGLE_SIGN = "calculator_key_toggle_sign"
+    const val KEY_CLEAR = "calculator_key_clear"
+    const val KEY_EQUALS = "calculator_key_equals"
 }

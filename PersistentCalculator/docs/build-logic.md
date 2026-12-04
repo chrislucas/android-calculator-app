@@ -1,5 +1,7 @@
 # build-logic: qualidade de código
 
+> Detalhe por ferramenta (regras, trechos de configuração, armadilhas): [`CONFIGURE_QUALITY_TOOLS.md`](./CONFIGURE_QUALITY_TOOLS.md).
+
 O `build-logic/` é um *included build* (`settings.gradle.kts` → `pluginManagement { includeBuild("build-logic") }`)
 com os **convention plugins** de qualidade. A configuração de ferramenta fica num lugar só, e cada módulo apenas aplica os plugins pelo catálogo:
 
@@ -94,13 +96,15 @@ Como a CI só roda no PR da `epic/calculadora-final` para a `main` (ver abaixo),
 build-logic/
 ├── settings.gradle.kts            # lê ../gradle/libs.versions.toml
 └── convention/
-    ├── build.gradle.kts           # registra os três plugins
+    ├── build.gradle.kts           # registra os cinco plugins
     └── src/main/kotlin/
+        ├── AndroidApplicationConventionPlugin.kt
+        ├── AndroidComposeConventionPlugin.kt
         ├── CodeQualityConventionPlugin.kt
         ├── AndroidLintConventionPlugin.kt
         ├── AndroidCoverageConventionPlugin.kt
-        └── com/br/persistentcalculator/buildlogic/{QualityProperties,ProjectExtensions}.kt
-config/detekt/{detekt.yml,baseline.xml}
+        └── com/br/persistentcalculator/buildlogic/{QualityProperties,CoverageExtension,ProjectExtensions}.kt
+config/detekt/detekt.yml           # baseline.xml só se gerada (hoje não existe)
 config/lint/lint.xml
 .editorconfig
 .githooks/{pre-commit,pre-push}

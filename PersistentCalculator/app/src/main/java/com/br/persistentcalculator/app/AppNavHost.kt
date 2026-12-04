@@ -16,7 +16,10 @@ fun AppNavHost(modifier: Modifier = Modifier) {
         startDestination = CalculatorRoute(),
         modifier = modifier,
     ) {
-        // Histórico chega na spec 07; até lá o botão não navega.
-        calculatorDestination(onNavigateToHistory = {})
+        calculatorDestination(
+            // Destinos ainda não existem: histórico chega na spec 07 e gráficos na spec 11.
+            onNavigateToHistory = {},
+            onNavigateToGraph = {},
+        )
     }
 }

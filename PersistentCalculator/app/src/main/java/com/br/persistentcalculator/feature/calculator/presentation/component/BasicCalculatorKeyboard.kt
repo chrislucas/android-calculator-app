@@ -1,234 +1,223 @@
 package com.br.persistentcalculator.feature.calculator.presentation.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.designsystem.component.CalculatorButton
+import com.br.persistentcalculator.core.designsystem.theme.ButtonBackground
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorRed
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.core.expression.model.BinaryOperator
+import com.br.persistentcalculator.core.ui.SemanticsTags
+import com.br.persistentcalculator.core.ui.format.NumberFormatter
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.InputEvent
 
+private val DigitFont = 28.sp
+private val OperatorFont = 32.sp
+private val SignFont = 24.sp
+
+/** Teclado básico 4 × 5. Cada tecla vira um [CalculatorUiEvent]; as linhas dividem a altura disponível. */
 @Composable
-fun ColumnScope.BasicCalculatorKeyboard(
-    onClearClick: () -> Unit,
-    onOperatorClick: (String) -> Unit,
-    onNumberClick: (String) -> Unit,
-    onPercentageClick: () -> Unit,
-    onPlusMinusClick: () -> Unit,
-    onDecimalClick: () -> Unit,
-    onEqualsClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    buttonSpacing: Dp = 16.dp,
-) {
-    val buttonModifier = Modifier
-        .aspectRatio(1f)
-        .weight(1f)
+fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modifier = Modifier, buttonSpacing: Dp = 16.dp) {
+    val locale = LocalConfiguration.current.locales[0]
+    val decimalSeparator = remember(locale) { NumberFormatter(locale).decimalSeparator.toString() }
+    val operator = { value: BinaryOperator -> InputEvent.OperatorPressed(value) }
 
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(buttonSpacing),
-    ) {
-        // Row 1: C, (), %, /
-        Row(horizontalArrangement = Arrangement.spacedBy(buttonSpacing)) {
-            val rowScope = this
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.clear),
-                contentDescription = stringResource(R.string.cd_clear),
-                style = TextStyle(color = CalculatorRed, fontSize = 28.sp),
-                onClick = onClearClick,
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(buttonSpacing)) {
+        KeyRow(buttonSpacing) {
+            Key(
+                stringResource(R.string.clear),
+                SemanticsTags.KEY_CLEAR,
+                EditEvent.ClearPressed,
+                onEvent,
+                stringResource(R.string.cd_clear),
+                CalculatorRed,
             )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.parentheses),
-                contentDescription = stringResource(R.string.cd_parentheses),
-                style = TextStyle(color = CalculatorPurple, fontSize = 28.sp),
-                onClick = {}, // Logic not implemented yet
+            Key(
+                stringResource(R.string.parentheses),
+                SemanticsTags.KEY_PARENTHESIS,
+                InputEvent.ParenthesisPressed,
+                onEvent,
+                stringResource(R.string.cd_parentheses),
+                CalculatorPurple,
             )
-            CalculatorButton(
-                modifier = buttonModifier,
-                text = stringResource(R.string.percent),
-                contentDescription = stringResource(R.string.cd_percent),
-                style = TextStyle(color = CalculatorPurple, fontSize = 28.sp),
-                onClick = onPercentageClick,
+            Key(
+                stringResource(R.string.percent),
+                SemanticsTags.KEY_PERCENT,
+                InputEvent.PercentPressed,
+                onEvent,
+                stringResource(R.string.cd_percent),
+                CalculatorPurple,
             )
-            CalculatorButton(
-                modifier = buttonModifier,
-                text = stringResource(R.string.divide),
-                contentDescription = stringResource(R.string.cd_divide),
-                style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
-                onClick = onOperatorClick,
-                param = "/",
+            Key(
+                stringResource(R.string.divide),
+                SemanticsTags.KEY_DIVIDE,
+                operator(BinaryOperator.DIVIDE),
+                onEvent,
+                stringResource(R.string.cd_divide),
+                CalculatorPurple,
+                OperatorFont,
             )
         }
-
-        // Row 2: 7, 8, 9, x
-        Row(horizontalArrangement = Arrangement.spacedBy(buttonSpacing)) {
-            val rowScope = this
-            CalculatorButton(
-                modifier = buttonModifier,
-                text = stringResource(R.string.num7),
-                onClick = onNumberClick,
-                param = "7",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.num8),
-                onClick = onNumberClick,
-                param = "8",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.num9),
-                onClick = onNumberClick,
-                param = "9",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.multiply),
-                contentDescription = stringResource(R.string.cd_multiply),
-                style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
-                onClick = onOperatorClick,
-                param = "*",
+        KeyRow(buttonSpacing) {
+            DigitKey(7, onEvent)
+            DigitKey(8, onEvent)
+            DigitKey(9, onEvent)
+            Key(
+                stringResource(R.string.multiply),
+                SemanticsTags.KEY_MULTIPLY,
+                operator(BinaryOperator.MULTIPLY),
+                onEvent,
+                stringResource(R.string.cd_multiply),
+                CalculatorPurple,
+                OperatorFont,
             )
         }
-
-        // Row 3: 4, 5, 6, -
-        Row(horizontalArrangement = Arrangement.spacedBy(buttonSpacing)) {
-            val rowScope = this
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.num4),
-                onClick = onNumberClick,
-                param = "4",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.num5),
-                onClick = onNumberClick,
-                param = "5",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.num6),
-                onClick = onNumberClick,
-                param = "6",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.subtract),
-                contentDescription = stringResource(R.string.cd_subtract),
-                style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
-                onClick = onOperatorClick,
-                param = "-",
+        KeyRow(buttonSpacing) {
+            DigitKey(4, onEvent)
+            DigitKey(5, onEvent)
+            DigitKey(6, onEvent)
+            Key(
+                stringResource(R.string.subtract),
+                SemanticsTags.KEY_MINUS,
+                operator(BinaryOperator.SUBTRACT),
+                onEvent,
+                stringResource(R.string.cd_subtract),
+                CalculatorPurple,
+                OperatorFont,
             )
         }
-
-        // Row 4: 1, 2, 3, +
-        Row(horizontalArrangement = Arrangement.spacedBy(buttonSpacing)) {
-            val rowScope = this
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.num1),
-                onClick = onNumberClick,
-                param = "1",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.num2),
-                onClick = onNumberClick,
-                param = "2",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.num3),
-                onClick = onNumberClick,
-                param = "3",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.add),
-                contentDescription = stringResource(R.string.cd_add),
-                style = TextStyle(color = CalculatorPurple, fontSize = 32.sp),
-                onClick = onOperatorClick,
-                param = "+",
+        KeyRow(buttonSpacing) {
+            DigitKey(1, onEvent)
+            DigitKey(2, onEvent)
+            DigitKey(3, onEvent)
+            Key(
+                stringResource(R.string.add),
+                SemanticsTags.KEY_PLUS,
+                operator(BinaryOperator.ADD),
+                onEvent,
+                stringResource(R.string.cd_add),
+                CalculatorPurple,
+                OperatorFont,
             )
         }
-
-        // Row 5: +/-, 0, ,, =
-        Row(horizontalArrangement = Arrangement.spacedBy(buttonSpacing)) {
-            val rowScope = this
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.plus_minus),
-                contentDescription = stringResource(R.string.cd_plus_minus),
-                onClick = onPlusMinusClick,
-                style = TextStyle(fontSize = 24.sp),
+        KeyRow(buttonSpacing) {
+            Key(
+                stringResource(R.string.plus_minus),
+                SemanticsTags.KEY_TOGGLE_SIGN,
+                InputEvent.ToggleSignPressed,
+                onEvent,
+                stringResource(R.string.cd_plus_minus),
+                fontSize = SignFont,
             )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.num0),
-                onClick = onNumberClick,
-                param = "0",
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.comma),
-                contentDescription = stringResource(R.string.cd_decimal),
-                onClick = onDecimalClick,
-                style = TextStyle(fontSize = 28.sp),
-            )
-            CalculatorButton(
-                modifier = with(rowScope) { buttonModifier },
-                text = stringResource(R.string.equals),
-                contentDescription = stringResource(R.string.cd_equals),
-                style = TextStyle(
-                    background = CalculatorPurple,
-                    color = Color.White,
-                    fontSize = 32.sp,
-                ),
-                onClick = onEqualsClick,
+            DigitKey(0, onEvent)
+            Key(decimalSeparator, SemanticsTags.KEY_DECIMAL, InputEvent.DecimalPointPressed, onEvent, stringResource(R.string.cd_decimal))
+            Key(
+                stringResource(R.string.equals),
+                SemanticsTags.KEY_EQUALS,
+                CalculatorUiEvent.EqualsPressed,
+                onEvent,
+                stringResource(R.string.cd_equals),
+                fontSize = OperatorFont,
+                background = CalculatorPurple,
             )
         }
     }
 }
 
-@Preview(showBackground = true)
+@Composable
+private fun ColumnScope.KeyRow(spacing: Dp, content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(spacing),
+        content = content,
+    )
+}
+
+@Composable
+private fun RowScope.DigitKey(value: Int, onEvent: (CalculatorUiEvent) -> Unit) {
+    val labels = listOf(
+        R.string.num0, R.string.num1, R.string.num2, R.string.num3, R.string.num4,
+        R.string.num5, R.string.num6, R.string.num7, R.string.num8, R.string.num9,
+    )
+    Key(stringResource(labels[value]), SemanticsTags.KEY_DIGIT_PREFIX + value, InputEvent.DigitPressed(value), onEvent)
+}
+
+@Composable
+private fun RowScope.Key(
+    text: String,
+    testTag: String,
+    event: CalculatorUiEvent,
+    onEvent: (CalculatorUiEvent) -> Unit,
+    contentDescription: String? = null,
+    textColor: Color = Color.White,
+    fontSize: TextUnit = DigitFont,
+    background: Color = ButtonBackground,
+) {
+    CalculatorButton(
+        text = text,
+        onClick = { onEvent(event) },
+        contentDescription = contentDescription,
+        style = TextStyle(background = background, color = textColor, fontSize = fontSize, fontWeight = FontWeight.Medium),
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .testTag(testTag),
+    )
+}
+
+@Preview
 @Composable
 private fun BasicCalculatorKeyboardPreview() {
     PersistentCalculatorTheme {
-        Column {
-            BasicCalculatorKeyboard(
-                onClearClick = {},
-                onOperatorClick = {},
-                onNumberClick = {},
-                onPercentageClick = {},
-                onPlusMinusClick = {},
-                onDecimalClick = {},
-                onEqualsClick = {},
-            )
-        }
+        BasicCalculatorKeyboard(
+            onEvent = {},
+            modifier = Modifier
+                .background(CalculatorBackground)
+                .padding(16.dp)
+                .height(480.dp),
+        )
+    }
+}
+
+@Preview(locale = "pt-rBR")
+@Composable
+private fun BasicCalculatorKeyboardPortuguesePreview() {
+    PersistentCalculatorTheme {
+        BasicCalculatorKeyboard(
+            onEvent = {},
+            modifier = Modifier
+                .background(CalculatorBackground)
+                .padding(16.dp)
+                .height(480.dp),
+        )
     }
 }
