@@ -4,7 +4,7 @@
 - [x] 2. `HistorySectionMapper` (TDD, `ZoneId`/`TimeProvider` injetados) (R1.1).
 - [x] 3. Escopo de aplicação (`named(ScopeNames.APPLICATION)`) em `core.di`; `historyModule` (Koin) em `AppModules`; `HistoryViewModel` com exclusão pendente, desfazer, limpar, copiar, detalhe + `HistoryViewModelTest` (R2, R3, R4.2).
 - [x] 4. UI: `HistoryContent` (seções, itens com `key`/`contentType`, deslizar para excluir), `OperationDetailSheet`, `ClearHistoryDialog`, `EmptyHistory`; previews (vazio, conteúdo, detalhe aberto, diálogo); strings en/pt-BR; tags e descrições (R1, R2, R3).
-- [ ] 5. Navegação: `historyDestination` no `AppNavHost`; botão da calculadora navega (remove o lambda vazio da 03) (R4.1).
+- [x] 5. Navegação: `historyDestination` no `AppNavHost`; botão da calculadora navega (remove o lambda vazio da 03) (R4.1).
 - [ ] 6. `HistoryContentRobolectricTest` + ponta a ponta.
 - [ ] 7. Verificação de desempenho com 5 000 operações no emulador (R5) ou `(não verificado: motivo)`.
 - [ ] 8. Verificação final conforme `criterios-de-aceite.md`.
