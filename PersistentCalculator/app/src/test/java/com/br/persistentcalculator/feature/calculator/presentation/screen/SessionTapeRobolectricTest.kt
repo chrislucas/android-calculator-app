@@ -160,4 +160,32 @@ class SessionTapeRobolectricTest {
         composeRule.onNodeWithTag(SemanticsTags.SESSION_TAPE_TOGGLE).performClick()
         entry(30L).assertTextEquals("1,5×2 = 3")
     }
+
+    private fun assertEverythingFits() {
+        listOf(
+            SemanticsTags.DISPLAY_EXPRESSION,
+            SemanticsTags.KEY_EQUALS,
+            SemanticsTags.KEY_CLEAR,
+            SemanticsTags.TOOLBAR_UNDO,
+            SemanticsTags.TOOLBAR_REDO,
+            SemanticsTags.KEY_BACKSPACE,
+        ).forEach { tag -> composeRule.onNodeWithTag(tag).assertIsDisplayed() }
+        entry(30L).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `given landscape with a full tape when shown then tape display toolbar and keys fit`() {
+        setContent(state(tape = (1L..30L).map { TapeEntryUi(it, "$it×2", BigDecimal(it * 2)) }, canUndo = true))
+
+        assertEverythingFits()
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp", fontScale = 2.0f)
+    fun `given 200 percent font with a full tape when shown then tape display toolbar and keys fit`() {
+        setContent(state(tape = (1L..30L).map { TapeEntryUi(it, "$it×2", BigDecimal(it * 2)) }, canUndo = true))
+
+        assertEverythingFits()
+    }
 }
