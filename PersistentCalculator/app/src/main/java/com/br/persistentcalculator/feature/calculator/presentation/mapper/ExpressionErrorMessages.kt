@@ -34,6 +34,11 @@ object ExpressionErrorMessages {
 
         is SyntaxError.EmptyParentheses -> ErrorMessage(R.string.error_empty_parentheses)
 
+        is SyntaxError.MismatchedGrouping -> ErrorMessage(
+            R.string.error_mismatched_grouping,
+            listOf(error.expected.close.toString(), error.found.close.toString()),
+        )
+
         is SyntaxError.FunctionWithoutParenthesis -> ErrorMessage(
             R.string.error_function_without_parenthesis,
             listOf(ExpressionSymbols.functionText(error.function)),

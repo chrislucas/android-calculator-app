@@ -1,6 +1,6 @@
 # 09 — Agrupadores e autocompletar — Tarefas
 
-- [ ] 1. Motor (TDD): `GroupingKind.BRACKET/BRACE`, lexer, pilha no validador, `MismatchedGrouping` + mensagem/strings no mesmo commit, implícita com os novos agrupadores (R1.1–R1.4).
+- [x] 1. Motor (TDD): `GroupingKind.BRACKET/BRACE`, lexer, pilha no validador, `MismatchedGrouping` + mensagem/strings no mesmo commit, implícita com os novos agrupadores (R1.1–R1.4).
 - [ ] 2. `missingClosings` (TDD) (R1.5).
 - [ ] 3. `GroupingMatcher` (TDD) e, no `CalculatorViewModel`, `missingClosings` + avaliação de `expression + ghostClosings` pelo `ExpressionEngine` direto.
 - [ ] 4. Editor: `OpenGroup(kind)` e `( )` fechando pelo tipo do topo (R2.4, R3.1).

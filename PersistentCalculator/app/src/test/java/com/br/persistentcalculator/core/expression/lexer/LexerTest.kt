@@ -63,6 +63,20 @@ class LexerTest {
     }
 
     @Test
+    fun `given brackets and braces when tokenized then each one has its grouping kind`() {
+        assertEquals(
+            listOf(
+                Token.OpenGroup(GroupingKind.BRACE, 0),
+                Token.OpenGroup(GroupingKind.BRACKET, 1),
+                number("1", 2),
+                Token.CloseGroup(GroupingKind.BRACKET, 3),
+                Token.CloseGroup(GroupingKind.BRACE, 4),
+            ),
+            tokens("{[1]}"),
+        )
+    }
+
+    @Test
     fun `given spaces when tokenized then they are ignored and positions stay in the original input`() {
         assertEquals(listOf(number("2", 1), Token.Binary(BinaryOperator.ADD, false, 3), number("3", 6)), tokens(" 2 +  3"))
     }

@@ -1,6 +1,8 @@
 package com.br.persistentcalculator.core.expression.model
 
-/** Agrupadores. A spec 09 acrescenta colchetes e chaves. */
+/** Agrupadores. Cada fechamento só fecha o último aberto do mesmo tipo; funções exigem [PARENTHESIS]. */
 enum class GroupingKind(val open: Char, val close: Char) {
     PARENTHESIS('(', ')'),
+    BRACKET('[', ']'),
+    BRACE('{', '}'),
 }

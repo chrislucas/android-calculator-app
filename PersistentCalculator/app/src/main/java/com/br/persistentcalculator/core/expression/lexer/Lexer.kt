@@ -20,7 +20,7 @@ import java.math.BigDecimal
 internal object Lexer {
     private const val NUMBER = """\d+(?:\.\d*)?(?:E[+-]?\d+)?|\.\d+(?:E[+-]?\d+)?"""
     private const val IDENTIFIER = """(?:[a-zA-Zπ√]|⁻¹)+"""
-    private val TOKEN_REGEX = Regex("""($NUMBER)|($IDENTIFIER)|([+\-*/^])|([!%])|(\()|(\))""")
+    private val TOKEN_REGEX = Regex("""($NUMBER)|($IDENTIFIER)|([+\-*/^])|([!%])|([(\[{])|([)\]}])""")
 
     private const val GROUP_NUMBER = 1
     private const val GROUP_IDENTIFIER = 2
@@ -100,9 +100,9 @@ internal object Lexer {
 
             match.groups[GROUP_POSTFIX] != null -> Token.Postfix(checkNotNull(PostfixOperator.fromSymbol(char)), position)
 
-            match.groups[GROUP_OPEN] != null -> Token.OpenGroup(GroupingKind.PARENTHESIS, position)
+            match.groups[GROUP_OPEN] != null -> Token.OpenGroup(GroupingKind.entries.first { it.open == char }, position)
 
-            else -> Token.CloseGroup(GroupingKind.PARENTHESIS, position)
+            else -> Token.CloseGroup(GroupingKind.entries.first { it.close == char }, position)
         }
     }
 }
