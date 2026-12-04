@@ -49,6 +49,18 @@
     <string name="cd_ten_pow">dez elevado a x</string>
     <string name="cd_factorial">fatorial</string>
 
+    <!-- Desfazer/refazer e fita da sessão (spec 06) -->
+    <string name="undo">Desfazer</string>
+    <string name="redo">Refazer</string>
+    <string name="session_tape_show">Mostrar fita da sessão</string>
+    <string name="session_tape_hide">Recolher fita da sessão</string>
+    <string name="session_tape_entry">%1$s = %2$s</string>
+    <plurals name="session_tape_count">
+        <item quantity="one">%d conta</item>
+        <item quantity="many">%d contas</item>
+        <item quantity="other">%d contas</item>
+    </plurals>
+
     <!-- Avisos da calculadora (Snackbar) -->
     <string name="operation_save_error">Não foi possível salvar esta conta no histórico</string>
 

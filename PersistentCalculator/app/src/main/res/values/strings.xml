@@ -83,6 +83,17 @@
     <string name="cd_ten_pow">ten to the power of x</string>
     <string name="cd_factorial">factorial</string>
 
+    <!-- Desfazer/refazer e fita da sessão (spec 06) -->
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="session_tape_show">Show session tape</string>
+    <string name="session_tape_hide">Hide session tape</string>
+    <string name="session_tape_entry">%1$s = %2$s</string>
+    <plurals name="session_tape_count">
+        <item quantity="one">%d calculation</item>
+        <item quantity="other">%d calculations</item>
+    </plurals>
+
     <!-- Avisos da calculadora (Snackbar) -->
     <string name="operation_save_error">Couldn\'t save this calculation to history</string>
 

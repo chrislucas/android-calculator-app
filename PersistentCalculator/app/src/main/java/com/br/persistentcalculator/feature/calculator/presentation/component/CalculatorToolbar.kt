@@ -29,17 +29,22 @@ import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorT
 import com.br.persistentcalculator.core.ui.SemanticsTags
 
 /**
- * Barra acima do teclado: histórico, gráficos e painel científico à esquerda; apagar à direita.
- * Sem [onScientificClick] (painel sempre visível na tela larga), o botão do painel some.
+ * Barra acima do teclado: histórico, gráficos e painel científico à esquerda; desfazer, refazer e apagar à direita.
+ * Sem [onScientificClick] (painel sempre visível na tela larga), o botão do painel some. Desfazer e refazer ficam
+ * desabilitados (e apagados) sem [canUndo]/[canRedo] (spec 06, R3.4).
  */
 @Composable
 fun CalculatorToolbar(
     onHistoryClick: () -> Unit,
     onGraphClick: () -> Unit,
     onScientificClick: (() -> Unit)?,
+    onUndoClick: () -> Unit,
+    onRedoClick: () -> Unit,
     onBackspaceClick: () -> Unit,
     modifier: Modifier = Modifier,
     isScientificPanelVisible: Boolean = false,
+    canUndo: Boolean = false,
+    canRedo: Boolean = false,
 ) {
     Row(
         modifier = modifier
@@ -61,7 +66,11 @@ fun CalculatorToolbar(
                 )
             }
         }
-        ToolbarButton(R.drawable.ic_backspace, stringResource(R.string.backspace), SemanticsTags.KEY_BACKSPACE, onBackspaceClick)
+        Row {
+            ToolbarButton(R.drawable.ic_undo, stringResource(R.string.undo), SemanticsTags.TOOLBAR_UNDO, onUndoClick, enabled = canUndo)
+            ToolbarButton(R.drawable.ic_redo, stringResource(R.string.redo), SemanticsTags.TOOLBAR_REDO, onRedoClick, enabled = canRedo)
+            ToolbarButton(R.drawable.ic_backspace, stringResource(R.string.backspace), SemanticsTags.KEY_BACKSPACE, onBackspaceClick)
+        }
     }
 }
 
@@ -72,11 +81,13 @@ private fun ToolbarButton(
     testTag: String,
     onClick: () -> Unit,
     isSelected: Boolean? = null,
+    enabled: Boolean = true,
 ) {
     CalculatorIconButton(
         onClick = onClick,
         backgroundColor = Color.Transparent,
         contentDescription = contentDescription,
+        enabled = enabled,
         // Alvo de toque de 48 dp mesmo com o ícone de 20 dp.
         modifier = Modifier
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
@@ -86,7 +97,11 @@ private fun ToolbarButton(
             Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = null,
-                tint = if (isSelected == true) CalculatorPurple else CalculatorBeige,
+                tint = when {
+                    !enabled -> Color.DarkGray
+                    isSelected == true -> CalculatorPurple
+                    else -> CalculatorBeige
+                },
                 modifier = Modifier.size(20.dp),
             )
         },
@@ -101,8 +116,11 @@ private fun CalculatorToolbarPanelOpenPreview() {
             onHistoryClick = {},
             onGraphClick = {},
             onScientificClick = {},
+            onUndoClick = {},
+            onRedoClick = {},
             onBackspaceClick = {},
             isScientificPanelVisible = true,
+            canUndo = true,
             modifier = Modifier
                 .background(CalculatorBackground)
                 .padding(16.dp),
@@ -118,6 +136,8 @@ private fun CalculatorToolbarPreview() {
             onHistoryClick = {},
             onGraphClick = {},
             onScientificClick = {},
+            onUndoClick = {},
+            onRedoClick = {},
             onBackspaceClick = {},
             modifier = Modifier
                 .background(CalculatorBackground)

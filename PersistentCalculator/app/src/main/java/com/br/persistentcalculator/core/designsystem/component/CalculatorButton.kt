@@ -99,12 +99,13 @@ fun CalculatorIconButton(
     modifier: Modifier = Modifier,
     backgroundColor: Color = ButtonBackground,
     contentDescription: String? = null,
+    enabled: Boolean = true,
 ) {
     Box(
         modifier = modifier
             .clip(CircleShape)
             .background(backgroundColor)
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .semantics {
                 this.role = Role.Button
                 if (contentDescription != null) {
