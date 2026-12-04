@@ -7,7 +7,7 @@
 - [x] 5. Histórico: ações **Continuar do resultado**, **Editar expressão** e **Ver cadeia** no detalhe; contagem de filhas no item (R2.5).
 - [x] 6. Tela da cadeia: estado/eventos/efeitos, `LineageViewModel` (repositório direto; registrado no `historyModule`), `LineageScreen`, `LineageTimeline`, `BranchSwitcher`; previews (raiz, meio com ramos, `NotFound`); strings en/pt-BR (R2.1–R2.4).
 - [x] 7. Navegação: `lineageDestination`, regras de `popUpTo`/`launchSingleTop` (R1.5, design).
-- [ ] 8. Testes de UI + ponta a ponta do design.
+- [x] 8. Testes de UI + ponta a ponta do design.
 - [ ] 9. Verificação final conforme `criterios-de-aceite.md`; marco M3 se houver emulador.
 
 ## Critérios de aceite

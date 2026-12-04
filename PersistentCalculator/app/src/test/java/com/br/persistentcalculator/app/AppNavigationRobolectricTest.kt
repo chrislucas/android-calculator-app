@@ -1,6 +1,8 @@
 package com.br.persistentcalculator.app
 
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -149,5 +151,32 @@ class AppNavigationRobolectricTest {
         composeRule.onNodeWithTag(SemanticsTags.LINEAGE_NODE_PREFIX + "a").performClick()
         composeRule.waitForIdle()
         assertEquals(listOf("Calculator", "History", "Lineage(grandchild)", "Lineage(a)"), stack())
+    }
+
+    @Test
+    fun `given continuation of an operation deleted meanwhile when the calculator opens then a snackbar says it was not found`() {
+        runBlocking { database.operationDao().deleteById("c") }
+
+        composeRule.runOnIdle {
+            navController.navigate(CalculatorRoute(continueFromOperationId = "c")) { popUpTo<CalculatorRoute> { inclusive = true } }
+        }
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodes(hasText("Calculation not found")).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag(SemanticsTags.DISPLAY_EXPRESSION).assertTextEquals("0")
+    }
+
+    @Test
+    fun `given open chain when its operation is deleted then it shows not found and back still works`() {
+        navigate(HistoryRoute)
+        navigate(OperationLineageRoute("c"))
+        waitFor(SemanticsTags.LINEAGE_CURRENT)
+
+        runBlocking { database.operationDao().deleteById("c") }
+        waitFor(SemanticsTags.LINEAGE_NOT_FOUND)
+        click(SemanticsTags.LINEAGE_BACK)
+
+        assertEquals(listOf("Calculator", "History"), stack())
     }
 }
