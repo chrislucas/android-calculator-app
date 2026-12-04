@@ -107,4 +107,8 @@
     <string name="history_detail_date">Data e hora</string>
     <string name="history_angle_degrees">Graus</string>
     <string name="history_angle_radians">Radianos</string>
+    <!-- Continuação (spec 08) -->
+    <string name="operation_not_found">Operação não encontrada</string>
+    <string name="continuation_banner">Continuando de %1$s = %2$s</string>
+    <string name="continuation_discard">Descartar vínculo</string>
 </resources>

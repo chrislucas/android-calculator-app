@@ -24,6 +24,9 @@ sealed interface CalculatorUiEvent {
 
         data object ClearPressed : EditEvent
 
+        /** Descarta o vínculo com a operação de onde a conta continua: o próximo `=` grava uma raiz (spec 08, R1.6). */
+        data object DiscardContinuationPressed : EditEvent
+
         /** Desfazer/refazer da edição (spec 06, R3). */
         sealed interface HistoryEditEvent : EditEvent {
             data object UndoPressed : HistoryEditEvent
