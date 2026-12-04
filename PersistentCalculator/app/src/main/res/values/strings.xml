@@ -111,4 +111,8 @@
     <string name="error_domain_power_factorial">Invalid power or factorial</string>
     <string name="error_overflow">Number too large</string>
     <string name="error_undefined_variable">No value for %1$s</string>
+
+    <!-- Histórico (spec 07) -->
+    <string name="history_clear_error">Couldn\'t clear the history</string>
+    <string name="history_delete_error">Couldn\'t delete this calculation</string>
 </resources>

@@ -78,4 +78,8 @@
     <string name="error_domain_power_factorial">Potência ou fatorial inválido</string>
     <string name="error_overflow">Número grande demais</string>
     <string name="error_undefined_variable">Sem valor para %1$s</string>
+
+    <!-- Histórico (spec 07) -->
+    <string name="history_clear_error">Não foi possível limpar o histórico</string>
+    <string name="history_delete_error">Não foi possível excluir esta conta</string>
 </resources>
