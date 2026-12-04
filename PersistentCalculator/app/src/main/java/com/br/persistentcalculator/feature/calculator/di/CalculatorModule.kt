@@ -20,6 +20,7 @@ val calculatorModule = module {
             savedStateHandle = get(),
             engine = get(),
             editor = get(),
+            preferencesRepository = get(),
             defaultDispatcher = get(named(DispatcherNames.DEFAULT)),
         )
     }

@@ -22,6 +22,7 @@ import com.br.persistentcalculator.core.expression.model.BinaryOperator
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionEditor
+import com.br.persistentcalculator.feature.calculator.domain.repository.FakeCalculatorPreferencesRepository
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.InputEvent
@@ -117,7 +118,14 @@ class CalculatorContentRobolectricTest {
 
     @Test
     fun `given real view model when 7 times 6 is typed then expression and live preview are shown`() {
-        val viewModel = CalculatorViewModel(SavedStateHandle(), ExpressionEngine(), ExpressionEditor(), Dispatchers.Main)
+        val viewModel =
+            CalculatorViewModel(
+                SavedStateHandle(),
+                ExpressionEngine(),
+                ExpressionEditor(),
+                FakeCalculatorPreferencesRepository(),
+                Dispatchers.Main,
+            )
         composeRule.setContent {
             PersistentCalculatorTheme { CalculatorScreen(onNavigateToHistory = {}, onNavigateToGraph = {}, viewModel = viewModel) }
         }

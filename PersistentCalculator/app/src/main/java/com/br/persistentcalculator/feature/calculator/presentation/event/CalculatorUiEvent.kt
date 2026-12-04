@@ -1,6 +1,7 @@
 package com.br.persistentcalculator.feature.calculator.presentation.event
 
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
+import com.br.persistentcalculator.feature.calculator.domain.editor.ScientificKeyId
 
 /** Intenções do usuário na calculadora, em famílias; o ViewModel trata cada família com `when` exaustivo. */
 sealed interface CalculatorUiEvent {
@@ -25,6 +26,17 @@ sealed interface CalculatorUiEvent {
     }
 
     data object EqualsPressed : CalculatorUiEvent
+
+    /** Painel científico (spec 04). A tecla chega pelo id; o ViewModel resolve com o `2nd`. */
+    sealed interface ScientificEvent : CalculatorUiEvent {
+        data class KeyPressed(val key: ScientificKeyId) : ScientificEvent
+
+        data object SecondFunctionToggled : ScientificEvent
+
+        data object AngleModeToggled : ScientificEvent
+
+        data object ScientificPanelToggled : ScientificEvent
+    }
 
     sealed interface NavigationEvent : CalculatorUiEvent {
         data object HistoryClicked : NavigationEvent

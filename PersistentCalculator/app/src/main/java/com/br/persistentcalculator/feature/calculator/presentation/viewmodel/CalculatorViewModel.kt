@@ -11,11 +11,15 @@ import com.br.persistentcalculator.core.expression.model.ExpressionResult
 import com.br.persistentcalculator.feature.calculator.domain.editor.CalculatorKey
 import com.br.persistentcalculator.feature.calculator.domain.editor.EditorState
 import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionEditor
+import com.br.persistentcalculator.feature.calculator.domain.editor.ScientificKeyLayout
+import com.br.persistentcalculator.feature.calculator.domain.model.CalculatorPreferences
+import com.br.persistentcalculator.feature.calculator.domain.repository.CalculatorPreferencesRepository
 import com.br.persistentcalculator.feature.calculator.presentation.effect.CalculatorUiEffect
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.InputEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.NavigationEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.ScientificEvent
 import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
 import com.br.persistentcalculator.feature.calculator.presentation.state.PreviewPolicy
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
@@ -29,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -36,13 +41,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Calculadora básica (spec 03): tecla → [ExpressionEditor] → [ExpressionEngine] no dispatcher `DEFAULT` → visor.
- * A expressão e o "resultado exibido" ficam no [SavedStateHandle] (sobrevivem à morte do processo).
+ * Calculadora (specs 03 e 04): tecla → [ExpressionEditor] → [ExpressionEngine] no dispatcher `DEFAULT` → visor.
+ * A expressão e o "resultado exibido" ficam no [SavedStateHandle] (sobrevivem à morte do processo); modo de ângulo e
+ * painel científico vêm do [CalculatorPreferencesRepository] (sem UseCase: só delegação).
  */
 class CalculatorViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val engine: ExpressionEngine,
     private val editor: ExpressionEditor,
+    private val preferencesRepository: CalculatorPreferencesRepository,
     private val defaultDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     private val editorState = MutableStateFlow(restoreEditorState())
@@ -51,18 +58,30 @@ class CalculatorViewModel(
     /** Erro do último `=`; some na próxima edição. */
     private val equalsError = MutableStateFlow<ExpressionError?>(null)
 
-    val uiState: StateFlow<CalculatorUiState> = combine(editorState, livePreview, equalsError, ::toUiState)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, toUiState(editorState.value, ResultPreview.None, null))
+    /** Nulo até a primeira leitura: a tela fica em `Loading` (R3.3). */
+    private val preferences = MutableStateFlow<CalculatorPreferences?>(null)
+
+    /** `2nd` vale para uma tecla científica só (decisão D2). */
+    private val isSecondFunctionActive = MutableStateFlow(false)
+
+    val uiState: StateFlow<CalculatorUiState> =
+        combine(editorState, livePreview, equalsError, preferences, isSecondFunctionActive, ::toUiState)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, CalculatorUiState.Loading)
 
     private val _uiEffect = Channel<CalculatorUiEffect>(Channel.BUFFERED)
     val uiEffect: Flow<CalculatorUiEffect> = _uiEffect.receiveAsFlow()
 
     init {
-        // R2.4: só a prévia da última expressão vale; a avaliação anterior é cancelada.
         viewModelScope.launch {
-            editorState.map { it.expression }.distinctUntilChanged().collectLatest { expression ->
-                livePreview.value = PreviewPolicy.livePreview(expression, evaluate(expression))
-            }
+            preferencesRepository.preferences.collect { preferences.value = it }
+        }
+        // Só a prévia da última expressão (e do modo de ângulo atual) vale; a avaliação anterior é cancelada.
+        viewModelScope.launch {
+            combine(editorState.map { it.expression }, preferences.filterNotNull().map { it.angleMode }, ::Pair)
+                .distinctUntilChanged()
+                .collectLatest { (expression, angleMode) ->
+                    livePreview.value = PreviewPolicy.livePreview(expression, evaluate(expression, angleMode))
+                }
         }
     }
 
@@ -71,6 +90,7 @@ class CalculatorViewModel(
             is InputEvent -> onInputEvent(event)
             is EditEvent -> onEditEvent(event)
             CalculatorUiEvent.EqualsPressed -> onEquals()
+            is ScientificEvent -> onScientificEvent(event)
             is NavigationEvent -> onNavigationEvent(event)
         }
     }
@@ -98,14 +118,36 @@ class CalculatorViewModel(
     /** R3: sucesso exibe o resultado; falha (inclusive incompleta) exibe a mensagem; vazio é ignorado. */
     private fun onEquals() {
         val state = editorState.value
+        val angleMode = preferences.value?.angleMode ?: return
         if (state.expression.isEmpty() || state.isResultShown) return
         viewModelScope.launch {
-            val result = evaluate(state.expression)
+            val result = evaluate(state.expression, angleMode)
             // Tecla apertada durante a avaliação: o `=` vale para uma expressão que não está mais no visor.
-            if (editorState.value != state) return@launch
+            if (editorState.value != state || preferences.value?.angleMode != angleMode) return@launch
             when (result) {
                 is ExpressionResult.Success -> updateEditor(editor.showResult(state, result.value))
                 is ExpressionResult.Failure -> equalsError.value = result.error
+            }
+        }
+    }
+
+    private fun onScientificEvent(event: ScientificEvent) {
+        val current = preferences.value ?: return
+        when (event) {
+            is ScientificEvent.KeyPressed -> {
+                val key = ScientificKeyLayout.resolve(event.key, isSecondFunctionActive.value)
+                isSecondFunctionActive.value = false
+                updateEditor(editor.press(editorState.value, key))
+            }
+
+            ScientificEvent.SecondFunctionToggled -> isSecondFunctionActive.value = !isSecondFunctionActive.value
+
+            ScientificEvent.AngleModeToggled -> viewModelScope.launch {
+                preferencesRepository.setAngleMode(if (current.angleMode == AngleMode.DEG) AngleMode.RAD else AngleMode.DEG)
+            }
+
+            ScientificEvent.ScientificPanelToggled -> viewModelScope.launch {
+                preferencesRepository.setScientificPanelVisible(!current.isScientificPanelVisible)
             }
         }
     }
@@ -126,8 +168,8 @@ class CalculatorViewModel(
         savedStateHandle[KEY_LAST_RESULT] = state.lastResult?.toString()
     }
 
-    private suspend fun evaluate(expression: String): ExpressionResult<BigDecimal> =
-        withContext(defaultDispatcher) { engine.evaluate(expression, EvaluationContext(AngleMode.RAD)) }
+    private suspend fun evaluate(expression: String, angleMode: AngleMode): ExpressionResult<BigDecimal> =
+        withContext(defaultDispatcher) { engine.evaluate(expression, EvaluationContext(angleMode)) }
 
     private fun restoreEditorState(): EditorState = EditorState(
         expression = savedStateHandle[KEY_EXPRESSION] ?: "",
@@ -135,14 +177,28 @@ class CalculatorViewModel(
         lastResult = savedStateHandle.get<String>(KEY_LAST_RESULT)?.let(::BigDecimal),
     )
 
-    private fun toUiState(state: EditorState, preview: ResultPreview, error: ExpressionError?): CalculatorUiState.Ready {
+    private fun toUiState(
+        state: EditorState,
+        preview: ResultPreview,
+        error: ExpressionError?,
+        preferences: CalculatorPreferences?,
+        isSecondActive: Boolean,
+    ): CalculatorUiState {
+        if (preferences == null) return CalculatorUiState.Loading
         val lastResult = state.lastResult
         val shownPreview = when {
             error != null -> ResultPreview.Error(error, isFinal = true)
             state.isResultShown && lastResult != null -> ResultPreview.Value(lastResult)
             else -> preview
         }
-        return CalculatorUiState.Ready(expression = state.expression, preview = shownPreview, isResultShown = state.isResultShown)
+        return CalculatorUiState.Ready(
+            expression = state.expression,
+            preview = shownPreview,
+            isResultShown = state.isResultShown,
+            angleMode = preferences.angleMode,
+            isSecondFunctionActive = isSecondActive,
+            isScientificPanelVisible = preferences.isScientificPanelVisible,
+        )
     }
 
     internal companion object {

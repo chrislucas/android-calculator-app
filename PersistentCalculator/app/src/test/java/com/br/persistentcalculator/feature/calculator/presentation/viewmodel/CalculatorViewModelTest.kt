@@ -2,16 +2,21 @@ package com.br.persistentcalculator.feature.calculator.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import com.br.persistentcalculator.core.expression.ExpressionEngine
+import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.expression.model.SyntaxError
 import com.br.persistentcalculator.core.testing.MainDispatcherRule
 import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionEditor
+import com.br.persistentcalculator.feature.calculator.domain.editor.ScientificKeyId
+import com.br.persistentcalculator.feature.calculator.domain.model.CalculatorPreferences
+import com.br.persistentcalculator.feature.calculator.domain.repository.FakeCalculatorPreferencesRepository
 import com.br.persistentcalculator.feature.calculator.presentation.effect.CalculatorUiEffect
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.InputEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.NavigationEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.ScientificEvent
 import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
 import java.math.BigDecimal
@@ -33,12 +38,17 @@ class CalculatorViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) = CalculatorViewModel(
+    /** Cria e deixa a leitura inicial das preferências acontecer (a tela só mostra o teclado depois dela). */
+    private fun TestScope.createViewModel(
+        savedStateHandle: SavedStateHandle = SavedStateHandle(),
+        preferencesRepository: FakeCalculatorPreferencesRepository = FakeCalculatorPreferencesRepository(),
+    ) = CalculatorViewModel(
         savedStateHandle = savedStateHandle,
         engine = ExpressionEngine(),
         editor = ExpressionEditor(),
+        preferencesRepository = preferencesRepository,
         defaultDispatcher = mainDispatcherRule.testDispatcher,
-    )
+    ).also { advanceUntilIdle() }
 
     private fun runViewModelTest(block: suspend TestScope.() -> Unit) = runTest(mainDispatcherRule.testDispatcher) { block() }
 
@@ -289,5 +299,136 @@ class CalculatorViewModelTest {
         collector.cancel()
 
         assertEquals(listOf(CalculatorUiEffect.NavigateToHistory, CalculatorUiEffect.NavigateToGraph), effects)
+    }
+
+    // --- Spec 04: modo científico ---
+
+    /** Digita `sin(30)` pelas teclas: função, dígitos e o `( )` que fecha. */
+    private fun CalculatorViewModel.typeSinOf30() {
+        onEvent(ScientificEvent.KeyPressed(ScientificKeyId.SIN))
+        type("30)")
+    }
+
+    @Test
+    fun `given preferences not read yet when observed then state is loading until they arrive`() = runViewModelTest {
+        val repository = FakeCalculatorPreferencesRepository(initial = null)
+        val viewModel = createViewModel(preferencesRepository = repository)
+        advanceUntilIdle()
+        val beforeRead = viewModel.uiState.value
+
+        repository.emit(CalculatorPreferences(angleMode = AngleMode.RAD, isScientificPanelVisible = true))
+        advanceUntilIdle()
+
+        assertEquals(CalculatorUiState.Loading, beforeRead)
+        assertEquals(AngleMode.RAD, viewModel.ready.angleMode)
+        assertTrue(viewModel.ready.isScientificPanelVisible)
+    }
+
+    @Test
+    fun `given sin of 30 when previewed in DEG and RAD then each mode gives its value`() = runViewModelTest {
+        val degrees = createViewModel(preferencesRepository = FakeCalculatorPreferencesRepository(CalculatorPreferences(AngleMode.DEG)))
+        val radians = createViewModel(preferencesRepository = FakeCalculatorPreferencesRepository(CalculatorPreferences(AngleMode.RAD)))
+
+        degrees.typeSinOf30()
+        radians.typeSinOf30()
+        advanceUntilIdle()
+
+        assertEquals("sin(30)", degrees.ready.expression)
+        assertEquals(0, (degrees.ready.preview as ResultPreview.Value).value.compareTo(BigDecimal("0.5")))
+        assertEquals(0, (radians.ready.preview as ResultPreview.Value).value.compareTo(BigDecimal("-0.988031624092862")))
+    }
+
+    @Test
+    fun `given preview in DEG when angle mode is toggled then preview is recalculated and the mode is saved`() = runViewModelTest {
+        val repository = FakeCalculatorPreferencesRepository()
+        val viewModel = createViewModel(preferencesRepository = repository)
+        viewModel.typeSinOf30()
+        advanceUntilIdle()
+
+        viewModel.onEvent(ScientificEvent.AngleModeToggled)
+        advanceUntilIdle()
+
+        assertEquals(AngleMode.RAD, repository.current?.angleMode)
+        assertEquals(AngleMode.RAD, viewModel.ready.angleMode)
+        assertEquals(0, (viewModel.ready.preview as ResultPreview.Value).value.compareTo(BigDecimal("-0.988031624092862")))
+    }
+
+    @Test
+    fun `given sin of 30 in DEG when equals is pressed then the result uses degrees`() = runViewModelTest {
+        val viewModel = createViewModel()
+        viewModel.typeSinOf30()
+
+        viewModel.onEvent(CalculatorUiEvent.EqualsPressed)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.ready.isResultShown)
+        assertEquals(0, (viewModel.ready.preview as ResultPreview.Value).value.compareTo(BigDecimal("0.5")))
+    }
+
+    @Test
+    fun `given second function active when a function key is pressed then the inverse is inserted and second turns off`() =
+        runViewModelTest {
+            val viewModel = createViewModel()
+
+            viewModel.onEvent(ScientificEvent.SecondFunctionToggled)
+            advanceUntilIdle()
+            val activeBefore = viewModel.ready.isSecondFunctionActive
+            viewModel.onEvent(ScientificEvent.KeyPressed(ScientificKeyId.SIN))
+            advanceUntilIdle()
+
+            assertTrue(activeBefore)
+            assertEquals("sin⁻¹(", viewModel.ready.expression)
+            assertFalse(viewModel.ready.isSecondFunctionActive)
+        }
+
+    @Test
+    fun `given second function active when toggled again then it turns off`() = runViewModelTest {
+        val viewModel = createViewModel()
+
+        viewModel.onEvent(ScientificEvent.SecondFunctionToggled)
+        viewModel.onEvent(ScientificEvent.SecondFunctionToggled)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.ready.isSecondFunctionActive)
+    }
+
+    @Test
+    fun `given closed panel when panel is toggled then it opens and the choice is saved`() = runViewModelTest {
+        val repository = FakeCalculatorPreferencesRepository()
+        val viewModel = createViewModel(preferencesRepository = repository)
+        advanceUntilIdle()
+
+        viewModel.onEvent(ScientificEvent.ScientificPanelToggled)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.ready.isScientificPanelVisible)
+        assertEquals(true, repository.current?.isScientificPanelVisible)
+    }
+
+    @Test
+    fun `given function typed when backspace is pressed then the whole function goes`() = runViewModelTest {
+        val viewModel = createViewModel()
+        viewModel.type("2")
+        viewModel.onEvent(ScientificEvent.KeyPressed(ScientificKeyId.LOG))
+
+        viewModel.onEvent(EditEvent.BackspacePressed)
+        advanceUntilIdle()
+
+        assertEquals("2", viewModel.ready.expression)
+    }
+
+    @Test
+    fun `given preferences not read yet when equals is pressed then nothing is evaluated with a guessed mode`() = runViewModelTest {
+        val repository = FakeCalculatorPreferencesRepository(initial = null)
+        val viewModel = createViewModel(preferencesRepository = repository)
+        viewModel.type("2+3")
+        viewModel.onEvent(CalculatorUiEvent.EqualsPressed)
+        advanceUntilIdle()
+
+        repository.emit(CalculatorPreferences(angleMode = AngleMode.RAD))
+        advanceUntilIdle()
+
+        assertFalse(viewModel.ready.isResultShown)
+        assertEquals(ResultPreview.Value(BigDecimal(5)), viewModel.ready.preview)
     }
 }
