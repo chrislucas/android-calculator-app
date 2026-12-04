@@ -7,7 +7,7 @@ targetSdk = "36"
 
 agp = "9.5.3"
 kotlin = "2.5.0"
-ksp = "2.3.15"               # spec 05 (Room); declarado aqui
+ksp = "2.3.15"               # spec 05 (Room): primeiro KSP do projeto
 coroutines = "1.11.0"
 serialization = "1.13.0"
 
@@ -18,7 +18,7 @@ navigation = "2.10.2"
 composeBom = "2026.02.01"
 koin = "4.2.2"               # DI (nunca Hilt): BOM + koin-android + koin-androidx-compose
 datastore = "1.3.0"          # spec 04; declarado aqui
-room = "2.8.5"               # spec 05; declarado aqui
+room = "2.8.5"               # spec 05: plugin Gradle, runtime, compilador (KSP) e testing
 
 junit = "4.13.2"
 androidxTestCore = "1.7.0"
@@ -84,12 +84,15 @@ kotlin-gradlePluginApi = { group = "org.jetbrains.kotlin", name = "kotlin-gradle
 detekt-gradlePlugin = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
 ktlint-gradlePlugin = { group = "org.jlleitschuh.gradle", name = "ktlint-gradle", version.ref = "ktlintGradle" }
 compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", version.ref = "composeRules" }
+ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
+room-gradlePlugin = { group = "androidx.room", name = "room-gradle-plugin", version.ref = "room" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" } # spec 05
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" } # spec 05 (aplicado pelo persistentcalculator.room)
+room = { id = "androidx.room", version.ref = "room" } # spec 05 (aplicado pelo persistentcalculator.room)
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" } # build-logic e raiz (o :app usa o convention plugin)
 # Convention plugins do build-logic (versão vem do build incluído)
 persistentcalculator-android-application = { id = "persistentcalculator.android.application" }
@@ -97,3 +100,4 @@ persistentcalculator-android-compose = { id = "persistentcalculator.android.comp
 persistentcalculator-code-quality = { id = "persistentcalculator.code.quality" }
 persistentcalculator-android-lint = { id = "persistentcalculator.android.lint" }
 persistentcalculator-android-coverage = { id = "persistentcalculator.android.coverage" }
+persistentcalculator-room = { id = "persistentcalculator.room" }
