@@ -60,7 +60,7 @@ class CalculatorViewModelContinuationTest {
         }
     }
 
-    /** Como a navegação entrega a rota (o enum passa por `Bundle`, por isso Robolectric). */
+    /** Como a navegação entrega a rota (o `toRoute` decodifica por `Bundle`, por isso Robolectric). */
     private fun route(id: String, mode: ContinueMode) = SavedStateHandle(route = CalculatorRoute(id, mode))
 
     private fun TestScope.createViewModel(
