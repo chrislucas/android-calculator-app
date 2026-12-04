@@ -17,7 +17,7 @@ import kotlinx.coroutines.withContext
 /**
  * Operações no Room (spec 05) e na fita da sessão (spec 06). O repositório coordena as duas fontes, sem UseCase: o `record`
  * grava no banco e **depois** na fita, então a fita nunca tem o que o banco não tem (se o `insert` lança, a fita não recebe).
- * O timestamp vem do [MonotonicTimeProvider]: é a chave da fita e nunca se repete no processo.
+ * O `deleteAll` segue a mesma ordem: limpa o banco e depois a fita. O timestamp vem do [MonotonicTimeProvider]: é a chave da fita e nunca se repete no processo.
  */
 internal class RoomOperationRepository(
     private val dao: OperationDao,
@@ -52,7 +52,11 @@ internal class RoomOperationRepository(
 
     override suspend fun delete(id: String) = withContext(ioDispatcher) { dao.deleteById(id) }
 
-    override suspend fun deleteAll() = withContext(ioDispatcher) { dao.deleteAll() }
+    /** Banco e depois fita (spec 07, R3.3): se o banco falha, a fita fica como estava e o erro chega a quem chamou. */
+    override suspend fun deleteAll() = withContext(ioDispatcher) {
+        dao.deleteAll()
+        sessionLog.clear()
+    }
 
     companion object {
         /** Defesa contra ciclo na linhagem; cadeias reais são bem menores. */

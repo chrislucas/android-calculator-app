@@ -19,6 +19,7 @@ composeBom = "2026.02.01"
 koin = "4.2.2"               # DI (nunca Hilt): BOM + koin-android + koin-androidx-compose
 datastore = "1.3.0"          # spec 04; declarado aqui
 room = "2.8.5"               # spec 05: plugin Gradle, runtime, compilador (KSP) e testing
+desugarJdkLibs = "2.1.5"     # spec 07: java.time (ZoneId, LocalDate, DateTimeFormatter) com minSdk 24
 
 junit = "4.13.2"
 androidxTestCore = "1.7.0"
@@ -47,6 +48,7 @@ androidx-room-runtime = { group = "androidx.room", name = "room-runtime", versio
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 androidx-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
+desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 
 # Compose (versões pelo BOM)
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

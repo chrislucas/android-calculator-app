@@ -202,6 +202,8 @@ internal fun HistoryScreen(
 - Conteúdo `@Composable` **stateless**: `XxxContent(uiState, onEvent)`. Só a `XxxScreen` toca ViewModel, `Context` e efeitos.
 - Dispatcher **injetado** por nome (`named(DispatcherNames.MAIN)` no ViewModel; `IO`/`DEFAULT` em repositórios e em trabalho pesado, como avaliar expressões ou amostrar gráficos). Nunca `Dispatchers.*` direto em regra.
 - Tempo e ids **injetados** (`TimeProvider`, `IdProvider` em `core.common`): nada de `System.currentTimeMillis()` ou `UUID.randomUUID()` dentro de regra.
+- Fuso **injetado** (`ZoneId`, `factory` em `core.di`, spec 07): datas por dia com `java.time` (disponível com `minSdk` 24 graças ao *core library desugaring*), nunca `ZoneId.systemDefault()` dentro de regra.
+- Trabalho que precisa sobreviver ao ViewModel (ex.: confirmar exclusões pendentes no `onCleared`) vai para o escopo do processo, `get(named(ScopeNames.APPLICATION))` (IO + `SupervisorJob`, spec 07). Nunca `GlobalScope`.
 - Estado que precisa sobreviver à morte do processo (expressão no visor, viewport do gráfico) vai para o `SavedStateHandle`.
 - Erros chegam à UI como tipos (`ExpressionError`) mapeados para `@StringRes` na apresentação; nunca `e.message`.
 

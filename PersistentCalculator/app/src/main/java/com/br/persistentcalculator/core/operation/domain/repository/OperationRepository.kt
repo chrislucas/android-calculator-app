@@ -27,5 +27,6 @@ interface OperationRepository {
     /** Apaga uma operação; as filhas viram raízes (`parentId = null`). */
     suspend fun delete(id: String)
 
+    /** Apaga todas as operações do banco **e** da fita da sessão (spec 06). Falha do banco propaga e não toca na fita. */
     suspend fun deleteAll()
 }

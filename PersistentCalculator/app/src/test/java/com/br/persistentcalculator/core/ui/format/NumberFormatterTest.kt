@@ -78,4 +78,18 @@ class NumberFormatterTest {
         assertEquals('.', english.decimalSeparator)
         assertEquals(',', portuguese.decimalSeparator)
     }
+
+    @Test
+    fun `given full result when formatted then every digit is kept with locale separators`() {
+        assertEquals("0.3333333333333333333333333333333333", english.formatFullResult(BigDecimal("0.3333333333333333333333333333333333")))
+        assertEquals("12.345.678.901,234567891", portuguese.formatFullResult(BigDecimal("12345678901.2345678910")))
+        assertEquals("−3,5", portuguese.formatFullResult(BigDecimal("-3.50")))
+        assertEquals("0", english.formatFullResult(BigDecimal("0.000")))
+    }
+
+    @Test
+    fun `given full result outside the plain range when formatted then scientific notation keeps every digit`() {
+        assertEquals("1.23456789012345678E25", english.formatFullResult(BigDecimal("1.23456789012345678E25")))
+        assertEquals("1,5E−10", portuguese.formatFullResult(BigDecimal("1.5E-10")))
+    }
 }

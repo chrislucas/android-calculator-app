@@ -111,4 +111,33 @@
     <string name="error_domain_power_factorial">Invalid power or factorial</string>
     <string name="error_overflow">Number too large</string>
     <string name="error_undefined_variable">No value for %1$s</string>
+
+    <!-- Histórico (spec 07) -->
+    <string name="history_clear_error">Couldn\'t clear the history</string>
+    <string name="history_delete_error">Couldn\'t delete this calculation</string>
+    <string name="navigate_back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="history_more_options">More options</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_dialog_title">Clear history?</string>
+    <string name="history_clear_dialog_text">All calculations will be deleted, including this session\'s tape. This can\'t be undone.</string>
+    <string name="history_clear_confirm">Clear</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_empty_title">No calculations yet</string>
+    <string name="history_empty_text">Calculations you finish with = show up here.</string>
+    <string name="history_continuation">Continues a previous calculation</string>
+    <string name="history_open_detail">Show details</string>
+    <string name="history_result">= %1$s</string>
+    <string name="history_deleted">Calculation deleted</string>
+    <string name="history_copy_result">Copy result</string>
+    <string name="history_result_copied">Result copied</string>
+    <string name="history_delete">Delete</string>
+    <string name="history_detail_expression">Expression</string>
+    <string name="history_detail_result">Result</string>
+    <string name="history_detail_rpn">Postfix notation (RPN)</string>
+    <string name="history_detail_angle_mode">Angle mode</string>
+    <string name="history_detail_date">Date and time</string>
+    <string name="history_angle_degrees">Degrees</string>
+    <string name="history_angle_radians">Radians</string>
 </resources>

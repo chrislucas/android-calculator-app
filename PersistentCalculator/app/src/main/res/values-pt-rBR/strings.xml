@@ -78,4 +78,33 @@
     <string name="error_domain_power_factorial">Potência ou fatorial inválido</string>
     <string name="error_overflow">Número grande demais</string>
     <string name="error_undefined_variable">Sem valor para %1$s</string>
+
+    <!-- Histórico (spec 07) -->
+    <string name="history_clear_error">Não foi possível limpar o histórico</string>
+    <string name="history_delete_error">Não foi possível excluir esta conta</string>
+    <string name="navigate_back">Voltar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="history_more_options">Mais opções</string>
+    <string name="history_clear">Limpar histórico</string>
+    <string name="history_clear_dialog_title">Limpar o histórico?</string>
+    <string name="history_clear_dialog_text">Todas as contas serão excluídas, inclusive a fita desta sessão. Não dá para desfazer.</string>
+    <string name="history_clear_confirm">Limpar</string>
+    <string name="history_today">Hoje</string>
+    <string name="history_yesterday">Ontem</string>
+    <string name="history_empty_title">Nenhuma conta ainda</string>
+    <string name="history_empty_text">As contas que você concluir com = aparecem aqui.</string>
+    <string name="history_continuation">Continuação de outra conta</string>
+    <string name="history_open_detail">Ver detalhes</string>
+    <string name="history_result">= %1$s</string>
+    <string name="history_deleted">Conta excluída</string>
+    <string name="history_copy_result">Copiar resultado</string>
+    <string name="history_result_copied">Resultado copiado</string>
+    <string name="history_delete">Excluir</string>
+    <string name="history_detail_expression">Expressão</string>
+    <string name="history_detail_result">Resultado</string>
+    <string name="history_detail_rpn">Notação pós-fixa (RPN)</string>
+    <string name="history_detail_angle_mode">Modo de ângulo</string>
+    <string name="history_detail_date">Data e hora</string>
+    <string name="history_angle_degrees">Graus</string>
+    <string name="history_angle_radians">Radianos</string>
 </resources>

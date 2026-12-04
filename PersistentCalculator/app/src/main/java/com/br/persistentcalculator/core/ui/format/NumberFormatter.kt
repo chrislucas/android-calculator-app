@@ -12,18 +12,24 @@ import java.util.Locale
  *
  * Resultado: até [MAX_SIGNIFICANT_DIGITS] dígitos significativos, sem zeros à direita, com os separadores do [locale];
  * fora de `[1e-9, 1e12)` usa notação científica (`1.234567E15`). Expressão: só troca o `.` pelo separador do locale.
- * O sinal negativo é o `−` de exibição, o mesmo da expressão.
+ * O sinal negativo é o `−` de exibição, o mesmo da expressão. [formatFullResult] usa as mesmas regras sem arredondar
+ * (detalhe do histórico, spec 07).
  */
 class NumberFormatter(locale: Locale) {
     private val symbols = DecimalFormatSymbols.getInstance(locale).apply { minusSign = DISPLAY_MINUS }
 
     val decimalSeparator: Char = symbols.decimalSeparator
 
-    fun formatResult(value: BigDecimal): String {
+    fun formatResult(value: BigDecimal): String = format(value.round(SIGNIFICANT))
+
+    /** Todos os dígitos guardados (até 34), sem o corte de [MAX_SIGNIFICANT_DIGITS]. */
+    fun formatFullResult(value: BigDecimal): String = format(value)
+
+    private fun format(value: BigDecimal): String {
         if (value.signum() == 0) return ZERO
-        val rounded = value.round(SIGNIFICANT).stripTrailingZeros()
-        val magnitude = rounded.abs()
-        return if (magnitude >= PLAIN_UPPER_LIMIT || magnitude < PLAIN_LOWER_LIMIT) scientific(rounded) else plain(rounded)
+        val normalized = value.stripTrailingZeros()
+        val magnitude = normalized.abs()
+        return if (magnitude >= PLAIN_UPPER_LIMIT || magnitude < PLAIN_LOWER_LIMIT) scientific(normalized) else plain(normalized)
     }
 
     fun formatExpression(expression: String): String = expression.replace(CANONICAL_DECIMAL_POINT, decimalSeparator)
