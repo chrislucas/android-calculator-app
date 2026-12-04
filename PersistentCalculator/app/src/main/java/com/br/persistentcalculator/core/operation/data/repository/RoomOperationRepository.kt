@@ -1,29 +1,38 @@
 package com.br.persistentcalculator.core.operation.data.repository
 
 import com.br.persistentcalculator.core.common.IdProvider
-import com.br.persistentcalculator.core.common.TimeProvider
+import com.br.persistentcalculator.core.common.MonotonicTimeProvider
 import com.br.persistentcalculator.core.operation.data.local.OperationDao
 import com.br.persistentcalculator.core.operation.data.mapper.OperationMapper
 import com.br.persistentcalculator.core.operation.domain.model.NewOperation
 import com.br.persistentcalculator.core.operation.domain.model.Operation
 import com.br.persistentcalculator.core.operation.domain.repository.OperationRepository
+import com.br.persistentcalculator.core.operation.domain.session.SessionOperationLog
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
+/**
+ * Operações no Room (spec 05) e na fita da sessão (spec 06). O repositório coordena as duas fontes, sem UseCase: o `record`
+ * grava no banco e **depois** na fita, então a fita nunca tem o que o banco não tem (se o `insert` lança, a fita não recebe).
+ * O timestamp vem do [MonotonicTimeProvider]: é a chave da fita e nunca se repete no processo.
+ */
 internal class RoomOperationRepository(
     private val dao: OperationDao,
+    private val sessionLog: SessionOperationLog,
     private val idProvider: IdProvider,
-    private val timeProvider: TimeProvider,
+    private val monotonicTime: MonotonicTimeProvider,
     private val ioDispatcher: CoroutineDispatcher,
 ) : OperationRepository {
     override suspend fun record(newOperation: NewOperation): Operation = withContext(ioDispatcher) {
         // O pai pode ter sido apagado no histórico depois do `=`: a conta vira raiz em vez de violar a chave estrangeira.
         val parentId = newOperation.parentId?.takeIf { dao.getById(it) != null }
-        val operation = newOperation.copy(parentId = parentId).toOperation(id = idProvider.newId(), timestamp = timeProvider.nowMillis())
+        val operation = newOperation.copy(parentId = parentId)
+            .toOperation(id = idProvider.newId(), timestamp = monotonicTime.nextTimestamp())
         dao.insert(OperationMapper.toEntity(operation))
+        sessionLog.put(operation)
         operation
     }
 

@@ -35,4 +35,12 @@ object SemanticsTags {
     const val KEY_SECOND = "calculator_key_second"
     const val KEY_ANGLE_MODE = "calculator_key_angle_mode"
     const val KEY_SCIENTIFIC_PREFIX = "calculator_key_scientific_"
+
+    // Fita da sessão e desfazer/refazer (spec 06)
+    const val TOOLBAR_UNDO = "calculator_toolbar_undo"
+    const val TOOLBAR_REDO = "calculator_toolbar_redo"
+    const val SESSION_TAPE = "calculator_session_tape"
+    const val SESSION_TAPE_LIST = "calculator_session_tape_list"
+    const val SESSION_TAPE_TOGGLE = "calculator_session_tape_toggle"
+    const val SESSION_TAPE_ENTRY_PREFIX = "calculator_session_tape_entry_"
 }

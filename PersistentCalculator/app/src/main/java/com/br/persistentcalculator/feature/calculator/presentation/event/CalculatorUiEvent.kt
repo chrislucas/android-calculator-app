@@ -23,6 +23,18 @@ sealed interface CalculatorUiEvent {
         data object BackspacePressed : EditEvent
 
         data object ClearPressed : EditEvent
+
+        /** Desfazer/refazer da edição (spec 06, R3). */
+        sealed interface HistoryEditEvent : EditEvent {
+            data object UndoPressed : HistoryEditEvent
+
+            data object RedoPressed : HistoryEditEvent
+        }
+    }
+
+    /** Fita da sessão (spec 06, R2). A linha chega pela chave (timestamp); o ViewModel lê o resultado completo na fita. */
+    sealed interface TapeEvent : CalculatorUiEvent {
+        data class EntryClicked(val timestamp: Long) : TapeEvent
     }
 
     data object EqualsPressed : CalculatorUiEvent

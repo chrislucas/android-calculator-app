@@ -5,6 +5,7 @@ import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.expression.ExpressionEngine
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
+import com.br.persistentcalculator.core.operation.data.memory.InMemorySessionOperationLog
 import com.br.persistentcalculator.core.operation.domain.model.Operation
 import com.br.persistentcalculator.core.testing.FakeOperationRepository
 import com.br.persistentcalculator.core.testing.MainDispatcherRule
@@ -48,6 +49,7 @@ class CalculatorViewModelOperationTest {
         editor = ExpressionEditor(),
         preferencesRepository = FakeCalculatorPreferencesRepository(preferences),
         operationRepository = operations,
+        sessionLog = InMemorySessionOperationLog(),
         defaultDispatcher = mainDispatcherRule.testDispatcher,
     ).also { advanceUntilIdle() }
 

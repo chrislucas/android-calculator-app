@@ -11,6 +11,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.ExpressionEngine
+import com.br.persistentcalculator.core.operation.data.memory.InMemorySessionOperationLog
 import com.br.persistentcalculator.core.testing.FakeOperationRepository
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionEditor
@@ -35,6 +36,7 @@ class CalculatorScreenSnackbarRobolectricTest {
             ExpressionEditor(),
             FakeCalculatorPreferencesRepository(),
             operations,
+            InMemorySessionOperationLog(),
             Dispatchers.Main,
         )
         composeRule.setContent {

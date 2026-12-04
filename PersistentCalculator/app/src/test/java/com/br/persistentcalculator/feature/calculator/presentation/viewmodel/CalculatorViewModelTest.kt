@@ -6,6 +6,7 @@ import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.expression.model.SyntaxError
+import com.br.persistentcalculator.core.operation.data.memory.InMemorySessionOperationLog
 import com.br.persistentcalculator.core.testing.FakeOperationRepository
 import com.br.persistentcalculator.core.testing.MainDispatcherRule
 import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionEditor
@@ -49,6 +50,7 @@ class CalculatorViewModelTest {
         editor = ExpressionEditor(),
         preferencesRepository = preferencesRepository,
         operationRepository = FakeOperationRepository(),
+        sessionLog = InMemorySessionOperationLog(),
         defaultDispatcher = mainDispatcherRule.testDispatcher,
     ).also { advanceUntilIdle() }
 
@@ -174,7 +176,11 @@ class CalculatorViewModelTest {
         viewModel.type("5")
         advanceUntilIdle()
 
-        assertEquals(CalculatorUiState.Ready(expression = "5", preview = ResultPreview.None, isResultShown = false), viewModel.ready)
+        // Desde a spec 06 o estado diz se há o que desfazer: houve edições antes do `5`.
+        assertEquals(
+            CalculatorUiState.Ready(expression = "5", preview = ResultPreview.None, isResultShown = false, canUndo = true),
+            viewModel.ready,
+        )
     }
 
     @Test
