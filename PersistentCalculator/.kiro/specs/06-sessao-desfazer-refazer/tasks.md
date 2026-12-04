@@ -1,6 +1,6 @@
 # 06 — Sessão e desfazer/refazer — Tarefas
 
-- [ ] 1. `MonotonicTimeProvider` (TDD) (R1.3).
+- [x] 1. `MonotonicTimeProvider` (TDD) (R1.3).
 - [ ] 2. `SessionOperationLog` + `InMemorySessionOperationLog` + `single`s no `operationModule` (Koin) + testes; `KoinModulesVerificationTest` verde (R1.1, R1.2, R1.5).
 - [ ] 3. `RoomOperationRepository.record` com `MonotonicTimeProvider` grava no banco e depois na fita + testes (R1.3, R1.4).
 - [ ] 4. `EditHistory` (TDD) (R3.1, R3.2).
