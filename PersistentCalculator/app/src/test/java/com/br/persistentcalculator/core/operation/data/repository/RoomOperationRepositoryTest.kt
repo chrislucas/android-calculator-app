@@ -5,10 +5,13 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.br.persistentcalculator.core.common.IdProvider
+import com.br.persistentcalculator.core.common.MonotonicTimeProvider
 import com.br.persistentcalculator.core.database.CalculatorDatabase
 import com.br.persistentcalculator.core.expression.model.AngleMode
+import com.br.persistentcalculator.core.operation.data.memory.InMemorySessionOperationLog
 import com.br.persistentcalculator.core.operation.domain.model.NewOperation
 import com.br.persistentcalculator.core.operation.domain.model.Operation
+import com.br.persistentcalculator.core.operation.domain.session.SessionOperationLog
 import com.br.persistentcalculator.core.testing.FakeIdProvider
 import com.br.persistentcalculator.core.testing.FakeTimeProvider
 import java.math.BigDecimal
@@ -19,6 +22,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -28,11 +32,22 @@ class RoomOperationRepositoryTest {
         .allowMainThreadQueries()
         .build()
     private val timeProvider = FakeTimeProvider(startMillis = 1_000L)
+    private val sessionLog = InMemorySessionOperationLog()
+
+    /** Fita que anota, a cada `put`, se a operação já estava no banco naquele momento. */
+    private val storedBeforePut = mutableListOf<Boolean>()
+    private val observingLog = object : SessionOperationLog by sessionLog {
+        override suspend fun put(operation: Operation) {
+            storedBeforePut += database.operationDao().getById(operation.id) != null
+            sessionLog.put(operation)
+        }
+    }
 
     private fun TestScope.repository(idProvider: IdProvider = FakeIdProvider()) = RoomOperationRepository(
         dao = database.operationDao(),
+        sessionLog = observingLog,
         idProvider = idProvider,
-        timeProvider = timeProvider,
+        monotonicTime = MonotonicTimeProvider(timeProvider),
         ioDispatcher = StandardTestDispatcher(testScheduler),
     )
 
@@ -98,6 +113,37 @@ class RoomOperationRepositoryTest {
 
         assertEquals(listOf("id-2"), afterDelete)
         assertEquals(emptyList<Operation>(), repository.observeAll().first())
+    }
+
+    @Test
+    fun `given new operation when recorded then it goes to the session log after the database`() = runTest {
+        val repository = repository()
+
+        val recorded = repository.record(newOperation())
+
+        assertEquals(listOf(recorded), sessionLog.observe().first())
+        assertEquals(listOf(true), storedBeforePut)
+    }
+
+    @Test
+    fun `given database failure when recording then the session log does not receive the operation`() = runTest {
+        val repository = repository(idProvider = { "same" })
+        val first = repository.record(newOperation())
+
+        val failure = runCatching { repository.record(newOperation(expression = "7×6", result = "42")) }.exceptionOrNull()
+
+        assertTrue("$failure", failure is SQLiteConstraintException)
+        assertEquals(listOf(first), sessionLog.observe().first())
+    }
+
+    @Test
+    fun `given stopped clock when recording several operations then timestamps are strictly increasing`() = runTest {
+        val repository = repository()
+
+        val timestamps = List(3) { repository.record(newOperation()).timestamp }
+
+        assertEquals(listOf(1_000L, 1_001L, 1_002L), timestamps)
+        assertEquals(timestamps, sessionLog.observe().first().map { it.timestamp })
     }
 
     @Test(expected = SQLiteConstraintException::class)

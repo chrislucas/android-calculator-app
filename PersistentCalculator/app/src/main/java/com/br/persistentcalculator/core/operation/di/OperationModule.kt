@@ -19,6 +19,12 @@ val operationModule = module {
     single { MonotonicTimeProvider(systemTimeProvider = get()) }
     single<SessionOperationLog> { InMemorySessionOperationLog() }
     single<OperationRepository> {
-        RoomOperationRepository(dao = get(), idProvider = get(), timeProvider = get(), ioDispatcher = get(named(DispatcherNames.IO)))
+        RoomOperationRepository(
+            dao = get(),
+            sessionLog = get(),
+            idProvider = get(),
+            monotonicTime = get(),
+            ioDispatcher = get(named(DispatcherNames.IO)),
+        )
     }
 }
