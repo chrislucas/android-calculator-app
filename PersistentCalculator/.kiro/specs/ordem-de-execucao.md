@@ -17,7 +17,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | 5 | `04-modo-cientifico` | 03 | Mesmo ViewModel/tela da 03 (corrente Calculadora); o motor já sabe as funções | Teclado científico, DEG/RAD persistido |
 | 6 | `05-persistencia-operacoes` | 03 | Base de dados de 06, 07 e 08 e convention `persistentcalculator.room` (usada também pela 12). Liga o `=` ao Room | Operações gravadas no banco |
 | 7 | `06-sessao-desfazer-refazer` | 05 | Usa `Operation` (05) e o ViewModel da calculadora (corrente Calculadora) | Desfazer/refazer e fita da sessão |
-| 8 | `07-historico-operacoes` | 05 | Primeira tela que lê o banco | Lista de operações |
+| 8 | `07-historico-operacoes` | 05, 06 | Primeira tela que lê o banco; o "limpar tudo" limpa também a fita da sessão (06) | Lista de operações |
 | 9 | `08-cadeias-operacoes` | 07, 06 | Edita o histórico (07) e a entrada da calculadora (rota com `continueFromOperationId`) | Continuar de uma operação e navegar pela linhagem |
 | 10 | `09-agrupadores-autocompletar` | 02, 03 (06 por conflito) | Estende o motor (tokens novos) e o editor da calculadora; depois da 06 para não conflitar no `CalculatorViewModel` | `{[()]}` e parênteses fantasmas |
 | 11 | `10-motor-graficos` | 02 | Domínio puro dos gráficos (TDD); só precisa do motor com variáveis | Testes de amostragem, raízes, extremos |
@@ -67,6 +67,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | 05.t5 | 03.t4 (evento `Equals`) | `OperationRepository.record` chamado pelo `CalculatorViewModel` no `=` |
 | 05.t1 | 02 (`CompiledExpression.postfixNotation`) | o RPN é gravado junto da operação |
 | 06.t3 | 05.t2–t3 (`Operation`, `RoomOperationRepository.record`) | o repositório grava no Room e depois na fita da sessão |
+| 07.t1 | 06.t3 (`SessionOperationLog`) | `deleteAll` limpa banco **e** fita; a fita nasce na 06. Os dois mexem em `RoomOperationRepository` e no teste dele |
 | 07.t2 | 05.t3 (`OperationRepository.observeAll`) | |
 | 08.t1 | 05.t3 (`getLineage`, `getChildren` no DAO) | consultas recursivas nascem na 05; a 08 monta `OperationRepository.getLineage(id): OperationLineage?` |
 | 08.t4 | 03 (rota `CalculatorRoute(continueFromOperationId)`) | a 01 já declara o parâmetro opcional |
@@ -83,7 +84,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | C | 02 | 01 mergeada |
 | D | 03 ∥ 10 | 02 mergeada |
 | E | 04 ∥ 05 ∥ 11 | 03 mergeada (04, 05); 10 mergeada (11) |
-| F | 06 ∥ 07 | 05 mergeada (06 também exige 04, por ser a mesma corrente) |
+| F | 06 ∥ 10 (07 depois da 06) | 05 mergeada (06 também exige 04, por ser a mesma corrente). A 07 depende da 06 pela fita (§3, 07.t1); em paralelo, a 07 limparia só o banco e quem entrasse por último juntaria |
 | G | 08 ∥ 09 ∥ 12 | 06 e 07 (08); 06 (09); 11, 05 e 04 (12) |
 
 **Nunca em paralelo:** specs da mesma corrente (§2). Os pontos de agregação (`AppNavHost`, `SemanticsTags`, os dois `strings.xml`, `libs.versions.toml`, `CalculatorDatabase`) dão conflito trivial: manter os dois lados. Mudança de schema no `CalculatorDatabase` (07/08 só acrescentam consultas, não tabelas) exige migração numerada e teste com `MigrationTestHelper`; se duas specs paralelas criarem migração, a segunda a entrar renumera.
@@ -109,12 +110,12 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | 02 | mergeada | 2026-12-03 | `feat/02-motor-expressoes` / PR #3 | Regex com grupos **numerados** (grupos nomeados exigem API 26; minSdk 24). `ExpressionNormalizer` só troca 1 caractere por 1 (`× ÷ −`) para preservar posições; `sin⁻¹`, `√`, `pi` resolvidos no `Lexer` pelo maior prefixo. `FunctionMath` compartilhado pelos dois avaliadores (paridade por construção). `DomainError(null)` cobre potência **e** fatorial. Posições: `EmptyParentheses` aponta o `(`; falta no fim aponta `expression.length`. No avaliador `Double`, `ln(0)` dá `NaN` (domínio), não -∞. Cobertura: extensão `coverageRules` no plugin de cobertura e `jacocoDebugCoverageVerification` no pre-push e na CI (`core.expression` 97,2%). Consequência de R3.1: `2 3` vira `2·3` (implícita entre números) |
 | 03 | mergeada | 2026-12-03 | `feat/03-calculadora-basica` / PR #4 | Commits iniciais da branch: AGP 9.5.3/Gradle 9.6.0 e `CONFIGURE_QUALITY_TOOLS.md` reescrito. Teclado com linhas dividindo a altura e paisagem lado a lado (critério de paisagem/fonte 200%). Erro do `=` em `CalculatorRed` (contraste no fundo preto). Tecla decimal com o separador do locale (string `comma` removida). `ExpressionErrorMessages` devolve `ErrorMessage(resId, formatArgs)`. Prévia com `collectLatest` (sem API experimental). Descoberta: ktlint exige SCREAMING em `const val` e o detekt deste projeto exige PascalCase em constante de topo; constantes de arquivo Compose vão num `private object`. M1 feito no AVD `Pixel_Tablet` |
 | 04 | mergeada | 2026-12-04 | `feat/04-modo-cientifico` / PR #5 | `core.datastore` com `DataStore<Preferences>` único (`calculator_settings`, chaves `calculator_`), pronto para a 12 (`graph_`). Teclas científicas em `CalculatorKey.ScientificKey`; `ScientificKeyLayout` resolve `ScientificKeyId` com `2nd` e a UI tira rótulo/descrição da tecla resolvida. `10ˣ` depois de operando insere `×10^(`. `Loading` mostra só o fundo; `=` ignorado até ler as preferências. Painel em `AnimatedVisibility` no retrato estreito; ao lado em paisagem e ≥ 600 dp (sem o botão da barra). pt-BR rotula `sen`/`tg`, a expressão guarda `sin(`/`tan(`. Persistência com processo morto conferida no AVD `Pixel_Tablet` |
-| 05 | concluída (aguardando merge) | 2026-12-04 | `feat/05-persistencia-operacoes` / PR #6 | Convention `persistentcalculator.room` (KSP 2.3.15 + Room 2.8.5) validada com AGP 9.5.3 e Kotlin 2.5.0 por um `@Database` provisório antes de seguir (sem precisar da skill `agp-9-upgrade`). `WITH RECURSIVE` testado em Robolectric. `record` transforma pai apagado em raiz (chave estrangeira). O `=` compila uma vez (RPN gravada e valor da mesma árvore) e exibe o resultado depois da gravação. Regras de encadeamento no `ExpressionEditor`, incluindo teclas da 04 e apagar. Falha ao gravar: Snackbar e resultado mantido. `MainDispatcherRuleTest` (01) corrigido: vazava exceção para o próximo `runTest`. M2 feito no AVD `Pixel_Tablet` (`am kill`, partida a frio, 2 linhas com pai → filha) |
+| 05 | mergeada | 2026-12-04 | `feat/05-persistencia-operacoes` / PR #6 | Convention `persistentcalculator.room` (KSP 2.3.15 + Room 2.8.5) validada com AGP 9.5.3 e Kotlin 2.5.0 por um `@Database` provisório antes de seguir (sem precisar da skill `agp-9-upgrade`). `WITH RECURSIVE` testado em Robolectric. `record` transforma pai apagado em raiz (chave estrangeira). O `=` compila uma vez (RPN gravada e valor da mesma árvore) e exibe o resultado depois da gravação. Regras de encadeamento no `ExpressionEditor`, incluindo teclas da 04 e apagar. Falha ao gravar: Snackbar e resultado mantido. `MainDispatcherRuleTest` (01) corrigido: vazava exceção para o próximo `runTest`. M2 feito no AVD `Pixel_Tablet` (`am kill`, partida a frio, 2 linhas com pai → filha) |
 | 06 | pendente | | | |
 | 07 | pendente | | | |
 | 08 | pendente | | | |
 | 09 | pendente | | | |
-| 10 | pendente | | | |
+| 10 | concluída (aguardando merge) | 2026-12-04 | `feat/10-motor-graficos` / PR #7 | Feita depois da 05 (onda D atrasada), antes da 06, por decisão do autor. Escala das tolerâncias = mediana de \|f\| na amostragem (a assinatura não recebe viewport). Degrau não resolvido no último nível de bissecção fecha o segmento (o detector não vê `abs(x)/x`). Extremos em polo descartados por teste de continuidade. Raízes só isoladas (`f − g` de funções iguais). `Viewport` com largura mínima relativa ao centro. `AxisScale` com rótulo canônico em `BigDecimal` (a UI localiza). `PlotPoint` não criado. Amostragem de 1080 px em ~0,6 ms. Cobertura de `feature.graph.domain` 100% |
 | 11 | pendente | | | |
 | 12 | pendente | | | |
 
@@ -127,6 +128,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-04 | Spec 10 executada antes da 06; onda F passa a 06 ∥ 10, com a 07 depois da 06 | Decisão do autor. Dependência 07.t1 → 06.t3 (fita da sessão no `deleteAll`) achada ao planejar o paralelismo |
 | 2026-12-03 | AGP 9.2.1 → 9.5.3 e Gradle 9.4.1 → 9.6.0, antes da spec 03 (commit próprio na branch da 03) | Upgrade do Android Studio; verificação completa verde sem mudança de código |
 | 2026-12-03 | Pre-push e CI passam a rodar `jacocoDebugCoverageVerification` (mínimos por pacote em `coverageRules`) | Spec 02 exige ≥ 90% em `core.expression`; regra sem execução não protege |
 | 2026-12-03 | Kotlin 2.5.0 e compileSdk 37 a partir da spec 01 (`targetSdk` 36) | Versões estáveis atuais das bibliotecas exigem; decisão do autor |
