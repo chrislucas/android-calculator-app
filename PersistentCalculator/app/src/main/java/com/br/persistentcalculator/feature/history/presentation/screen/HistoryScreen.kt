@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.DropdownMenu
@@ -164,7 +165,7 @@ fun HistoryContent(uiState: HistoryUiState, onEvent: (HistoryUiEvent) -> Unit, m
 private fun HistoryTopBar(onBackClick: () -> Unit, onClearClick: () -> Unit, isClearAvailable: Boolean) {
     var isMenuOpen by remember { mutableStateOf(false) }
     Row(modifier = Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBackClick, modifier = Modifier.testTag(SemanticsTags.HISTORY_BACK)) {
+        IconButton(onClick = onBackClick, modifier = Modifier.size(TopBarLayout.BUTTON_SIZE).testTag(SemanticsTags.HISTORY_BACK)) {
             Icon(
                 painterResource(R.drawable.ic_arrow_back),
                 contentDescription = stringResource(R.string.navigate_back),
@@ -179,7 +180,9 @@ private fun HistoryTopBar(onBackClick: () -> Unit, onClearClick: () -> Unit, isC
         )
         if (isClearAvailable) {
             Box {
-                IconButton(onClick = { isMenuOpen = true }, modifier = Modifier.testTag(SemanticsTags.HISTORY_MENU)) {
+                IconButton(onClick = {
+                    isMenuOpen = true
+                }, modifier = Modifier.size(TopBarLayout.BUTTON_SIZE).testTag(SemanticsTags.HISTORY_MENU)) {
                     Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.history_more_options), tint = CalculatorBeige)
                 }
                 DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
@@ -241,6 +244,11 @@ private fun DayLabel.key(): String = when (this) {
     DayLabel.Today -> "day-today"
     DayLabel.Yesterday -> "day-yesterday"
     is DayLabel.Date -> "day-$date"
+}
+
+/** O `IconButton` do Material 3 mede 40 dp; o alvo de toque do app é 48 dp. */
+private object TopBarLayout {
+    val BUTTON_SIZE = 48.dp
 }
 
 private object ContentType {
