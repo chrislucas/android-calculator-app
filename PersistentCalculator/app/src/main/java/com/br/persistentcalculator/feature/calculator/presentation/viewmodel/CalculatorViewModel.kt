@@ -73,6 +73,7 @@ class CalculatorViewModel(
     private val session = CalculatorEditorSession(savedStateHandle)
     private val continuation = CalculatorContinuation(savedStateHandle, operationRepository, session.state.map { it.parentOperationId })
     private val livePreview = MutableStateFlow<ResultPreview>(ResultPreview.None)
+    private val highlight = GroupingHighlight(viewModelScope, defaultDispatcher)
 
     /** Erro do último `=`; some na próxima edição. */
     private val equalsError = MutableStateFlow<ExpressionError?>(null)
@@ -88,7 +89,7 @@ class CalculatorViewModel(
 
     val uiState: StateFlow<CalculatorUiState> =
         combine(
-            combine(session.state, livePreview, equalsError, session.undoRedo, ::EditorView),
+            combine(session.state, livePreview, equalsError, session.undoRedo, highlight.current, ::EditorView),
             combine(preferences, isSecondFunctionActive, tape, continuation.isLoading, continuation.parent, ::Surroundings),
             ::toUiState,
         ).stateIn(viewModelScope, SharingStarted.Eagerly, CalculatorUiState.Loading)
@@ -134,6 +135,7 @@ class CalculatorViewModel(
             InputEvent.DecimalPointPressed -> CalculatorKey.DecimalPoint
             is InputEvent.OperatorPressed -> CalculatorKey.Operator(event.operator)
             InputEvent.ParenthesisPressed -> CalculatorKey.Parenthesis
+            is InputEvent.OpenGroupPressed -> CalculatorKey.OpenGroup(event.kind)
             InputEvent.PercentPressed -> CalculatorKey.Percent
             InputEvent.ToggleSignPressed -> CalculatorKey.ToggleSign
         }
@@ -162,7 +164,8 @@ class CalculatorViewModel(
 
     /**
      * `=` (specs 03 e 05): sucesso grava a operação e exibe o resultado; falha (inclusive incompleta) exibe a mensagem e não
-     * grava; vazio ou resultado já exibido (`=` repetido) é ignorado.
+     * grava; vazio ou resultado já exibido (`=` repetido) é ignorado. Os fechamentos fantasmas entram na expressão avaliada,
+     * gravada e exibida (spec 09, R2.3); na falha, continuam fantasmas.
      */
     private fun onEquals() {
         val state = session.current
@@ -170,8 +173,9 @@ class CalculatorViewModel(
         if (state.expression.isEmpty() || state.isResultShown) return
         viewModelScope.launch {
             // Compila uma vez: a RPN vai para a operação gravada e a mesma árvore é avaliada.
-            val evaluation = withContext(defaultDispatcher) {
-                engine.compile(state.expression).flatMap { compiled ->
+            val (expression, evaluation) = withContext(defaultDispatcher) {
+                val completed = state.expression + engine.ghostClosings(state.expression)
+                completed to engine.compile(completed).flatMap { compiled ->
                     compiled.evaluate(EvaluationContext(angleMode)).map { value -> compiled to value }
                 }
             }
@@ -181,8 +185,8 @@ class CalculatorViewModel(
                 is ExpressionResult.Success -> {
                     val (compiled, value) = evaluation.value
                     val operationId =
-                        record(NewOperation(state.expression, compiled.postfixNotation, value, angleMode, state.parentOperationId))
-                    if (session.current == state) edit(editor.showResult(state, value, operationId))
+                        record(NewOperation(expression, compiled.postfixNotation, value, angleMode, state.parentOperationId))
+                    if (session.current == state) edit(editor.showResult(state.copy(expression = expression), value, operationId))
                 }
 
                 is ExpressionResult.Failure -> equalsError.value = evaluation.error
@@ -234,6 +238,7 @@ class CalculatorViewModel(
     /** Mudança do editor feita pelo usuário (R3.1): vira um passo de desfazer e apaga o erro do último `=`. */
     private fun edit(edited: EditorState) {
         equalsError.value = null
+        highlight.onEdited(before = session.current.expression, after = edited.expression)
         session.apply(edited)
     }
 
@@ -245,7 +250,7 @@ class CalculatorViewModel(
     private fun toUiState(view: EditorView, surroundings: Surroundings): CalculatorUiState {
         val (preferences, isSecondActive, tape, isLoadingContinuation, parent) = surroundings
         if (preferences == null || isLoadingContinuation) return CalculatorUiState.Loading
-        val (state, preview, error, undoRedo) = view
+        val (state, preview, error, undoRedo, highlighted) = view
         val lastResult = state.lastResult
         val shownPreview = when {
             error != null -> ResultPreview.Error(error, isFinal = true)
@@ -263,11 +268,19 @@ class CalculatorViewModel(
             canRedo = undoRedo.canRedo,
             tape = tape,
             continuation = parent.takeIf { state.parentOperationId != null },
+            ghostClosings = engine.ghostClosings(state.expression),
+            highlightedGroupingRange = highlighted?.takeIf { it.expression == state.expression }?.range,
         )
     }
 
     /** O que vem do editor, junto, para o `combine` final caber em cinco fluxos. */
-    private data class EditorView(val state: EditorState, val preview: ResultPreview, val error: ExpressionError?, val undoRedo: UndoRedo)
+    private data class EditorView(
+        val state: EditorState,
+        val preview: ResultPreview,
+        val error: ExpressionError?,
+        val undoRedo: UndoRedo,
+        val highlight: GroupingHighlight.Highlight?,
+    )
 
     /** O resto da tela: preferências, `2nd`, fita e a continuação (spec 08). */
     private data class Surroundings(

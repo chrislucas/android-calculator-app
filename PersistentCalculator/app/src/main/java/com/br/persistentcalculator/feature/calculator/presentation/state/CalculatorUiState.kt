@@ -9,7 +9,11 @@ sealed class CalculatorUiState {
      */
     data object Loading : CalculatorUiState()
 
-    /** [expression] é canônica (`.` decimal, `× ÷ −`); a tela a converte para o locale. */
+    /**
+     * [expression] é canônica (`.` decimal, `× ÷ −`); a tela a converte para o locale. [ghostClosings] são os fechamentos
+     * que faltam, mostrados atenuados depois dela (spec 09); [highlightedGroupingRange] vai do aberto ao fechamento do par
+     * realçado (índices de [expression]).
+     */
     data class Ready(
         val expression: String,
         val preview: ResultPreview,
@@ -21,5 +25,7 @@ sealed class CalculatorUiState {
         val canRedo: Boolean = false,
         val tape: List<TapeEntryUi> = emptyList(),
         val continuation: ContinuationUi? = null,
+        val ghostClosings: String = "",
+        val highlightedGroupingRange: IntRange? = null,
     ) : CalculatorUiState()
 }
