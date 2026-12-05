@@ -237,8 +237,10 @@ class CalculatorViewModel(
         session.apply(edited)
     }
 
-    private suspend fun evaluate(expression: String, angleMode: AngleMode): ExpressionResult<BigDecimal> =
-        withContext(defaultDispatcher) { engine.evaluate(expression, EvaluationContext(angleMode)) }
+    /** Prévia com os fechamentos fantasmas acrescentados (spec 09, R2.2): `2×(3+4` já mostra `14`. */
+    private suspend fun evaluate(expression: String, angleMode: AngleMode): ExpressionResult<BigDecimal> = withContext(defaultDispatcher) {
+        engine.evaluate(expression + engine.ghostClosings(expression), EvaluationContext(angleMode))
+    }
 
     private fun toUiState(view: EditorView, surroundings: Surroundings): CalculatorUiState {
         val (preferences, isSecondActive, tape, isLoadingContinuation, parent) = surroundings
