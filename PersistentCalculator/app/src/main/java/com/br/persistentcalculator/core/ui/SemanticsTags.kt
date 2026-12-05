@@ -8,6 +8,7 @@ object SemanticsTags {
     // Visor da calculadora (spec 03)
     const val DISPLAY_EXPRESSION = "calculator_display_expression"
     const val DISPLAY_RESULT = "calculator_display_result"
+    const val DISPLAY_GHOST_CLOSINGS = "calculator_display_ghost_closings"
 
     // Barra da calculadora (spec 03)
     const val TOOLBAR_HISTORY = "calculator_toolbar_history"
@@ -23,6 +24,9 @@ object SemanticsTags {
     const val KEY_MULTIPLY = "calculator_key_multiply"
     const val KEY_DIVIDE = "calculator_key_divide"
     const val KEY_PARENTHESIS = "calculator_key_parenthesis"
+
+    /** Itens do menu do toque longo no `( )` (spec 09): prefixo + nome do `GroupingKind`. */
+    const val KEY_OPEN_GROUP_PREFIX = "calculator_key_open_group_"
     const val KEY_PERCENT = "calculator_key_percent"
     const val KEY_TOGGLE_SIGN = "calculator_key_toggle_sign"
     const val KEY_CLEAR = "calculator_key_clear"

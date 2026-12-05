@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -18,12 +19,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +64,10 @@ private object DisplaySizes {
     const val SECONDARY_ALPHA = 0.6f
     const val EMPTY_EXPRESSION = "0"
     const val ANGLE_MODE_SP = 14
+
+    /** Fantasmas: o texto do visor atenuado (spec 09, R2.1). */
+    const val GHOST_ALPHA = 0.38f
+    const val HIGHLIGHT_ALPHA = 0.5f
 }
 
 /**
@@ -70,15 +80,31 @@ internal fun expressionFontSize(length: Int): TextUnit {
 }
 
 /**
+ * Expressão com o par de agrupadores realçado (spec 09, R3.2): fundo nos dois caracteres de [range]. A troca de separador
+ * decimal do locale é de um caractere por um, então os índices da expressão canônica valem no texto exibido. O realce
+ * aparece e some sem animação.
+ */
+internal fun highlightedExpression(text: String, range: IntRange?): AnnotatedString = buildAnnotatedString {
+    append(text)
+    if (range != null && range.last < text.length) {
+        val style = SpanStyle(background = CalculatorPurple.copy(alpha = DisplaySizes.HIGHLIGHT_ALPHA))
+        addStyle(style, range.first, range.first + 1)
+        addStyle(style, range.last, range.last + 1)
+    }
+}
+
+/**
  * Visor: expressão (no locale) e, abaixo, a prévia ao vivo, o resultado do `=` ou o erro.
- * Com o resultado exibido, a expressão sobe menor e o resultado vira o valor principal (R3.1).
+ * Com o resultado exibido, a expressão sobe menor e o resultado vira o valor principal (R3.1). Os fechamentos que faltam
+ * vêm atenuados depois da expressão (spec 09).
  */
 @Composable
 fun CalculatorDisplay(state: CalculatorUiState.Ready, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) { NumberFormatter(locale) }
     val expression = formatter.formatExpression(state.expression).ifEmpty { DisplaySizes.EMPTY_EXPRESSION }
-    val expressionSize = if (state.isResultShown) DisplaySizes.SMALL_EXPRESSION_SP.sp else expressionFontSize(expression.length)
+    val shownLength = expression.length + state.ghostClosings.length
+    val expressionSize = if (state.isResultShown) DisplaySizes.SMALL_EXPRESSION_SP.sp else expressionFontSize(shownLength)
 
     Column(
         modifier = modifier.padding(bottom = 24.dp),
@@ -87,7 +113,8 @@ fun CalculatorDisplay(state: CalculatorUiState.Ready, modifier: Modifier = Modif
     ) {
         AngleModeIndicator(angleMode = state.angleMode, modifier = Modifier.align(Alignment.Start))
         ExpressionText(
-            text = expression,
+            text = highlightedExpression(expression, state.highlightedGroupingRange),
+            ghostClosings = state.ghostClosings,
             fontSize = expressionSize,
             modifier = Modifier
                 .fillMaxWidth()
@@ -111,27 +138,41 @@ private fun AngleModeIndicator(angleMode: AngleMode, modifier: Modifier = Modifi
     )
 }
 
+/**
+ * Expressão e, atenuados, os fechamentos fantasmas. O leitor de tela não lê os fantasmas: lê a expressão digitada e, se
+ * faltar fechar algo, quantos agrupadores faltam (spec 09).
+ */
 @Composable
-private fun ExpressionText(text: String, fontSize: TextUnit, modifier: Modifier = Modifier) {
+private fun ExpressionText(text: AnnotatedString, ghostClosings: String, fontSize: TextUnit, modifier: Modifier = Modifier) {
     val scrollState = rememberScrollState()
     // Mantém o fim da expressão (o que está sendo digitado) sempre visível.
     LaunchedEffect(scrollState) {
         snapshotFlow { scrollState.maxValue }.collect { scrollState.scrollTo(it) }
     }
-    Text(
-        text = text,
-        style = TextStyle(
-            color = CalculatorBeige,
-            fontSize = fontSize,
-            fontWeight = FontWeight.Light,
-            textAlign = TextAlign.End,
-        ),
-        maxLines = 1,
-        softWrap = false,
-        modifier = modifier
-            .horizontalScroll(scrollState)
-            .testTag(SemanticsTags.DISPLAY_EXPRESSION),
-    )
+    val style = TextStyle(color = CalculatorBeige, fontSize = fontSize, fontWeight = FontWeight.Light)
+    val missingDescription = pluralStringResource(R.plurals.cd_missing_closings, ghostClosings.length, ghostClosings.length)
+    Row(modifier = modifier.horizontalScroll(scrollState), horizontalArrangement = Arrangement.End) {
+        Text(
+            text = text,
+            style = style,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier
+                .semantics { if (ghostClosings.isNotEmpty()) contentDescription = "${text.text}, $missingDescription" }
+                .testTag(SemanticsTags.DISPLAY_EXPRESSION),
+        )
+        if (ghostClosings.isNotEmpty()) {
+            Text(
+                text = ghostClosings,
+                style = style.copy(color = CalculatorBeige.copy(alpha = DisplaySizes.GHOST_ALPHA)),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .semantics { hideFromAccessibility() }
+                    .testTag(SemanticsTags.DISPLAY_GHOST_CLOSINGS),
+            )
+        }
+    }
 }
 
 @Composable
@@ -254,6 +295,33 @@ private fun CalculatorDisplayRadiansPreview() {
             preview = ResultPreview.Value(BigDecimal("-0.988031624092862")),
             isResultShown = false,
             angleMode = AngleMode.RAD,
+        ),
+    )
+}
+
+@Preview
+@Composable
+private fun CalculatorDisplayGhostClosingsPreview() {
+    DisplayPreviewFrame(
+        CalculatorUiState.Ready(
+            expression = "2×(3+[4−1",
+            preview = ResultPreview.Value(BigDecimal("12")),
+            isResultShown = false,
+            ghostClosings = "])",
+        ),
+    )
+}
+
+@Preview
+@Composable
+private fun CalculatorDisplayHighlightedPairPreview() {
+    DisplayPreviewFrame(
+        CalculatorUiState.Ready(
+            expression = "2×(3+[4−1]",
+            preview = ResultPreview.Value(BigDecimal("12")),
+            isResultShown = false,
+            ghostClosings = ")",
+            highlightedGroupingRange = 5..9,
         ),
     )
 }

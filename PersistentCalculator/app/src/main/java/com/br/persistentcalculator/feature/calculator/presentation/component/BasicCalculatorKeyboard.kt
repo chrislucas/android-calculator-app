@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -51,14 +52,7 @@ fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modi
                 stringResource(R.string.cd_clear),
                 CalculatorRed,
             )
-            Key(
-                stringResource(R.string.parentheses),
-                SemanticsTags.KEY_PARENTHESIS,
-                InputEvent.ParenthesisPressed,
-                onEvent,
-                stringResource(R.string.cd_parentheses),
-                CalculatorPurple,
-            )
+            GroupingKey(onEvent, Modifier.fillMaxHeight())
             Key(
                 stringResource(R.string.percent),
                 SemanticsTags.KEY_PERCENT,
