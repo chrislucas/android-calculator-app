@@ -3,7 +3,7 @@
 - [x] 1. Motor (TDD): `GroupingKind.BRACKET/BRACE`, lexer, pilha no validador, `MismatchedGrouping` + mensagem/strings no mesmo commit, implícita com os novos agrupadores (R1.1–R1.4).
 - [x] 2. `missingClosings` (TDD) (R1.5).
 - [x] 3. `GroupingMatcher` (TDD) e, no `CalculatorViewModel`, `missingClosings` + avaliação de `expression + ghostClosings` pelo `ExpressionEngine` direto.
-- [ ] 4. Editor: `OpenGroup(kind)` e `( )` fechando pelo tipo do topo (R2.4, R3.1).
+- [x] 4. Editor: `OpenGroup(kind)` e `( )` fechando pelo tipo do topo (R2.4, R3.1).
 - [ ] 5. ViewModel: `ghostClosings`, prévia com autocompletar, `=` completando, realce temporizado + testes (R2.1–R2.3, R3.2).
 - [ ] 6. UI: fantasmas atenuados, realce, descrição de acessibilidade, menu de toque longo; previews; strings/plurals en/pt-BR (R2.1, R3).
 - [ ] 7. Testes de UI + ponta a ponta: digitar `2×(3+[4−1` mostra prévia `12` e `=` grava `2×(3+[4−1])`.

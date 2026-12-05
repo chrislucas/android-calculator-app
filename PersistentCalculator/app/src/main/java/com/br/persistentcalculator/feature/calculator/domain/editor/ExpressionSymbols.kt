@@ -14,16 +14,21 @@ internal object ExpressionSymbols {
     const val DECIMAL_POINT = '.'
     const val OPEN_PARENTHESIS = '('
     const val CLOSE_PARENTHESIS = ')'
+    const val OPEN_BRACKET = '['
+    const val CLOSE_BRACKET = ']'
+    const val OPEN_BRACE = '{'
+    const val CLOSE_BRACE = '}'
     const val PERCENT = '%'
     const val FACTORIAL = '!'
 
     val BINARY_OPERATORS = setOf(PLUS, MINUS, TIMES, DIVIDE, POWER)
 
     /** Depois destes, `−` é sinal (negativo), não subtração. */
-    val SIGN_CONTEXT = setOf(TIMES, DIVIDE, POWER, OPEN_PARENTHESIS)
+    val SIGN_CONTEXT = setOf(TIMES, DIVIDE, POWER, OPEN_PARENTHESIS, OPEN_BRACKET, OPEN_BRACE)
 
-    /** Caracteres que fecham um operando (além dos dígitos): `)`, `%`, `!` e as constantes `π`, `e`. */
-    val OPERAND_END = setOf(CLOSE_PARENTHESIS, PERCENT, FACTORIAL) + MathConstant.entries.map { it.symbol.single() }
+    /** Caracteres que fecham um operando (além dos dígitos): `) ] }`, `%`, `!` e as constantes `π`, `e`. */
+    val OPERAND_END =
+        setOf(CLOSE_PARENTHESIS, CLOSE_BRACKET, CLOSE_BRACE, PERCENT, FACTORIAL) + MathConstant.entries.map { it.symbol.single() }
 
     /** `nome(` de todas as grafias de função, do mais longo ao mais curto (apagar remove o nome inteiro). */
     val FUNCTION_OPENINGS: List<String> = MathFunction.entries
