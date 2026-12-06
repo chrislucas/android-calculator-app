@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sistema escuro: fundo preto desde o primeiro quadro, sem clarão branco ao abrir (spec 13, R5.2). -->
+    <style name="Theme.PersistentCalculator" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>
