@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.luminance
  * - [light]: as mesmas famílias, escurecidas para o fundo claro.
  *
  * Checagem no `PlotPaletteTest`:
- * - contraste ≥ 3:1 (WCAG 1.4.11, objeto gráfico) contra os fundos do tema (preto do app e superfícies do Material 3);
+ * - contraste ≥ 3:1 (WCAG 1.4.11, objeto gráfico) contra os fundos dos dois temas do app e superfícies do Material 3;
  * - distância de cor ΔE76 ≥ 15 entre quaisquer duas cores na visão normal e simulando protanopia, deuteranopia e
  *   tritanopia (Machado, Oliveira e Fernandes, 2009, severidade máxima). Medido: menor ΔE 16,1 na escura e 25,6 na clara.
  *
@@ -39,7 +39,7 @@ object PlotPalette {
         Color(0xFF5C4300),
     )
 
-    /** Variante para o fundo onde a curva é desenhada (o gráfico usa o fundo preto do app). */
+    /** Variante para o fundo onde a curva é desenhada (`CalculatorTheme.colors.background`, spec 13). */
     fun colorsFor(background: Color): List<Color> = if (background.luminance() < DARK_BACKGROUND_BELOW) dark else light
 
     fun color(index: Int, background: Color): Color = colorsFor(background)[index.mod(SIZE)]
