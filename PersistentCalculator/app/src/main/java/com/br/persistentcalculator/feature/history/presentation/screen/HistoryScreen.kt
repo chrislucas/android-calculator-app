@@ -31,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
@@ -41,11 +40,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.navigation.ContinueMode
@@ -140,7 +139,7 @@ fun HistoryScreen(
 @Composable
 fun HistoryContent(uiState: HistoryUiState, onEvent: (HistoryUiEvent) -> Unit, modifier: Modifier = Modifier) {
     var isClearDialogVisible by rememberSaveable { mutableStateOf(false) }
-    Column(modifier = modifier.fillMaxSize().background(CalculatorBackground).testTag(SemanticsTags.HISTORY_SCREEN)) {
+    Column(modifier = modifier.fillMaxSize().background(CalculatorTheme.colors.background).testTag(SemanticsTags.HISTORY_SCREEN)) {
         HistoryTopBar(
             onBackClick = { onEvent(HistoryUiEvent.BackPressed) },
             onClearClick = { isClearDialogVisible = true },
@@ -175,13 +174,13 @@ private fun HistoryTopBar(onBackClick: () -> Unit, onClearClick: () -> Unit, isC
             Icon(
                 painterResource(R.drawable.ic_arrow_back),
                 contentDescription = stringResource(R.string.navigate_back),
-                tint = CalculatorBeige,
+                tint = CalculatorTheme.colors.accentSecondary,
             )
         }
         Text(
             text = stringResource(R.string.history),
             style = MaterialTheme.typography.titleLarge,
-            color = Color.White,
+            color = CalculatorTheme.colors.content,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
         if (isClearAvailable) {
@@ -189,7 +188,11 @@ private fun HistoryTopBar(onBackClick: () -> Unit, onClearClick: () -> Unit, isC
                 IconButton(onClick = {
                     isMenuOpen = true
                 }, modifier = Modifier.size(TopBarLayout.BUTTON_SIZE).testTag(SemanticsTags.HISTORY_MENU)) {
-                    Icon(painterResource(R.drawable.ic_more_vert), stringResource(R.string.history_more_options), tint = CalculatorBeige)
+                    Icon(
+                        painterResource(R.drawable.ic_more_vert),
+                        stringResource(R.string.history_more_options),
+                        tint = CalculatorTheme.colors.accentSecondary,
+                    )
                 }
                 DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
                     DropdownMenuItem(
@@ -236,7 +239,7 @@ private fun SectionHeader(day: DayLabel, formats: HistoryFormats) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        color = CalculatorBeige,
+        color = CalculatorTheme.colors.accentSecondary,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -286,7 +289,7 @@ private object HistoryPreviewData {
     )
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun HistoryContentPreview() {
     PersistentCalculatorTheme { HistoryContent(uiState = HistoryUiState.Content(HistoryPreviewData.SECTIONS), onEvent = {}) }
@@ -298,13 +301,13 @@ private fun HistoryContentPortuguesePreview() {
     PersistentCalculatorTheme { HistoryContent(uiState = HistoryUiState.Content(HistoryPreviewData.SECTIONS), onEvent = {}) }
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun HistoryContentEmptyPreview() {
     PersistentCalculatorTheme { HistoryContent(uiState = HistoryUiState.Empty, onEvent = {}) }
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun HistoryContentDetailOpenPreview() {
     PersistentCalculatorTheme {

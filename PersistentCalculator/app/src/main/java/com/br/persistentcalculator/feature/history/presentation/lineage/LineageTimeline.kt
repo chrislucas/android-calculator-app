@@ -28,12 +28,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.feature.history.presentation.component.HistoryFormats
 import com.br.persistentcalculator.feature.history.presentation.component.rememberHistoryFormats
@@ -45,7 +43,6 @@ private object TimelineLayout {
     val LINE_WIDTH = 2.dp
     val DOT_SIZE = 12.dp
     val CURRENT_DOT_SIZE = 16.dp
-    val SECONDARY_TEXT = Color(0xFF9E9E9E)
 }
 
 /** Onde o nó fica na linha do tempo: decide se a linha sai por cima, por baixo ou pelos dois lados. */
@@ -90,7 +87,7 @@ internal fun LineageTimelineNode(
                 .padding(vertical = 8.dp)
                 .then(
                     if (isCurrent) {
-                        Modifier.background(CalculatorPurple.copy(alpha = 0.16f), RoundedCornerShape(8.dp)).padding(12.dp)
+                        Modifier.background(CalculatorTheme.colors.accentContainer, RoundedCornerShape(8.dp)).padding(12.dp)
                     } else {
                         Modifier
                     },
@@ -98,13 +95,13 @@ internal fun LineageTimelineNode(
         ) {
             Text(
                 text = formats.numbers.formatExpression(node.expression),
-                color = if (isCurrent) Color.White else TimelineLayout.SECONDARY_TEXT,
+                color = if (isCurrent) CalculatorTheme.colors.content else CalculatorTheme.colors.contentMuted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.history_result, formats.numbers.formatResult(node.result)),
-                color = if (isCurrent) CalculatorPurple else Color.White,
+                color = if (isCurrent) CalculatorTheme.colors.accent else CalculatorTheme.colors.content,
                 style = if (isCurrent) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -116,7 +113,7 @@ internal fun LineageTimelineNode(
 /** Linha vertical (cortada em cima no primeiro e embaixo no último) com a bolinha no meio. */
 @Composable
 private fun TimelineRail(position: TimelinePosition, isCurrent: Boolean) {
-    val lineColor = CalculatorBeige.copy(alpha = 0.5f)
+    val lineColor = CalculatorTheme.colors.accentSecondary.copy(alpha = 0.5f)
     Box(modifier = Modifier.width(TimelineLayout.RAIL_WIDTH).fillMaxHeight(), contentAlignment = Alignment.Center) {
         Column(modifier = Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             val hasTop = position == TimelinePosition.MIDDLE || position == TimelinePosition.LAST
@@ -127,7 +124,7 @@ private fun TimelineRail(position: TimelinePosition, isCurrent: Boolean) {
         Box(
             modifier = Modifier
                 .size(if (isCurrent) TimelineLayout.CURRENT_DOT_SIZE else TimelineLayout.DOT_SIZE)
-                .background(if (isCurrent) CalculatorPurple else CalculatorBeige, CircleShape),
+                .background(if (isCurrent) CalculatorTheme.colors.accent else CalculatorTheme.colors.accentSecondary, CircleShape),
         )
     }
 }
@@ -145,12 +142,12 @@ private object TimelinePreviewData {
     val CURRENT = LineageNodeUi("2", "5×4", BigDecimal(20))
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun LineageTimelinePreview() {
     PersistentCalculatorTheme {
         val formats = rememberHistoryFormats()
-        Column(Modifier.background(CalculatorBackground)) {
+        Column(Modifier.background(CalculatorTheme.colors.background)) {
             LineageTimelineNode(TimelinePreviewData.ROOT, TimelinePosition.FIRST, isCurrent = false, formats, tag = "root", onClick = {})
             LineageTimelineNode(TimelinePreviewData.CURRENT, TimelinePosition.LAST, isCurrent = true, formats, tag = "current")
         }
