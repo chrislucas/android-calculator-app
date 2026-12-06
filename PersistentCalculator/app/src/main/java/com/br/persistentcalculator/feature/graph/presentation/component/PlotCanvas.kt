@@ -48,6 +48,10 @@ import kotlin.math.tan
 internal val PlotSegmentCount = SemanticsPropertyKey<Int>("PlotSegmentCount")
 internal var SemanticsPropertyReceiver.plotSegmentCount by PlotSegmentCount
 
+/** Quanto da curva menos revelada já aparece (0 a 1; 1 sem curvas): os testes conferem a animação do traçado. */
+internal val PlotRevealedFraction = SemanticsPropertyKey<Float>("PlotRevealedFraction")
+internal var SemanticsPropertyReceiver.plotRevealedFraction by PlotRevealedFraction
+
 /**
  * Área do gráfico (R2): grade, eixos, rótulos e curvas no fundo do app. O tamanho em pixels vai para o ViewModel
  * (`CanvasSized`), que amostra para ele.
@@ -79,6 +83,7 @@ internal fun PlotCanvas(
     }
     val curveWidthPx = with(density) { 2.5.dp.toPx() }
     val colors = PlotPalette.colorsFor(CalculatorBackground)
+    val reveal = rememberCurveReveal(plots)
     val traceLineWidthPx = with(density) { 1.5.dp.toPx() }
     val traceDotRadiusPx = with(density) { 5.dp.toPx() }
     Box(modifier = modifier.fillMaxSize().clipToBounds()) {
@@ -88,12 +93,15 @@ internal fun PlotCanvas(
                 .background(CalculatorBackground)
                 .onSizeChanged { onEvent(ViewportEvent.CanvasSized(it.width, it.height)) }
                 .plotGestures(motion, onEvent)
-                .semantics { plotSegmentCount = plots.sumOf { it.segments.size } }
+                .semantics {
+                    plotSegmentCount = plots.sumOf { it.segments.size }
+                    plotRevealedFraction = plots.minOfOrNull(reveal::fraction) ?: 1f
+                }
                 .testTag(SemanticsTags.GRAPH_CANVAS),
         ) {
             val mapper = ScreenMapper(viewport, size.width.roundToInt(), size.height.roundToInt())
             drawAxes(axis, mapper, textMeasurer, formatter, axisStyle)
-            drawCurves(plots, mapper, colors, curveWidthPx)
+            drawCurves(plots, mapper, colors, curveWidthPx, reveal::fraction)
             trace?.let { drawTrace(it, mapper, colors, axisStyle.axisColor, traceLineWidthPx, traceDotRadiusPx) }
         }
         trace?.let { TraceLabel(it, Modifier.align(Alignment.TopStart).padding(8.dp)) }
