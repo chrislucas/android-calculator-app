@@ -157,4 +157,15 @@
     <string name="cd_fit">Voltar à vista padrão</string>
     <string name="cd_power">elevado a</string>
     <string name="cd_close_parenthesis">fechar parêntese</string>
+    <plurals name="cd_graph_summary">
+        <item quantity="one">Gráfico com %1$d função: %2$s. x de %3$s a %4$s, y de %5$s a %6$s</item>
+        <item quantity="many">Gráfico com %1$d funções: %2$s. x de %3$s a %4$s, y de %5$s a %6$s</item>
+        <item quantity="other">Gráfico com %1$d funções: %2$s. x de %3$s a %4$s, y de %5$s a %6$s</item>
+    </plurals>
+    <string name="cd_graph_empty">Gráfico sem funções. x de %1$s a %2$s, y de %3$s a %4$s</string>
+    <string name="cd_graph_function">função %1$d igual a %2$s</string>
+    <string name="cd_pan_left">Mover para a esquerda</string>
+    <string name="cd_pan_right">Mover para a direita</string>
+    <string name="cd_pan_up">Mover para cima</string>
+    <string name="cd_pan_down">Mover para baixo</string>
 </resources>

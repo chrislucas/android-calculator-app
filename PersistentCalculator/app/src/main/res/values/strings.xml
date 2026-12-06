@@ -191,4 +191,14 @@
     <string name="cd_fit">Back to the standard view</string>
     <string name="cd_power">power</string>
     <string name="cd_close_parenthesis">close parenthesis</string>
+    <plurals name="cd_graph_summary">
+        <item quantity="one">Graph with %1$d function: %2$s. x from %3$s to %4$s, y from %5$s to %6$s</item>
+        <item quantity="other">Graph with %1$d functions: %2$s. x from %3$s to %4$s, y from %5$s to %6$s</item>
+    </plurals>
+    <string name="cd_graph_empty">Graph with no functions. x from %1$s to %2$s, y from %3$s to %4$s</string>
+    <string name="cd_graph_function">function %1$d equals %2$s</string>
+    <string name="cd_pan_left">Move left</string>
+    <string name="cd_pan_right">Move right</string>
+    <string name="cd_pan_up">Move up</string>
+    <string name="cd_pan_down">Move down</string>
 </resources>

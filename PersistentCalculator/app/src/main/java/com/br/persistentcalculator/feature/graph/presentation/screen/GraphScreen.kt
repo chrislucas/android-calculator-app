@@ -132,7 +132,7 @@ internal fun GraphContent(
 @Composable
 private fun PlotArea(state: GraphUiState.Ready, onEvent: (GraphUiEvent) -> Unit, motion: ViewportMotion, modifier: Modifier = Modifier) {
     Box(modifier) {
-        PlotCanvas(state.viewport, state.axis, state.plots, state.trace, onEvent, motion = motion)
+        PlotCanvas(state.viewport, state.axis, state.plots, state.trace, state.functions, onEvent, motion = motion)
         ZoomControls(onEvent, Modifier.align(Alignment.BottomEnd).padding(12.dp))
     }
 }

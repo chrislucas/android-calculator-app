@@ -18,6 +18,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -37,6 +39,7 @@ import com.br.persistentcalculator.feature.graph.domain.viewport.ScreenMapper
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent.ViewportEvent
 import com.br.persistentcalculator.feature.graph.presentation.state.AxisUi
+import com.br.persistentcalculator.feature.graph.presentation.state.FunctionInputUi
 import com.br.persistentcalculator.feature.graph.presentation.state.PlotUi
 import com.br.persistentcalculator.feature.graph.presentation.state.TraceUi
 import com.br.persistentcalculator.feature.graph.presentation.state.TraceValueUi
@@ -62,10 +65,13 @@ internal fun PlotCanvas(
     axis: AxisUi,
     plots: List<PlotUi>,
     trace: TraceUi?,
+    functions: List<FunctionInputUi>,
     onEvent: (GraphUiEvent) -> Unit,
     modifier: Modifier = Modifier,
     motion: ViewportMotion = rememberViewportMotion(),
 ) {
+    val description = plotDescription(functions, plots, viewport)
+    val accessibilityActions = plotAccessibilityActions(onEvent)
     val textMeasurer = rememberTextMeasurer()
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) { NumberFormatter(locale) }
@@ -94,6 +100,8 @@ internal fun PlotCanvas(
                 .onSizeChanged { onEvent(ViewportEvent.CanvasSized(it.width, it.height)) }
                 .plotGestures(motion, onEvent)
                 .semantics {
+                    contentDescription = description
+                    customActions = accessibilityActions
                     plotSegmentCount = plots.sumOf { it.segments.size }
                     plotRevealedFraction = plots.minOfOrNull(reveal::fraction) ?: 1f
                 }
@@ -136,6 +144,7 @@ private fun PlotCanvasThreeFunctionsPreview() {
             axis = previewAxis(viewport),
             plots = listOf(previewPlot(0, viewport, ::sin), previewPlot(1, viewport) { it * it / 4 }, previewPlot(2, viewport, ::tan)),
             trace = null,
+            functions = emptyList(),
             onEvent = {},
             modifier = Modifier.size(360.dp, 240.dp),
         )
@@ -152,6 +161,7 @@ private fun PlotCanvasEmptyPreview() {
             axis = previewAxis(viewport),
             plots = emptyList(),
             trace = null,
+            functions = emptyList(),
             onEvent = {},
             modifier = Modifier.size(360.dp, 240.dp),
         )
@@ -168,6 +178,7 @@ private fun PlotCanvasAxesOffScreenPreview() {
             axis = previewAxis(viewport),
             plots = listOf(previewPlot(3, viewport) { 1 + it / 2 }),
             trace = null,
+            functions = emptyList(),
             onEvent = {},
             modifier = Modifier.size(360.dp, 240.dp),
         )
@@ -184,6 +195,7 @@ private fun PlotCanvasTracePreview() {
             axis = previewAxis(viewport),
             plots = listOf(previewPlot(0, viewport, ::sin), previewPlot(1, viewport) { it * it / 4 }),
             trace = TraceUi(x = 2.0, values = listOf(TraceValueUi("f0", 0, sin(2.0)), TraceValueUi("f1", 1, 1.0))),
+            functions = emptyList(),
             onEvent = {},
             modifier = Modifier.size(360.dp, 240.dp),
         )
