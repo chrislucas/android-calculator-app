@@ -38,6 +38,10 @@ Com o sistema no escuro (`cmd uimode night yes`) e o app no claro, os ícones da
 
 ![app claro com sistema escuro](capturas/13-tema/app-claro-sistema-escuro.jpg)
 
+## Girar durante a animação (R4.4)
+
+Toque no botão e, 150 ms depois, `cmd window user-rotation lock 1`: a Activity é recriada em retrato no tema novo (escuro, alternador `checked=true`), sem resto da foto do tema antigo e com `2+3 = 5` no visor. O Robolectric não cobre esse caso, porque lá a foto falha e a troca acontece sem círculo.
+
 ## Estado preservado
 
 Com `2+3` digitado, a troca mantém a expressão e a prévia `5` (o tema não recria a Activity).
