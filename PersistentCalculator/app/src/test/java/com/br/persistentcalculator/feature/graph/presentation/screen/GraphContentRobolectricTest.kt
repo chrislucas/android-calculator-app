@@ -161,4 +161,21 @@ class GraphContentRobolectricTest {
         ).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         assert(field.top >= plot.bottom) { "lista ($field) devia estar abaixo do gráfico ($plot)" }
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp", fontScale = 2.0f)
+    fun `given font at 200 percent when shown then the plot, the fields, the add button and the zoom controls are visible`() {
+        setContent(state(listOf(sine, square)))
+
+        canvas().assertIsDisplayed()
+        listOf("a", "b").forEach { composeRule.onNodeWithTag(SemanticsTags.GRAPH_FUNCTION_FIELD_PREFIX + it).assertIsDisplayed() }
+        listOf(
+            SemanticsTags.GRAPH_ADD_FUNCTION,
+            SemanticsTags.GRAPH_ZOOM_IN,
+            SemanticsTags.GRAPH_FIT,
+            SemanticsTags.GRAPH_ANGLE_MODE,
+        ).forEach {
+            composeRule.onNodeWithTag(it).assertIsDisplayed()
+        }
+    }
 }
