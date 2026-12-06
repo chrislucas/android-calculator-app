@@ -125,3 +125,25 @@ Nenhum UseCase. Compilar e amostrar são chamadas às classes de domínio da 10 
 - `FunctionInputListRobolectricTest`: chips inserem texto; erro aparece.
 - `AnimationScaleRobolectricTest` (ou teste com `MotionDurationScale` 0): curva completa sem quadros intermediários.
 - Ponta a ponta: calculadora → gráficos → digitar `x^2` → curva visível (tag da camada com contagem de segmentos > 0) → voltar.
+
+## Desvios na implementação
+
+| Design | Implementado | Motivo |
+|---|---|---|
+| Mapeador de erro na feature da calculadora | `ExpressionErrorMessages` sobe para `core.ui.error` (com `ErrorMessage`); `MathFunction.preferredSpelling` no modelo | Uma feature não importa outra; a lista de funções mostra os mesmos erros do motor |
+| `GraphViewModel` recebe o `ExpressionEngine` | Recebe `FunctionDefinitionParser`, `FunctionSampler` e `IdProvider` (ids das funções); o motor chega pelo parser | O VM só compila por meio do parser; ids testáveis |
+| Lista e viewport no ViewModel | Classes do pacote `GraphFunctions` e `GraphViewport` (padrão de `steering/arquitetura.md`) | `TooManyFunctions` do detekt |
+| `FunctionEvent.InsertSnippet` | Sem evento: o chip insere na posição do cursor na UI (`TextFieldValue.inserting`) e manda `TextChanged` | O cursor é estado de UI; o VM não precisa conhecê-lo |
+| `detectTransformGestures` + `VelocityTracker` | Detector próprio (`TransformGesture`): mesmo *touch slop*, guarda a velocidade, sem inércia depois de pinça ou cancelamento | `detectTransformGestures` não expõe o fim do gesto nem a velocidade |
+| Inércia via `AnimationFrame` | `animateDecay` manda `Transformed` (delta em pixels) a cada quadro | A conversão pixel → mundo fica toda no VM, como no arraste |
+| Traçado com `PathMeasure.getSegment` | `clipRect` até `largura × fração` (`CurveReveal`); revisões já reveladas no `rememberSaveable` | Esquerda → direita sem medir o `Path` a cada quadro; girar não repete a animação |
+| Grade nas marcas dos eixos | Papel quadriculado em níveis de `10ᵏ` (`GridLevel`, `GraphPaper`): opacidade pelo espaço entre linhas na tela, níveis finos surgem e os grossos se apagam sem saltos; rótulos continuam nas marcas 1-2-5 | Pedido do autor (quadriculado e zoom "infinito" como quadros infinitos). O zoom vai de 1e-9 a 1e9 (limite do `Viewport` da 10, precisão do `Double`) |
+| Zoom por pinça, toque duplo e botões | Também pela roda do mouse/touchpad, no ponteiro | Mesmo pedido; tablet com mouse |
+| Fundo do gráfico pelo tema | Sempre `CalculatorBackground`; `PlotPalette.colorsFor(fundo)` escolhe a variante pela luminância | Todas as telas do app usam o fundo preto |
+| Alvo de marcas fixo | `x` com 8 marcas; `y` proporcional à altura (2 a 16) | Unidades quadradas em qualquer proporção do canvas |
+| Rotação | Mantém a faixa de `x` e ajusta `y` (`zoomAxes`) para manter unidades quadradas | Girar não deforma o gráfico |
+| Teste de amostragem obsoleta com amostrador fake lento | `spyk(FunctionSampler)` com o `DEFAULT` num `TestCoroutineScheduler` separado | O `collectLatest` espera o bloco cancelado terminar; com o agendador separado o teste controla essa ordem |
+| `PlotCanvasRobolectricTest` | `GraphContentRobolectricTest` (canvas, botões, cursor, retrato e paisagem), `PlotGesturesRobolectricTest`, `CurveRevealRobolectricTest`, `AnimationScaleRobolectricTest` (`createComposeRule(effectContext = MotionDurationScale 0)`) | Um arquivo por assunto; a fração revelada e a contagem de segmentos saem em propriedades de semântica |
+| Descrição falada "função %1$d igual a …" | `%1$s` com o número como texto (`cd_function_equals`, uma string para o cursor e a descrição) | Lint `PluralsCandidate`: o número é identificador, não quantidade |
+
+Marco M4 (AVD `Pixel_Tablet_Google_Api`, 2560×1600, GPU do host) com `sin(x)`, `x^2` e `tan(x)`: arrastar, inércia e zoom pela roda (`input mouse scroll`, 24 passos) → 434 quadros, 1,15% com atraso (5), p50 17 ms, p90 21 ms, p99 25 ms. Pinça de verdade não dá para injetar com `adb input`; a roda manda o mesmo `Transformed(zoom, centroide)` e passa pelo mesmo caminho de VM, amostragem e desenho. Sem linha vertical nas assíntotas de `tan(x)`. Com "Remover animações", enquadrar salta direto e a curva nova sai inteira. Primeira medição com o renderizador por software do AVD (SwiftShader) deu p50 85 ms: descartada, como na spec 07.

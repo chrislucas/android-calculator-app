@@ -93,4 +93,22 @@ object SemanticsTags {
     const val LINEAGE_CONTINUE = "lineage_continue"
     const val LINEAGE_EDIT = "lineage_edit"
     const val LINEAGE_NOT_FOUND = "lineage_not_found"
+
+    // Gráficos (spec 11): itens da lista = prefixo + id da função; chip = GRAPH_CHIP_PREFIX + trecho inserido
+    const val GRAPH_SCREEN = "graph_screen"
+    const val GRAPH_CANVAS = "graph_canvas"
+    const val GRAPH_TRACE_LABEL = "graph_trace_label"
+    const val GRAPH_BACK = "graph_back"
+    const val GRAPH_ANGLE_MODE = "graph_angle_mode"
+    const val GRAPH_ZOOM_IN = "graph_zoom_in"
+    const val GRAPH_ZOOM_OUT = "graph_zoom_out"
+    const val GRAPH_FIT = "graph_fit"
+    const val GRAPH_ADD_FUNCTION = "graph_add_function"
+    const val GRAPH_NO_FUNCTIONS = "graph_no_functions"
+    const val GRAPH_FUNCTION_FIELD_PREFIX = "graph_function_field_"
+    const val GRAPH_FUNCTION_ERROR_PREFIX = "graph_function_error_"
+    const val GRAPH_FUNCTION_VISIBILITY_PREFIX = "graph_function_visibility_"
+    const val GRAPH_FUNCTION_REMOVE_PREFIX = "graph_function_remove_"
+    const val GRAPH_CHIPS = "graph_chips"
+    const val GRAPH_CHIP_PREFIX = "graph_chip_"
 }

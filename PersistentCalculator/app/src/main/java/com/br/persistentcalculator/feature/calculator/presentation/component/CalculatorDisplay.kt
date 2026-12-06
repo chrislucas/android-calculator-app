@@ -48,8 +48,8 @@ import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.expression.model.MathFunction
 import com.br.persistentcalculator.core.expression.model.SyntaxError
 import com.br.persistentcalculator.core.ui.SemanticsTags
+import com.br.persistentcalculator.core.ui.error.ExpressionErrorMessages
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
-import com.br.persistentcalculator.feature.calculator.presentation.mapper.ExpressionErrorMessages
 import com.br.persistentcalculator.feature.calculator.presentation.mapper.ScientificKeyLabels
 import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview

@@ -110,6 +110,25 @@ class ViewportTest {
     }
 
     @Test
+    fun `given margin fraction when expanded then each side grows by that fraction of the span`() {
+        val expanded = Viewport(xMin = 0.0, xMax = 4.0, yMin = -1.0, yMax = 1.0).expandedBy(0.25)
+
+        assertEquals(Viewport(xMin = -1.0, xMax = 5.0, yMin = -1.5, yMax = 1.5), expanded)
+    }
+
+    @Test
+    fun `given zero negative or non finite fraction when expanded then viewport is unchanged`() {
+        listOf(0.0, -0.25, Double.NaN, Double.POSITIVE_INFINITY).forEach { assertEquals("$it", square, square.expandedBy(it)) }
+    }
+
+    @Test
+    fun `given viewport near the maximum span when expanded then it stays valid`() {
+        val huge = Viewport(xMin = -4e8, xMax = 4e8, yMin = -4e8, yMax = 4e8)
+
+        assertValid(huge.expandedBy(0.25))
+    }
+
+    @Test
     fun `given aspect ratio when standard is built then x spans minus ten to ten with square units`() {
         assertEquals(Viewport(-10.0, 10.0, -20.0, 20.0), Viewport.standard(aspectRatio = 2.0))
         assertEquals(Viewport(-10.0, 10.0, -5.0, 5.0), Viewport.standard(aspectRatio = 0.5))

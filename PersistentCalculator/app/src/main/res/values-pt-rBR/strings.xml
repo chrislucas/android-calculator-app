@@ -140,4 +140,31 @@
     <string name="lineage_previous_branch">Ramo anterior</string>
     <string name="lineage_next_branch">Próximo ramo</string>
     <string name="lineage_not_found">Esta operação não existe mais</string>
+    <!-- Gráficos (spec 11) -->
+    <string name="graph_function_limit">Dá para plotar até 6 funções</string>
+    <string name="cd_function_equals">função %1$s igual a %2$s</string>
+    <string name="graph_trace_undefined">indefinido</string>
+    <string name="graph_title">Gráficos</string>
+    <string name="graph_add_function">Adicionar função</string>
+    <string name="graph_function_hint">ex.: x^2</string>
+    <string name="graph_function_name">função %1$d</string>
+    <string name="graph_no_functions">Adicione uma função para ver o gráfico</string>
+    <string name="cd_show_function">Mostrar função %1$d</string>
+    <string name="cd_hide_function">Ocultar função %1$d</string>
+    <string name="cd_remove_function">Remover função %1$d</string>
+    <string name="cd_zoom_in">Aproximar</string>
+    <string name="cd_zoom_out">Afastar</string>
+    <string name="cd_fit">Voltar à vista padrão</string>
+    <string name="cd_power">elevado a</string>
+    <string name="cd_close_parenthesis">fechar parêntese</string>
+    <plurals name="cd_graph_summary">
+        <item quantity="one">Gráfico com %1$d função: %2$s. x de %3$s a %4$s, y de %5$s a %6$s</item>
+        <item quantity="many">Gráfico com %1$d funções: %2$s. x de %3$s a %4$s, y de %5$s a %6$s</item>
+        <item quantity="other">Gráfico com %1$d funções: %2$s. x de %3$s a %4$s, y de %5$s a %6$s</item>
+    </plurals>
+    <string name="cd_graph_empty">Gráfico sem funções. x de %1$s a %2$s, y de %3$s a %4$s</string>
+    <string name="cd_pan_left">Mover para a esquerda</string>
+    <string name="cd_pan_right">Mover para a direita</string>
+    <string name="cd_pan_up">Mover para cima</string>
+    <string name="cd_pan_down">Mover para baixo</string>
 </resources>

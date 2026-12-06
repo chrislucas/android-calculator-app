@@ -171,4 +171,33 @@
     <string name="lineage_previous_branch">Previous branch</string>
     <string name="lineage_next_branch">Next branch</string>
     <string name="lineage_not_found">This calculation no longer exists</string>
+    <!-- Gráficos (spec 11) -->
+    <string name="graph_function_limit">You can plot up to 6 functions</string>
+    <string name="graph_function_label" translatable="false">f%1$s</string>
+    <string name="graph_trace_x" translatable="false">x = %1$s</string>
+    <string name="graph_trace_value" translatable="false">%1$s = %2$s</string>
+    <string name="cd_function_equals">function %1$s equals %2$s</string>
+    <string name="graph_trace_undefined">undefined</string>
+    <string name="graph_title">Graphs</string>
+    <string name="graph_add_function">Add function</string>
+    <string name="graph_function_hint">e.g. x^2</string>
+    <string name="graph_function_name">function %1$d</string>
+    <string name="graph_no_functions">Add a function to see its graph</string>
+    <string name="cd_show_function">Show function %1$d</string>
+    <string name="cd_hide_function">Hide function %1$d</string>
+    <string name="cd_remove_function">Remove function %1$d</string>
+    <string name="cd_zoom_in">Zoom in</string>
+    <string name="cd_zoom_out">Zoom out</string>
+    <string name="cd_fit">Back to the standard view</string>
+    <string name="cd_power">power</string>
+    <string name="cd_close_parenthesis">close parenthesis</string>
+    <plurals name="cd_graph_summary">
+        <item quantity="one">Graph with %1$d function: %2$s. x from %3$s to %4$s, y from %5$s to %6$s</item>
+        <item quantity="other">Graph with %1$d functions: %2$s. x from %3$s to %4$s, y from %5$s to %6$s</item>
+    </plurals>
+    <string name="cd_graph_empty">Graph with no functions. x from %1$s to %2$s, y from %3$s to %4$s</string>
+    <string name="cd_pan_left">Move left</string>
+    <string name="cd_pan_right">Move right</string>
+    <string name="cd_pan_up">Move up</string>
+    <string name="cd_pan_down">Move down</string>
 </resources>

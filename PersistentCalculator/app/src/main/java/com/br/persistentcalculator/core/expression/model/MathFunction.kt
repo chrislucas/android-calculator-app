@@ -16,4 +16,7 @@ enum class MathFunction(val symbol: String, val synonyms: List<String> = emptyLi
     ;
 
     val spellings: List<String> get() = listOf(symbol) + synonyms
+
+    /** Grafia para mostrar ao usuário: a de tecla quando houver (`√`, `sin⁻¹`); senão o nome canônico (`ln`). */
+    val preferredSpelling: String get() = synonyms.firstOrNull() ?: symbol
 }

@@ -37,7 +37,7 @@ internal object ExpressionSymbols {
         .sortedByDescending { it.length }
 
     /** Grafia de tecla quando houver (`√`, `sin⁻¹`); senão o nome canônico (`ln`). */
-    fun functionText(function: MathFunction): String = function.synonyms.firstOrNull() ?: function.symbol
+    fun functionText(function: MathFunction): String = function.preferredSpelling
 
     fun of(operator: BinaryOperator): Char = when (operator) {
         BinaryOperator.ADD -> PLUS
