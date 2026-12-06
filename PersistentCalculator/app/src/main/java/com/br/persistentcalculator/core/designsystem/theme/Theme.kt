@@ -1,58 +1,51 @@
 package com.br.persistentcalculator.core.designsystem.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-     */
-)
-
+/**
+ * Tema do app (spec 13): fornece [CalculatorTheme.colors] e um `MaterialTheme.colorScheme` derivado dos mesmos papéis,
+ * para os componentes do Material 3 seguirem o tema sem cor manual (R1.4). Sem cor dinâmica: a identidade
+ * preto/roxo/bege é a marca do app (R1.5). Sem argumento segue o sistema, o que as previews resolvem pelo `uiMode`.
+ */
 @Composable
-fun PersistentCalculatorTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit,
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-
-        else -> LightColorScheme
+fun PersistentCalculatorTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    val colors = if (darkTheme) CalculatorPalettes.Dark else CalculatorPalettes.Light
+    CompositionLocalProvider(LocalCalculatorColors provides colors) {
+        MaterialTheme(colorScheme = colors.toColorScheme(), typography = Typography, content = content)
     }
+}
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content,
+private fun CalculatorColors.toColorScheme(): ColorScheme {
+    val base = if (isDark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = accent,
+        onPrimary = onAccent,
+        primaryContainer = accentContainer,
+        onPrimaryContainer = content,
+        secondary = accentSecondary,
+        onSecondary = background,
+        background = background,
+        onBackground = content,
+        surface = background,
+        onSurface = content,
+        surfaceVariant = keySurface,
+        onSurfaceVariant = contentMuted,
+        surfaceContainerLowest = keySurface,
+        surfaceContainerLow = keySurface,
+        surfaceContainer = keySurface,
+        surfaceContainerHigh = keySurface,
+        surfaceContainerHighest = keySurface,
+        inverseSurface = content,
+        inverseOnSurface = background,
+        outline = outline,
+        outlineVariant = divider,
+        error = error,
+        onError = onError,
     )
 }

@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import com.br.persistentcalculator.app.AppNavHost
-import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.feature.theme.presentation.AppTheme
 
 /**
  * Activity única do app: calculadora persistente com histórico, cadeias de operações e gráficos.
@@ -22,9 +22,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            PersistentCalculatorTheme {
+            // O tema e a revelação circular envolvem o Scaffold: o círculo cobre também a área atrás das barras.
+            AppTheme { onToggleTheme ->
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    AppNavHost(modifier = Modifier.padding(innerPadding))
+                    AppNavHost(modifier = Modifier.padding(innerPadding), onToggleTheme = onToggleTheme)
                 }
             }
         }

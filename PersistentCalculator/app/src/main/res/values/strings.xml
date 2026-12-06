@@ -200,4 +200,9 @@
     <string name="cd_pan_right">Move right</string>
     <string name="cd_pan_up">Move up</string>
     <string name="cd_pan_down">Move down</string>
+    <!-- Tema claro e escuro (spec 13): o alternador fala "Dark theme, on". -->
+    <string name="theme_dark">Dark theme</string>
+    <string name="theme_on">On</string>
+    <string name="theme_off">Off</string>
+    <string name="theme_toggle_action">switch theme</string>
 </resources>

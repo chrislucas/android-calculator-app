@@ -18,10 +18,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
@@ -49,10 +49,10 @@ fun ContinuationBanner(continuation: ContinuationUi, onDiscard: () -> Unit, modi
         modifier = modifier.fillMaxWidth().testTag(SemanticsTags.CONTINUATION_BANNER),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painter = painterResource(R.drawable.ic_link), contentDescription = null, tint = CalculatorBeige)
+        Icon(painter = painterResource(R.drawable.ic_link), contentDescription = null, tint = CalculatorTheme.colors.accentSecondary)
         Text(
             text = text,
-            color = CalculatorBeige,
+            color = CalculatorTheme.colors.accentSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
@@ -61,17 +61,18 @@ fun ContinuationBanner(continuation: ContinuationUi, onDiscard: () -> Unit, modi
             Icon(
                 painter = painterResource(R.drawable.ic_close),
                 contentDescription = stringResource(R.string.continuation_discard),
-                tint = CalculatorBeige,
+                tint = CalculatorTheme.colors.accentSecondary,
             )
         }
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun ContinuationBannerPreview() {
     PersistentCalculatorTheme {
-        ContinuationBanner(ContinuationUi("2+3", BigDecimal(5)), onDiscard = {}, modifier = Modifier.background(CalculatorBackground))
+        ContinuationBanner(ContinuationUi("2+3", BigDecimal(5)), onDiscard = {
+        }, modifier = Modifier.background(CalculatorTheme.colors.background))
     }
 }
 
@@ -82,7 +83,7 @@ private fun ContinuationBannerPortuguesePreview() {
         ContinuationBanner(
             ContinuationUi("1234.5×2", BigDecimal("2469")),
             onDiscard = {},
-            modifier = Modifier.background(CalculatorBackground),
+            modifier = Modifier.background(CalculatorTheme.colors.background),
         )
     }
 }

@@ -22,7 +22,8 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | 10 | `09-agrupadores-autocompletar` | 02, 03 (06 por conflito) | Estende o motor (tokens novos) e o editor da calculadora; depois da 06 para não conflitar no `CalculatorViewModel` | `{[()]}` e parênteses fantasmas |
 | 11 | `10-motor-graficos` | 02 | Domínio puro dos gráficos (TDD); só precisa do motor com variáveis | Testes de amostragem, raízes, extremos |
 | 12 | `11-plotagem-interativa` | 10, 01 | Tela, animação e gestos | Gráficos animados e interativos |
-| 13 | `12-analise-funcoes` | 11, 05, 04 | Marca raízes/extremos/interseções e persiste as funções num banco próprio da feature (usa a convention Room da 05) | Análise completa |
+| 13 | `13-tema-claro-escuro` | 11, 04 (e todas as telas: 03–09) | Pedido do autor (2026-12-06). Migra as cores fixas de todas as telas para tokens; antes da 12 para a análise já nascer com os tokens. Usa o `core.datastore` da 04 | Tema claro/escuro com revelação circular, escolha persistida |
+| 14 | `12-analise-funcoes` | 11, 05, 04, 13 | Marca raízes/extremos/interseções e persiste as funções num banco próprio da feature (usa a convention Room da 05) | Análise completa |
 
 **Critérios usados, em ordem de peso:** (1) dependência de código; (2) risco técnico cedo (motor de expressões e combinação AGP 9 + KSP + Room); (3) feedback vertical rápido; (4) conflito de arquivos (specs que editam o mesmo ViewModel ficam em sequência).
 
@@ -31,6 +32,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 - **M2, após a 05:** calcular, matar o app (`adb shell am kill`), reabrir e conferir que a operação está no banco (`adb shell run-as com.br.persistentcalculator sqlite3 …` ou App Inspection do Android Studio).
 - **M3, após a 08:** continuar de uma operação antiga, calcular, abrir a linhagem e conferir pai → filha.
 - **M4, após a 11:** plotar `sin(x)`, `x^2` e `tan(x)`; arrastar, pinçar e tocar duas vezes; conferir fluidez (sem engasgos visíveis) e a ausência de linha vertical nas assíntotas de `tan`. Repetir com "Remover animações" ligado nas opções do desenvolvedor.
+- **M5, após a 13:** alternar o tema 10 vezes na calculadora e uma vez no gráfico com 3 funções (GPU do host, `dumpsys gfxinfo`); capturar o círculo no meio da animação nos dois sentidos; conferir os ícones das barras com o sistema no tema oposto ao do app; repetir com "Remover animações".
 
 ## 2. Grafo de dependências
 
@@ -40,8 +42,10 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
                 │       │       ├─► 07 ─┴─► 08
                 │       │       └──────────────────┐
                 │       └─► 09 (depois da 06)      │
-                └─► 10 ─► 11 ─► 12 ◄───────────────┘
+                └─► 10 ─► 11 ─► 13 ─► 12 ◄─────────┘
 ```
+
+A 13 também depende de todas as telas existentes (03–09), que ela migra para os tokens de cor, e do `core.datastore` (04).
 
 **Correntes de arquivos** (sequenciais dentro da corrente; independentes entre si):
 
@@ -52,6 +56,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | Histórico | 07 → 08 | `HistoryViewModel`, `HistoryScreen`, `history/navigation` |
 | Gráficos | 10 → 11 → 12 | `feature.graph.*` |
 | Persistência | 05 → 07 → 08 (consultas novas no DAO) | `OperationDao`, `CalculatorDatabase`, schemas |
+| Tema | 13 (toca todas as correntes de UI) | `core.designsystem.theme`, todos os arquivos de tela, `MainActivity`, `AppNavHost`, `CalculatorToolbar` |
 
 ## 3. Dependências entre tasks (cruzam specs)
 
@@ -74,6 +79,9 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | 09.t1 | 02.t2–t3 | tokens de agrupador no lexer e no validador |
 | 10.t1 | 02.t7 (`CompiledExpression.evaluateDouble(variables)`) | motor compila uma vez com a variável `x` |
 | 12.t3 | 05.t1 (convention `persistentcalculator.room`), 04.t2 (`core.datastore`) | banco próprio `graph.db` (decisão D1 da 12); sem migração no `CalculatorDatabase` |
+| 12 (UI) | 13.t2 (`CalculatorTheme.colors`) | marcadores, tabela de valores e painel usam os tokens; nenhuma cor fixa |
+| 13.t7 | 04.t2 (`core.datastore`) | chave `theme_is_dark` no DataStore único |
+| 13.t5 | 11 (`PlotPalette`, `AxisStyle`, papel quadriculado) | gráfico migrado para `gridLine`/`axisLine` e paleta pela luminância de `colors.background` |
 
 ## 4. Paralelização (ondas, em git worktrees)
 
@@ -85,7 +93,9 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | D | 03 ∥ 10 | 02 mergeada |
 | E | 04 ∥ 05 ∥ 11 | 03 mergeada (04, 05); 10 mergeada (11) |
 | F | 06 ∥ 10 (07 depois da 06) | 05 mergeada (06 também exige 04, por ser a mesma corrente). A 07 depende da 06 pela fita (§3, 07.t1); em paralelo, a 07 limparia só o banco e quem entrasse por último juntaria |
-| G | 08 ∥ 09 ∥ 12 | 06 e 07 (08); 06 (09); 11, 05 e 04 (12) |
+| G | 08 ∥ 09 | 06 e 07 (08); 06 (09) |
+| H | 13 (sozinha) | 11 mergeada e nenhuma outra spec de UI aberta (migra todas as telas) |
+| I | 12 | 13 mergeada |
 
 **Nunca em paralelo:** specs da mesma corrente (§2). Os pontos de agregação (`AppNavHost`, `SemanticsTags`, os dois `strings.xml`, `libs.versions.toml`, `CalculatorDatabase`) dão conflito trivial: manter os dois lados. Mudança de schema no `CalculatorDatabase` (07/08 só acrescentam consultas, não tabelas) exige migração numerada e teste com `MigrationTestHelper`; se duas specs paralelas criarem migração, a segunda a entrar renumera.
 
@@ -99,6 +109,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | 05 | Room + KSP com AGP 9 | Validar `assembleDebug` na task 1, antes de seguir; skill `agp-9-upgrade` |
 | 05 | Consulta recursiva (CTE) no Room | `WITH RECURSIVE` é suportado pelo SQLite do Android desde a API 21; testar em Robolectric |
 | 11 | Desempenho dos gestos e da amostragem | Amostragem fora da main (dispatcher `named(DEFAULT)`), `conflate`, limite de pontos; medir com o marco M4 |
+| 13 | Foto da tela (`GraphicsLayer.toImageBitmap`) em Robolectric e no aparelho; migração de ~170 usos de cor sem mudar a aparência escura | Semântica de progresso para testar sem pixels e troca sem animação se a foto falhar; paleta escura com os hex atuais e testes de tela intocados; M5 com capturas |
 | 12 | Custo da análise numérica e dois bancos Room no app | Análise só com o viewport parado (300 ms) e teto de 50 pontos; banco da feature isolado (`graph.db`) com schema exportado |
 
 ## 6. Status de execução (atualizar ao concluir cada spec)
@@ -116,8 +127,9 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | 08 | mergeada | 2026-12-04 | `feat/08-cadeias-operacoes` / PR #10 | `OperationLineage.of` (montagem pura, `siblingIndex` -1 na raiz) usada pelo Room e pelo fake; `observeAllWithChildCount` com `LEFT JOIN … GROUP BY`. `CalculatorContinuation` fora do ViewModel (detekt): lê a rota com `toRoute`, consome uma vez (marca no `SavedStateHandle`) e observa a pai para o aviso. `ContinueMode` com `@Keep` (Lint `MissingKeepAnnotation`). `LineageUiEffect.SwitchBranch` (substitui) separado de `NavigateToLineage` (empilha); regras de pilha só no `AppNavHost`, que recebe o `NavHostController` para os testes. `navigation-testing` (já no catálogo) nos testes; rota com enum exige Robolectric. M3 no AVD `Pixel_Tablet_Google_Api` |
 | 09 | mergeada | 2026-12-06 | `feat/09-agrupadores-autocompletar` / PR #11 | `GroupingKind` com `open`/`close`; `SyntaxValidator` com pilha e `MismatchedGrouping` (mensagem "Esperava ) e veio ]"). `missingClosings` vazio também quando acrescentar não balanceia (`(2+3]`). Fantasmas calculados no `toUiState` (só lexer), para não ficarem um quadro atrás da expressão; prévia e `=` avaliam a expressão completada, então `2×(3+` e `=` dá "Falta um número". `GroupingMatcher` serve ao realce e ao `( )` inteligente. `GroupingHighlight` fora do ViewModel (detekt), realce preso à expressão (apagar/desfazer o tiram na hora), sem animação. Fantasmas num `Text` separado com `hideFromAccessibility`; a expressão ganha "faltam fechar N agrupadores" (`plurals`). `CalculatorButton` com toque longo. Padrão de classe auxiliar do ViewModel registrado em `steering/arquitetura.md` |
 | 10 | mergeada | 2026-12-04 | `feat/10-motor-graficos` / PR #7 | Feita depois da 05 (onda D atrasada), antes da 06, por decisão do autor. Escala das tolerâncias = mediana de \|f\| na amostragem (a assinatura não recebe viewport). Degrau não resolvido no último nível de bissecção fecha o segmento (o detector não vê `abs(x)/x`). Extremos em polo descartados por teste de continuidade. Raízes só isoladas (`f − g` de funções iguais). `Viewport` com largura mínima relativa ao centro. `AxisScale` com rótulo canônico em `BigDecimal` (a UI localiza). `PlotPoint` não criado. Amostragem de 1080 px em ~0,6 ms. Cobertura de `feature.graph.domain` 100% |
-| 11 | concluída (aguardando merge) | 2026-12-06 | `feat/11-plotagem-interativa` / PR #12 | `ExpressionErrorMessages` sobe para `core.ui.error` (feature não importa feature). `GraphFunctions`/`GraphViewport` fora do VM (detekt); amostragem com `conflate` + `collectLatest`, uma `async` por função no `DEFAULT`, 25% de margem a 1,5× os pixels. Chips inserem no cursor pela UI (sem `InsertSnippet`). Detector de arraste/pinça próprio (velocidade, sem inércia após pinça); inércia como `Transformed`. Traçado por `clipRect` chaveado por `revision`, revisões reveladas no `rememberSaveable`. **Papel quadriculado em níveis de 10ᵏ com opacidade pelo espaço na tela e zoom pela roda** (pedido do autor). `PlotPalette` Okabe-Ito por luminância do fundo (ΔE ≥ 16 nas três simulações de daltonismo). Lint `PluralsCandidate` em "função %d igual a": número como texto. M4 no AVD com GPU do host e 3 funções: 1,15% de jank, p99 25 ms (zoom pela roda; pinça não injetável por `adb`); SwiftShader dava p50 85 ms. Robolectric não entra na cobertura do JaCoCo (como nas outras telas) |
-| 12 | pendente | | | |
+| 11 | mergeada | 2026-12-06 | `feat/11-plotagem-interativa` / PR #12 | `ExpressionErrorMessages` sobe para `core.ui.error` (feature não importa feature). `GraphFunctions`/`GraphViewport` fora do VM (detekt); amostragem com `conflate` + `collectLatest`, uma `async` por função no `DEFAULT`, 25% de margem a 1,5× os pixels. Chips inserem no cursor pela UI (sem `InsertSnippet`). Detector de arraste/pinça próprio (velocidade, sem inércia após pinça); inércia como `Transformed`. Traçado por `clipRect` chaveado por `revision`, revisões reveladas no `rememberSaveable`. **Papel quadriculado em níveis de 10ᵏ com opacidade pelo espaço na tela e zoom pela roda** (pedido do autor). `PlotPalette` Okabe-Ito por luminância do fundo (ΔE ≥ 16 nas três simulações de daltonismo). Lint `PluralsCandidate` em "função %d igual a": número como texto. M4 no AVD com GPU do host e 3 funções: 1,15% de jank, p99 25 ms (zoom pela roda; pinça não injetável por `adb`); SwiftShader dava p50 85 ms. Robolectric não entra na cobertura do JaCoCo (como nas outras telas) |
+| 12 | pendente (depois da 13) | | | |
+| 13 | concluída | 2026-12-06 | `feat/13-tema-claro-escuro` / PR #13 | `CalculatorColors` por papel em `CalculatorTheme.colors` (CompositionLocal liberado no `.editorconfig`), `colorScheme` derivado, sem cor dinâmica; `Color.kt` apagado e busca de cor fixa vazia. Paleta escura com os hex de antes, mas o rótulo do `=` passa a preto (`onAccent`: branco no roxo dava 2,3:1). Revelação por **foto do tema antigo** recortada fora do círculo (`GraphicsLayer` + `ClipOp.Difference`), sem compor o app duas vezes; no Robolectric a foto exige `@GraphicsMode(NATIVE)` e captura falsa (a real falha e o app troca sem animação). Escolha da sessão no `SavedStateHandle`, gravações em fila. Barra com 7 botões em 360 dp: grupo da esquerda sem espaço e a barra avança 8 dp sobre o padding da tela de cada lado. `PreviewLightDark` nas listas de ignorados do detekt. M5 no AVD com GPU do host: 3,8% de jank, p99 25 ms (2 quadros lentos por troca, no início); capturas em `docs/tema-claro-escuro.md`. Gráfico sem botão de tema (R3.1): conferido nos dois temas |
 
 ### Como manter este documento
 1. Ao final de cada spec, atualizar a linha em §6: status (`pendente` → `em andamento` → `concluída` → `mergeada`), data, branch/PR e desvios.
@@ -128,6 +140,7 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-06 | Spec 13 (tema claro e escuro) criada e posta antes da 12 (passo 13; a 12 vira o passo 14, ondas H e I) | Pedido do autor: escolha persistida em DataStore e revelação circular; antes da 12 para a análise já nascer com os tokens de cor |
 | 2026-12-04 | *Core library desugaring* no `persistentcalculator.android.application` (spec 07) | `java.time` (agrupamento por dia, datas localizadas) com `minSdk` 24 |
 | 2026-12-04 | `ksp.incremental=false` (spec 06) | KSP 2.3.15 + AGP 9.5.3 falhavam no incremental (`Number of loaded files in snapshots differs`); `--rerun-tasks` não resolvia, só apagar `app/build/kspCaches` |
 | 2026-12-04 | Spec 10 executada antes da 06; onda F passa a 06 ∥ 10, com a 07 depois da 06 | Decisão do autor. Dependência 07.t1 → 06.t3 (fita da sessão no `deleteAll`) achada ao planejar o paralelismo |

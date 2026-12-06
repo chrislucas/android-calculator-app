@@ -12,14 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.ButtonBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.ui.SemanticsTags
@@ -74,9 +72,9 @@ private fun RowScope.SecondKey(isActive: Boolean, onEvent: (CalculatorUiEvent) -
         testTag = SemanticsTags.KEY_SECOND,
         onClick = { onEvent(ScientificEvent.SecondFunctionToggled) },
         contentDescription = stringResource(R.string.cd_second),
-        textColor = if (isActive) CalculatorBackground else CalculatorPurple,
+        textColor = if (isActive) CalculatorTheme.colors.onAccent else CalculatorTheme.colors.accent,
         fontSize = ScientificFont,
-        background = if (isActive) CalculatorPurple else ButtonBackground,
+        background = if (isActive) CalculatorTheme.colors.accent else CalculatorTheme.colors.keySurface,
         isSelected = isActive,
     )
 }
@@ -89,7 +87,7 @@ private fun RowScope.AngleModeKey(angleMode: AngleMode, onEvent: (CalculatorUiEv
         testTag = SemanticsTags.KEY_ANGLE_MODE,
         onClick = { onEvent(ScientificEvent.AngleModeToggled) },
         contentDescription = stringResource(R.string.cd_angle_mode, stringResource(label.description)),
-        textColor = CalculatorPurple,
+        textColor = CalculatorTheme.colors.accent,
         fontSize = ScientificFont,
     )
 }
@@ -104,7 +102,7 @@ private fun RowScope.ScientificKey(id: ScientificKeyId, isSecondFunctionActive: 
         testTag = scientificKeyTag(id),
         onClick = { onEvent(ScientificEvent.KeyPressed(id)) },
         contentDescription = stringResource(label.description),
-        textColor = if (isSwapped) CalculatorPurple else CalculatorBeige,
+        textColor = if (isSwapped) CalculatorTheme.colors.accent else CalculatorTheme.colors.accentSecondary,
         fontSize = ScientificFont,
     )
 }
@@ -117,7 +115,7 @@ private fun ScientificKeyboardPreviewFrame(angleMode: AngleMode, isSecondFunctio
             isSecondFunctionActive = isSecondFunctionActive,
             onEvent = {},
             modifier = Modifier
-                .background(CalculatorBackground)
+                .background(CalculatorTheme.colors.background)
                 .padding(16.dp)
                 .width(360.dp)
                 .height(240.dp),
@@ -125,13 +123,13 @@ private fun ScientificKeyboardPreviewFrame(angleMode: AngleMode, isSecondFunctio
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun ScientificKeyboardPreview() {
     ScientificKeyboardPreviewFrame(angleMode = AngleMode.DEG, isSecondFunctionActive = false)
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun ScientificKeyboardSecondActivePreview() {
     ScientificKeyboardPreviewFrame(angleMode = AngleMode.DEG, isSecondFunctionActive = true)

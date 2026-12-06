@@ -1,5 +1,6 @@
 package com.br.persistentcalculator.feature.graph.presentation.component
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -26,7 +26,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PlotPalette
 import com.br.persistentcalculator.core.ui.SemanticsTags
@@ -76,12 +76,13 @@ internal fun PlotCanvas(
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) { NumberFormatter(locale) }
     val density = LocalDensity.current
-    val axisStyle = remember(density) {
+    val themeColors = CalculatorTheme.colors
+    val axisStyle = remember(density, themeColors) {
         with(density) {
             AxisStyle(
-                gridColor = Color.White.copy(alpha = 0.1f),
-                axisColor = Color.White.copy(alpha = 0.5f),
-                labelStyle = TextStyle(color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp),
+                gridColor = themeColors.gridLine,
+                axisColor = themeColors.axisLine,
+                labelStyle = TextStyle(color = themeColors.contentMuted, fontSize = 11.sp),
                 lineWidthPx = 1.dp.toPx(),
                 labelPaddingPx = 4.dp.toPx(),
                 gridFadeStartPx = 8.dp.toPx(),
@@ -90,7 +91,7 @@ internal fun PlotCanvas(
         }
     }
     val curveWidthPx = with(density) { 2.5.dp.toPx() }
-    val colors = PlotPalette.colorsFor(CalculatorBackground)
+    val colors = PlotPalette.colorsFor(themeColors.background)
     val reveal = rememberCurveReveal(plots)
     val traceLineWidthPx = with(density) { 1.5.dp.toPx() }
     val traceDotRadiusPx = with(density) { 5.dp.toPx() }
@@ -98,7 +99,7 @@ internal fun PlotCanvas(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .background(CalculatorBackground)
+                .background(themeColors.background)
                 .onSizeChanged { onEvent(ViewportEvent.CanvasSized(it.width, it.height)) }
                 .plotGestures(motion, onEvent)
                 .semantics {
@@ -136,7 +137,8 @@ private fun previewAxis(viewport: Viewport) = AxisUi(
     y = AxisTicks.compute(viewport.yMin, viewport.yMax, targetCount = 5),
 )
 
-@Preview(widthDp = 360, heightDp = 240)
+@Preview(name = "Claro", widthDp = 360, heightDp = 240, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Escuro", widthDp = 360, heightDp = 240, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PlotCanvasThreeFunctionsPreview() {
     val viewport = Viewport.standard(aspectRatio = 240.0 / 360.0)
@@ -153,7 +155,8 @@ private fun PlotCanvasThreeFunctionsPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 240)
+@Preview(name = "Claro", widthDp = 360, heightDp = 240, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Escuro", widthDp = 360, heightDp = 240, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PlotCanvasEmptyPreview() {
     val viewport = Viewport.standard(aspectRatio = 240.0 / 360.0)
@@ -170,7 +173,8 @@ private fun PlotCanvasEmptyPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 240)
+@Preview(name = "Claro", widthDp = 360, heightDp = 240, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Escuro", widthDp = 360, heightDp = 240, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PlotCanvasAxesOffScreenPreview() {
     val viewport = Viewport(xMin = 3.0, xMax = 9.0, yMin = 1.5, yMax = 5.5)
@@ -187,7 +191,8 @@ private fun PlotCanvasAxesOffScreenPreview() {
     }
 }
 
-@Preview(widthDp = 360, heightDp = 240)
+@Preview(name = "Claro", widthDp = 360, heightDp = 240, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Escuro", widthDp = 360, heightDp = 240, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PlotCanvasTracePreview() {
     val viewport = Viewport.standard(aspectRatio = 240.0 / 360.0)

@@ -14,15 +14,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.ButtonBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorRed
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
 import com.br.persistentcalculator.core.ui.SemanticsTags
@@ -50,7 +48,7 @@ fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modi
                 EditEvent.ClearPressed,
                 onEvent,
                 stringResource(R.string.cd_clear),
-                CalculatorRed,
+                CalculatorTheme.colors.error,
             )
             GroupingKey(onEvent, Modifier.fillMaxHeight())
             Key(
@@ -59,7 +57,7 @@ fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modi
                 InputEvent.PercentPressed,
                 onEvent,
                 stringResource(R.string.cd_percent),
-                CalculatorPurple,
+                CalculatorTheme.colors.accent,
             )
             Key(
                 stringResource(R.string.divide),
@@ -67,7 +65,7 @@ fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modi
                 operator(BinaryOperator.DIVIDE),
                 onEvent,
                 stringResource(R.string.cd_divide),
-                CalculatorPurple,
+                CalculatorTheme.colors.accent,
                 OperatorFont,
             )
         }
@@ -81,7 +79,7 @@ fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modi
                 operator(BinaryOperator.MULTIPLY),
                 onEvent,
                 stringResource(R.string.cd_multiply),
-                CalculatorPurple,
+                CalculatorTheme.colors.accent,
                 OperatorFont,
             )
         }
@@ -95,7 +93,7 @@ fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modi
                 operator(BinaryOperator.SUBTRACT),
                 onEvent,
                 stringResource(R.string.cd_subtract),
-                CalculatorPurple,
+                CalculatorTheme.colors.accent,
                 OperatorFont,
             )
         }
@@ -109,7 +107,7 @@ fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modi
                 operator(BinaryOperator.ADD),
                 onEvent,
                 stringResource(R.string.cd_add),
-                CalculatorPurple,
+                CalculatorTheme.colors.accent,
                 OperatorFont,
             )
         }
@@ -130,8 +128,9 @@ fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modi
                 CalculatorUiEvent.EqualsPressed,
                 onEvent,
                 stringResource(R.string.cd_equals),
+                textColor = CalculatorTheme.colors.onAccent,
                 fontSize = OperatorFont,
-                background = CalculatorPurple,
+                background = CalculatorTheme.colors.accent,
             )
         }
     }
@@ -153,9 +152,9 @@ private fun RowScope.Key(
     event: CalculatorUiEvent,
     onEvent: (CalculatorUiEvent) -> Unit,
     contentDescription: String? = null,
-    textColor: Color = Color.White,
+    textColor: Color = CalculatorTheme.colors.content,
     fontSize: TextUnit = DigitFont,
-    background: Color = ButtonBackground,
+    background: Color = CalculatorTheme.colors.keySurface,
 ) {
     KeyboardKey(
         text = text,
@@ -168,14 +167,14 @@ private fun RowScope.Key(
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun BasicCalculatorKeyboardPreview() {
     PersistentCalculatorTheme {
         BasicCalculatorKeyboard(
             onEvent = {},
             modifier = Modifier
-                .background(CalculatorBackground)
+                .background(CalculatorTheme.colors.background)
                 .padding(16.dp)
                 .height(480.dp),
         )
@@ -189,7 +188,7 @@ private fun BasicCalculatorKeyboardPortuguesePreview() {
         BasicCalculatorKeyboard(
             onEvent = {},
             modifier = Modifier
-                .background(CalculatorBackground)
+                .background(CalculatorTheme.colors.background)
                 .padding(16.dp)
                 .height(480.dp),
         )

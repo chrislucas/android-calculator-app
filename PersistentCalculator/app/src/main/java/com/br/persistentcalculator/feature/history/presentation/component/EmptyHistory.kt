@@ -12,16 +12,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.ui.SemanticsTags
 
@@ -36,21 +34,21 @@ internal fun EmptyHistory(modifier: Modifier = Modifier) {
         Icon(
             painter = painterResource(R.drawable.ic_history),
             contentDescription = null,
-            tint = CalculatorBeige,
+            tint = CalculatorTheme.colors.accentSecondary,
             modifier = Modifier.size(72.dp),
         )
         Text(
             text = stringResource(R.string.history_empty_title),
             style = MaterialTheme.typography.titleLarge,
-            color = Color.White,
+            color = CalculatorTheme.colors.content,
             textAlign = TextAlign.Center,
         )
-        Text(text = stringResource(R.string.history_empty_text), color = Color.LightGray, textAlign = TextAlign.Center)
+        Text(text = stringResource(R.string.history_empty_text), color = CalculatorTheme.colors.contentMuted, textAlign = TextAlign.Center)
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun EmptyHistoryPreview() {
-    PersistentCalculatorTheme { EmptyHistory(modifier = Modifier.background(CalculatorBackground)) }
+    PersistentCalculatorTheme { EmptyHistory(modifier = Modifier.background(CalculatorTheme.colors.background)) }
 }

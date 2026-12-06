@@ -19,7 +19,7 @@ complexity:
   LongMethod:
     active: true
     allowedLines: 80
-    ignoreAnnotated: ['Composable', 'Preview']
+    ignoreAnnotated: ['Composable', 'Preview', 'PreviewLightDark']
   LongParameterList:
     active: true
     allowedFunctionParameters: 8
@@ -27,7 +27,7 @@ complexity:
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
     active: true
-    ignoreAnnotatedFunctions: ['Preview']
+    ignoreAnnotatedFunctions: ['Preview', 'PreviewLightDark']
 
 exceptions:
   TooGenericExceptionCaught:
@@ -51,10 +51,10 @@ style:
     excludes: ['**/test/**', '**/androidTest/**', '**/designsystem/**', '**/*.kts']
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
-    ignoreAnnotated: ['Preview', 'Composable']
+    ignoreAnnotated: ['Preview', 'PreviewLightDark', 'Composable']
   UnusedPrivateFunction:
     active: true
-    ignoreAnnotated: ['Preview']
+    ignoreAnnotated: ['Preview', 'PreviewLightDark']
   # Cobertas pelo ktlint.
   WildcardImport:
     active: false

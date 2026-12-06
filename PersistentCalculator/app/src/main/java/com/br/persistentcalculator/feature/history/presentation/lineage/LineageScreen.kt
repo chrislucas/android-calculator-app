@@ -22,18 +22,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.navigation.ContinueMode
 import com.br.persistentcalculator.core.ui.CollectEffects
@@ -82,7 +81,7 @@ fun LineageScreen(
  */
 @Composable
 fun LineageContent(uiState: LineageUiState, onEvent: (LineageUiEvent) -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxSize().background(CalculatorBackground).testTag(SemanticsTags.LINEAGE_SCREEN)) {
+    Column(modifier = modifier.fillMaxSize().background(CalculatorTheme.colors.background).testTag(SemanticsTags.LINEAGE_SCREEN)) {
         LineageTopBar(onBackClick = { onEvent(LineageUiEvent.BackClicked) })
         when (uiState) {
             LineageUiState.Loading -> Unit
@@ -96,12 +95,16 @@ fun LineageContent(uiState: LineageUiState, onEvent: (LineageUiEvent) -> Unit, m
 private fun LineageTopBar(onBackClick: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBackClick, modifier = Modifier.size(LineageLayout.BUTTON_SIZE).testTag(SemanticsTags.LINEAGE_BACK)) {
-            Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.navigate_back), tint = CalculatorBeige)
+            Icon(
+                painterResource(R.drawable.ic_arrow_back),
+                stringResource(R.string.navigate_back),
+                tint = CalculatorTheme.colors.accentSecondary,
+            )
         }
         Text(
             text = stringResource(R.string.lineage_title),
             style = MaterialTheme.typography.titleLarge,
-            color = Color.White,
+            color = CalculatorTheme.colors.content,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
     }
@@ -182,7 +185,7 @@ private fun ContinueAction(iconRes: Int, labelRes: Int, tag: String, onClick: ()
     // Bege do app: o conteúdo padrão do OutlinedButton fica com pouco contraste sobre o fundo preto (visto no AVD).
     OutlinedButton(
         onClick = onClick,
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = CalculatorBeige),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = CalculatorTheme.colors.accentSecondary),
         modifier = Modifier.heightIn(min = LineageLayout.BUTTON_SIZE).testTag(tag),
     ) {
         Icon(painter = painterResource(iconRes), contentDescription = null, modifier = Modifier.size(18.dp))
@@ -196,13 +199,13 @@ private fun ChildrenHeader(isEmpty: Boolean) {
         Text(
             text = stringResource(R.string.lineage_children),
             style = MaterialTheme.typography.titleSmall,
-            color = CalculatorBeige,
+            color = CalculatorTheme.colors.accentSecondary,
             modifier = Modifier.semantics { heading() }.testTag(SemanticsTags.LINEAGE_CHILDREN_HEADER),
         )
         if (isEmpty) {
             Text(
                 text = stringResource(R.string.lineage_no_children),
-                color = Color.Gray,
+                color = CalculatorTheme.colors.contentMuted,
                 modifier = Modifier.padding(top = 8.dp).testTag(SemanticsTags.LINEAGE_NO_CHILDREN),
             )
         }
@@ -219,7 +222,7 @@ private fun NotFound() {
         Text(
             text = stringResource(R.string.lineage_not_found),
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            color = CalculatorTheme.colors.content,
             modifier = Modifier.testTag(SemanticsTags.LINEAGE_NOT_FOUND),
         )
     }
@@ -233,7 +236,7 @@ private object LineagePreviewData {
     val WITH_BRANCHES = OperationLineageUi(listOf(ROOT), MIDDLE, listOf(CHILD), BranchUi(2, 3, previousId = "a", nextId = "c"))
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun LineageRootPreview() {
     PersistentCalculatorTheme { LineageContent(LineageUiState.Content(LineagePreviewData.ROOT_ONLY), onEvent = {}) }
@@ -245,7 +248,7 @@ private fun LineageWithBranchesPreview() {
     PersistentCalculatorTheme { LineageContent(LineageUiState.Content(LineagePreviewData.WITH_BRANCHES), onEvent = {}) }
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun LineageNotFoundPreview() {
     PersistentCalculatorTheme { LineageContent(LineageUiState.NotFound, onEvent = {}) }

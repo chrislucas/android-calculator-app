@@ -23,14 +23,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.designsystem.component.CalculatorButton
-import com.br.persistentcalculator.core.designsystem.theme.ButtonBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.GroupingKind
 import com.br.persistentcalculator.core.ui.SemanticsTags
@@ -65,8 +63,8 @@ internal fun RowScope.GroupingKey(onEvent: (CalculatorUiEvent) -> Unit, modifier
             onLongClick = { isMenuOpen = true },
             onLongClickLabel = stringResource(R.string.cd_grouping_options),
             style = TextStyle(
-                background = ButtonBackground,
-                color = CalculatorPurple,
+                background = CalculatorTheme.colors.keySurface,
+                color = CalculatorTheme.colors.accent,
                 fontSize = GroupingKeySizes.KEY_FONT_SP.sp,
                 fontWeight = FontWeight.Medium,
             ),
@@ -82,7 +80,7 @@ internal fun RowScope.GroupingKey(onEvent: (CalculatorUiEvent) -> Unit, modifier
                         // O rótulo já diz o símbolo; o leitor de tela não lê "abre colchete" duas vezes.
                         Text(
                             text = kind.open.toString(),
-                            style = TextStyle(color = CalculatorPurple, fontSize = GroupingKeySizes.SYMBOL_FONT_SP.sp),
+                            style = TextStyle(color = CalculatorTheme.colors.accent, fontSize = GroupingKeySizes.SYMBOL_FONT_SP.sp),
                             modifier = Modifier.clearAndSetSemantics { },
                         )
                     },
@@ -97,13 +95,13 @@ internal fun RowScope.GroupingKey(onEvent: (CalculatorUiEvent) -> Unit, modifier
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun GroupingKeyPreview() {
     PersistentCalculatorTheme {
         Row(
             modifier = Modifier
-                .background(CalculatorBackground)
+                .background(CalculatorTheme.colors.background)
                 .padding(16.dp),
         ) {
             GroupingKey(onEvent = {}, modifier = Modifier.width(88.dp).height(88.dp))

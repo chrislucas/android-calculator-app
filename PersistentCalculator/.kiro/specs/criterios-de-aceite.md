@@ -27,7 +27,8 @@ Copie este checklist para o corpo do PR, na seção "Critérios gerais".
 - [ ] Conteúdo Compose stateless `(uiState, onEvent)`; efeitos coletados uma vez com `CollectEffects`.
 
 ## 4. UI, textos e acessibilidade
-- [ ] Todo `@Composable` visual novo tem `@Preview` privada por estado relevante, dentro do `PersistentCalculatorTheme`.
+- [ ] Todo `@Composable` visual novo tem `@Preview` privada por estado relevante, dentro do `PersistentCalculatorTheme`, nos dois temas (`@PreviewLightDark`).
+- [ ] Nenhuma cor fixa fora de `core.designsystem`: cores por `CalculatorTheme.colors` (busca de `steering/arquitetura.md` §5.4 vazia); papel novo com contraste testado nas duas paletas.
 - [ ] Nenhum texto literal na UI; strings novas em `values/strings.xml` (en) **e** `values-pt-rBR/strings.xml`; texto com variável por resource formatado/`plurals`.
 - [ ] Erros de domínio viram `@StringRes`; nenhum `e.message` na tela.
 - [ ] Todo elemento interativo tem `testTag` (constante em `SemanticsTags`) e, quando aplicável, `contentDescription` falado e `role`.

@@ -1,5 +1,6 @@
 package com.br.persistentcalculator.feature.graph.presentation.screen
 
+import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -35,8 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.SyntaxError
@@ -101,7 +100,9 @@ internal fun GraphContent(
 ) {
     when (uiState) {
         is GraphUiState.Ready -> Box(
-            modifier = modifier.fillMaxSize().background(CalculatorBackground).imePadding().testTag(SemanticsTags.GRAPH_SCREEN),
+            modifier = modifier.fillMaxSize().background(
+                CalculatorTheme.colors.background,
+            ).imePadding().testTag(SemanticsTags.GRAPH_SCREEN),
         ) {
             Column(Modifier.fillMaxSize()) {
                 GraphTopBar(uiState.angleMode, onEvent, onNavigateBack)
@@ -143,15 +144,31 @@ private fun GraphTopBar(angleMode: AngleMode, onEvent: (GraphUiEvent) -> Unit, o
     val angleDescription = stringResource(R.string.cd_angle_mode, angleName)
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onNavigateBack, modifier = Modifier.testTag(SemanticsTags.GRAPH_BACK)) {
-            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.navigate_back), tint = Color.White)
+            Icon(
+                painterResource(R.drawable.ic_arrow_back),
+                contentDescription = stringResource(R.string.navigate_back),
+                tint = CalculatorTheme.colors.content,
+            )
         }
-        Text(stringResource(R.string.graph_title), color = Color.White, fontSize = 20.sp)
+        Text(stringResource(R.string.graph_title), color = CalculatorTheme.colors.content, fontSize = 20.sp)
         Spacer(Modifier.weight(1f))
         TextButton(
             onClick = { onEvent(ModeEvent.AngleModeToggled) },
             modifier = Modifier.semantics { contentDescription = angleDescription }.testTag(SemanticsTags.GRAPH_ANGLE_MODE),
         ) {
-            Text(stringResource(if (angleMode == AngleMode.RAD) R.string.rad else R.string.deg), color = CalculatorPurple, fontSize = 16.sp)
+            Text(
+                stringResource(
+                    if (angleMode ==
+                        AngleMode.RAD
+                    ) {
+                        R.string.rad
+                    } else {
+                        R.string.deg
+                    },
+                ),
+                color = CalculatorTheme.colors.accent,
+                fontSize = 16.sp,
+            )
         }
     }
 }
@@ -190,7 +207,8 @@ private val PreviewSin = FunctionInputUi("a", "sin(x)", 0, isVisible = true, err
 private val PreviewSquare = FunctionInputUi("b", "x^2/4", 1, isVisible = true, error = null, revision = 1)
 private val PreviewTan = FunctionInputUi("c", "tan(x)", 2, isVisible = true, error = null, revision = 1)
 
-@Preview(widthDp = 411, heightDp = 891)
+@Preview(name = "Claro", widthDp = 411, heightDp = 891, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Escuro", widthDp = 411, heightDp = 891, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun GraphContentEmptyPreview() {
     PersistentCalculatorTheme {
@@ -198,7 +216,8 @@ private fun GraphContentEmptyPreview() {
     }
 }
 
-@Preview(widthDp = 411, heightDp = 891)
+@Preview(name = "Claro", widthDp = 411, heightDp = 891, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Escuro", widthDp = 411, heightDp = 891, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun GraphContentThreeFunctionsPreview() {
     PersistentCalculatorTheme {
@@ -213,7 +232,8 @@ private fun GraphContentThreeFunctionsPreview() {
     }
 }
 
-@Preview(widthDp = 411, heightDp = 891)
+@Preview(name = "Claro", widthDp = 411, heightDp = 891, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Escuro", widthDp = 411, heightDp = 891, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun GraphContentErrorPreview() {
     val broken = FunctionInputUi("b", "x^", 1, isVisible = true, error = SyntaxError.MissingOperand(2, isIncomplete = true), revision = 0)
@@ -222,7 +242,8 @@ private fun GraphContentErrorPreview() {
     }
 }
 
-@Preview(widthDp = 411, heightDp = 891)
+@Preview(name = "Claro", widthDp = 411, heightDp = 891, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Escuro", widthDp = 411, heightDp = 891, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun GraphContentTracePreview() {
     PersistentCalculatorTheme {
@@ -238,7 +259,8 @@ private fun GraphContentTracePreview() {
     }
 }
 
-@Preview(widthDp = 891, heightDp = 411)
+@Preview(name = "Claro", widthDp = 891, heightDp = 411, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Escuro", widthDp = 891, heightDp = 411, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun GraphContentLandscapePreview() {
     PersistentCalculatorTheme {

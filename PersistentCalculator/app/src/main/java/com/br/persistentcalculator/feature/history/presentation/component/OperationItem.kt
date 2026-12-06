@@ -20,7 +20,6 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -31,12 +30,11 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorRed
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.feature.history.presentation.state.OperationItemUi
@@ -45,7 +43,6 @@ import java.time.LocalTime
 
 private object ItemLayout {
     val MIN_HEIGHT = 64.dp
-    val SECONDARY_TEXT = Color(0xFF9E9E9E)
     const val RESULT_TEXT_SP = 22
 }
 
@@ -80,7 +77,7 @@ private fun ItemBody(item: OperationItemUi, formats: HistoryFormats, onClick: ()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(CalculatorBackground)
+            .background(CalculatorTheme.colors.background)
             .heightIn(min = ItemLayout.MIN_HEIGHT)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.history_open_detail), onClick = onClick)
             .semantics {
@@ -99,24 +96,24 @@ private fun ItemBody(item: OperationItemUi, formats: HistoryFormats, onClick: ()
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = formats.numbers.formatExpression(item.expression),
-                color = ItemLayout.SECONDARY_TEXT,
+                color = CalculatorTheme.colors.contentMuted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = stringResource(R.string.history_result, formats.numbers.formatResult(item.result)),
-                color = Color.White,
+                color = CalculatorTheme.colors.content,
                 fontSize = ItemLayout.RESULT_TEXT_SP.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text(text = formats.time.format(item.time), color = ItemLayout.SECONDARY_TEXT)
+            Text(text = formats.time.format(item.time), color = CalculatorTheme.colors.contentMuted)
             if (item.childCount > 0) {
                 Text(
                     text = pluralStringResource(R.plurals.history_child_count, item.childCount, item.childCount),
-                    color = CalculatorPurple,
+                    color = CalculatorTheme.colors.accent,
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.testTag(SemanticsTags.HISTORY_ITEM_CHILD_COUNT),
                 )
@@ -125,7 +122,7 @@ private fun ItemBody(item: OperationItemUi, formats: HistoryFormats, onClick: ()
                 Icon(
                     painter = painterResource(R.drawable.ic_link),
                     contentDescription = stringResource(R.string.history_continuation),
-                    tint = CalculatorPurple,
+                    tint = CalculatorTheme.colors.accent,
                     modifier = Modifier.size(20.dp).testTag(SemanticsTags.HISTORY_ITEM_CONTINUATION),
                 )
             }
@@ -136,10 +133,10 @@ private fun ItemBody(item: OperationItemUi, formats: HistoryFormats, onClick: ()
 @Composable
 private fun DeleteBackground() {
     Box(
-        modifier = Modifier.fillMaxSize().background(CalculatorRed).padding(horizontal = 24.dp),
+        modifier = Modifier.fillMaxSize().background(CalculatorTheme.colors.error).padding(horizontal = 24.dp),
         contentAlignment = Alignment.CenterEnd,
     ) {
-        Icon(painter = painterResource(R.drawable.ic_delete), contentDescription = null, tint = Color.White)
+        Icon(painter = painterResource(R.drawable.ic_delete), contentDescription = null, tint = CalculatorTheme.colors.onError)
     }
 }
 
@@ -148,7 +145,7 @@ private object ItemPreviewData {
     val CONTINUATION = OperationItemUi("2", "3.5×1000000", BigDecimal("3500000"), LocalTime.of(9, 42), isContinuation = true)
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun OperationItemPreview() {
     PersistentCalculatorTheme {

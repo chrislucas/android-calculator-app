@@ -25,12 +25,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.ButtonBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PlotPalette
 import com.br.persistentcalculator.core.ui.SemanticsTags
@@ -67,10 +66,10 @@ internal fun DrawScope.drawTrace(
 internal fun TraceLabel(trace: TraceUi, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) { NumberFormatter(locale) }
-    val colors = PlotPalette.colorsFor(CalculatorBackground)
+    val colors = PlotPalette.colorsFor(CalculatorTheme.colors.background)
     Column(
         modifier = modifier
-            .background(ButtonBackground.copy(alpha = 0.9f), RoundedCornerShape(8.dp))
+            .background(CalculatorTheme.colors.overlaySurface, RoundedCornerShape(8.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
             .testTag(SemanticsTags.GRAPH_TRACE_LABEL),
@@ -81,7 +80,7 @@ internal fun TraceLabel(trace: TraceUi, modifier: Modifier = Modifier) {
                 R.string.graph_trace_x,
                 plotValueText(trace.x, formatter) ?: stringResource(R.string.graph_trace_undefined),
             ),
-            color = Color.White,
+            color = CalculatorTheme.colors.content,
             fontSize = 13.sp,
         )
         trace.values.forEach { value -> TraceValueRow(value, colors, formatter) }
@@ -96,7 +95,7 @@ private fun TraceValueRow(value: TraceValueUi, colors: List<Color>, formatter: N
         Box(Modifier.size(8.dp).background(colors[value.colorIndex.mod(colors.size)], CircleShape))
         Text(
             text = stringResource(R.string.graph_trace_value, functionLabel(value.labelNumber), text),
-            color = Color.White,
+            color = CalculatorTheme.colors.content,
             fontSize = 13.sp,
             modifier = Modifier.padding(start = 6.dp),
         )
@@ -118,7 +117,7 @@ private object TraceFormat {
     val PRECISION = MathContext(6)
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun TraceLabelPreview() {
     PersistentCalculatorTheme {

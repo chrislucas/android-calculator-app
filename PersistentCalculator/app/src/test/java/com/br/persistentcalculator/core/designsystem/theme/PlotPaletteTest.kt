@@ -9,8 +9,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlotPaletteTest {
-    private val darkBackgrounds = listOf(CalculatorBackground, Color(0xFF141218), Color(0xFF1D1B20))
-    private val lightBackgrounds = listOf(Color.White, Color(0xFFFEF7FF), Color(0xFFF3EDF7))
+    private val darkBackgrounds =
+        listOf(CalculatorPalettes.Dark.background, CalculatorPalettes.Dark.keySurface, Color(0xFF141218), Color(0xFF1D1B20))
+    private val lightBackgrounds = listOf(CalculatorPalettes.Light.background, Color.White, Color(0xFFFEF7FF), Color(0xFFF3EDF7))
 
     @Test
     fun `given both themes when the palette is read then each has six colors`() {
@@ -39,10 +40,10 @@ class PlotPaletteTest {
     }
 
     @Test
-    fun `given app background when colors are picked then the dark variant is used and the index wraps`() {
-        assertEquals(PlotPalette.dark, PlotPalette.colorsFor(CalculatorBackground))
-        assertEquals(PlotPalette.light, PlotPalette.colorsFor(Color.White))
-        assertEquals(PlotPalette.dark[1], PlotPalette.color(index = 7, background = CalculatorBackground))
+    fun `given app backgrounds when colors are picked then each theme gets its variant and the index wraps`() {
+        assertEquals(PlotPalette.dark, PlotPalette.colorsFor(CalculatorPalettes.Dark.background))
+        assertEquals(PlotPalette.light, PlotPalette.colorsFor(CalculatorPalettes.Light.background))
+        assertEquals(PlotPalette.dark[1], PlotPalette.color(index = 7, background = CalculatorPalettes.Dark.background))
     }
 
     private fun assertContrast(colors: List<Color>, backgrounds: List<Color>) {

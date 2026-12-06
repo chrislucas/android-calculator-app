@@ -2,6 +2,7 @@ package com.br.persistentcalculator.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -18,9 +19,14 @@ import com.br.persistentcalculator.feature.history.navigation.lineageDestination
 /**
  * Grafo de navegação do app: único lugar que registra destinos (cada feature expõe o seu) e que decide o que cada
  * navegação faz com a pilha. [navController] é parâmetro para os testes de navegação conferirem a pilha.
+ * [onToggleTheme] vem do `AppTheme` da raiz (spec 13) e chega ao botão de tema da calculadora.
  */
 @Composable
-fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController = rememberNavController()) {
+fun AppNavHost(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+    onToggleTheme: (centerInRoot: Offset) -> Unit = {},
+) {
     NavHost(
         navController = navController,
         startDestination = CalculatorRoute(),
@@ -30,6 +36,7 @@ fun AppNavHost(modifier: Modifier = Modifier, navController: NavHostController =
             // Toque duplo no botão não empilha dois históricos.
             onNavigateToHistory = { navController.navigate(HistoryRoute) { launchSingleTop = true } },
             onNavigateToGraph = { navController.navigate(GraphRoute) { launchSingleTop = true } },
+            onToggleTheme = onToggleTheme,
         )
         historyDestination(
             // navigateUp não sai do destino inicial: um toque duplo em voltar não deixa a pilha vazia.
