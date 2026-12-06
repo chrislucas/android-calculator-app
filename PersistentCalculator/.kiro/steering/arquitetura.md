@@ -25,7 +25,7 @@ inclusion: always
 
 | Camada | Tecnologia | Observação |
 |---|---|---|
-| UI | Jetpack Compose + Material 3 | Tema próprio (`PersistentCalculatorTheme`), edge-to-edge |
+| UI | Jetpack Compose + Material 3 | Tema próprio (`PersistentCalculatorTheme`) claro e escuro, cores por papel em `CalculatorTheme.colors` (spec 13), edge-to-edge |
 | DI | **Koin** (BOM `koin-bom`: `koin-android`, `koin-androidx-compose`, `koin-test`, `koin-test-junit4`) | Decisão do autor. Sem KSP para DI. **Nunca** Hilt/Dagger |
 | Banco | **Room** (+ KSP), schema exportado, sem migração destrutiva | Spec 05 |
 | Preferências | **DataStore Preferences** | Modo de ângulo, painel científico (spec 04) |
@@ -48,9 +48,9 @@ com.br.persistentcalculator/
 │   ├── PersistentCalculatorApp.kt  # startKoin { androidContext(this); modules(appModules) }
 │   ├── AppModules.kt               # coreModules + módulos das features
 │   └── AppNavHost.kt               # NavHost agregando os destinos das features
-├── MainActivity.kt               # enableEdgeToEdge, setContent { Theme { AppNavHost() } }
+├── MainActivity.kt               # enableEdgeToEdge, setContent { AppTheme { Scaffold { AppNavHost() } } }
 ├── core/
-│   ├── designsystem/             # tema, cores, tipografia, componentes base (CalculatorButton, IconButton)
+│   ├── designsystem/             # tema (CalculatorColors, paletas), revelação circular, tipografia, componentes base
 │   ├── ui/                       # CollectEffects, SemanticsTags, format/ (formatação de números para exibição)
 │   ├── navigation/               # rotas @Serializable (sem NavHost)
 │   ├── common/                   # DispatcherNames, ScopeNames, TimeProvider/IdProvider (relógio, UUID)
@@ -63,6 +63,7 @@ com.br.persistentcalculator/
 └── feature/
     ├── calculator/               # visor, teclados básico e científico, desfazer/refazer, fita da sessão
     ├── history/                  # lista de operações, detalhe, cadeia (linhagem), continuar
+    ├── theme/                    # tema claro/escuro: preferência, ThemeViewModel, AppTheme (sem destino; usado pela MainActivity)
     └── graph/                    # plotagem interativa e análise de funções
         ├── data/                 # repository/, local/ (Room/DataStore), mapper/
         ├── domain/               # model/, repository/ (interfaces), usecase/ (só regra compartilhada entre ViewModels)
@@ -213,7 +214,7 @@ internal fun HistoryScreen(
 ## 5. Regras de UI
 
 ### 5.1 Preview obrigatório
-Todo `@Composable` que emite UI tem `@Preview` **privada** no mesmo arquivo, chamada `<Composable>Preview`, dentro do `PersistentCalculatorTheme`, **uma por estado relevante** (vazio, erro, resultado longo, modo científico…). Telas com ViewModel: a preview é do conteúdo stateless. Exceções (com comentário `// Sem preview: <motivo>`): wrappers sem UI própria e Activities.
+Todo `@Composable` que emite UI tem `@Preview` **privada** no mesmo arquivo, chamada `<Composable>Preview`, dentro do `PersistentCalculatorTheme`, **nos dois temas** (`@PreviewLightDark`, ou um par de `@Preview` com `uiMode` quando a preview precisa de tamanho próprio; spec 13), **uma por estado relevante** (vazio, erro, resultado longo, modo científico…). Telas com ViewModel: a preview é do conteúdo stateless. Exceções (com comentário `// Sem preview: <motivo>`): wrappers sem UI própria e Activities.
 
 ### 5.2 Acessibilidade e semântica
 - Todo elemento interativo tem `testTag` (constante em `core.ui.SemanticsTags`) e `contentDescription`/`role` quando aplicável. Tecla de símbolo (`÷`, `√`, `xʸ`) tem descrição falada ("dividir", "raiz quadrada", "x elevado a y").
@@ -228,6 +229,12 @@ Todo `@Composable` que emite UI tem `@Preview` **privada** no mesmo arquivo, cha
 - Símbolos matemáticos das teclas também vêm de resource (já é o padrão do projeto) e são marcados `translatable="false"` quando forem iguais em todas as línguas.
 - O `domain` não conhece `R`: devolve tipos e a apresentação mapeia para resource.
 - Proibido em Composable: `context.getString(...)` e `LocalContext.current.resources` (use `stringResource`/`LocalResources`).
+
+### 5.4 Cores (spec 13)
+- Cores **só** por papel: `CalculatorTheme.colors.<papel>` (`background`, `keySurface`, `content`, `contentMuted`, `accent`, `error`…). Cor fixa (`Color.White`, `Color.Gray`, `Color(0x…)`) é proibida fora de `core.designsystem`; `Color.Transparent` é permitido. A busca `grep -rnE 'Color\.(White|Black|Gray|DarkGray|LightGray)|Color\(0x' app/src/main/java | grep -v core/designsystem` volta vazia.
+- Componentes do Material 3 (campos, chips, Snackbar, menus, diálogos) seguem o `colorScheme`, derivado dos mesmos papéis: não passe cor manual só para "ficar branco no preto".
+- Papel novo entra em `CalculatorColors` nas **duas** paletas (`CalculatorPalettes`), com o contraste fixado no `CalculatorColorsContrastTest` (texto ≥ 4,5:1; texto grande, ícones e contornos ≥ 3:1).
+- O tema é do app (`feature.theme`, na raiz): nenhuma feature importa `feature.theme`; quem precisa do tema visível lê `CalculatorTheme.colors.isDark`, e o botão de tema recebe o callback pela navegação.
 
 ## 6. Números, precisão e formatação
 
@@ -273,6 +280,7 @@ Todo `@Composable` que emite UI tem `@Preview` **privada** no mesmo arquivo, cha
 | 07–08 histórico e cadeias | `feature.history` |
 | 09 agrupadores e autocompletar | `core.expression`, `feature.calculator` |
 | 10–12 gráficos | `feature.graph` |
+| 13 tema claro e escuro | `core.designsystem` (`theme`, `reveal`), `feature.theme` |
 
 ## 10. Checklist de arquitetura (parte do DoD de toda tarefa)
 
