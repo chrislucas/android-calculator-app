@@ -253,3 +253,15 @@ Nenhum UseCase: ler e gravar o booleano é delegação pura ao `ThemePreferences
 - Testes de tela existentes continuam verdes sem mudança de asserção (só o tema muda).
 
 ## Desvios na implementação (spec 13)
+
+- **`=` com `onAccent`**: no escuro o rótulo do `=` passa de branco para preto. Branco sobre o roxo `#BB86FC` dava 2,3:1 e o teste de contraste (≥ 4,5) não passava; preto dá 9,0:1. Única mudança visível na paleta escura.
+- **Ícone do botão de tema em `accentSecondary`** (o design dizia `content`): os outros ícones da barra (histórico, gráficos, apagar) já usavam o bege/marrom secundário, e o botão destoava.
+- **Realce do visor em `accent` com α 0,5**, não em `accentContainer`: era o valor da aparência atual (`CalculatorPurple` α 0,5), e R1.2 manda manter a paleta escura.
+- **Borda sem foco do campo de função em `outline`**: antes era o cinza padrão do M3 sobre preto. Agora `FunctionInputRow` só passa `focusedBorderColor` e `cursorColor`, e o resto vem do `colorScheme` derivado.
+- **`ThemeViewModel` sem dispatcher injetado**: ele não faz trabalho pesado; o repositório já grava no IO do DataStore. As gravações ficam em fila (`previous?.join()`), e a última escolha é a que fica gravada.
+- **`CircularThemeReveal` recebe `capture`** (função interna; a pública usa `GraphicsLayer.toImageBitmap()`): o Robolectric não tem superfície de hardware para a foto. Os testes da revelação usam uma foto falsa e `@GraphicsMode(NATIVE)`. A semântica do host também expõe `ThemeIsDark`, usado pelo teste ponta a ponta.
+- **Barra da calculadora**: a 13 acrescenta o 7º botão de 48 dp (histórico, gráficos, tema \| desfazer, refazer, apagar), e ele não cabia em 360 dp com os espaços entre botões. O grupo da esquerda ficou sem espaço entre os botões, e a barra avança 8 dp sobre o padding da tela de cada lado (`bleedHorizontally`). `CalculatorToolbarRobolectricTest` em `w360dp`: o teste falha sem o avanço.
+- **Ferramentas**: `.editorconfig` libera `LocalCalculatorColors` em `compose_allowed_composition_locals` (compose-rules). No detekt, `PreviewLightDark` entrou ao lado de `Preview` nas listas de anotações ignoradas: as previews nos dois temas contavam como funções no `TooManyFunctions` e no `UnusedPrivateMember`. Nenhuma regra desligada, nenhuma entrada no baseline.
+- **Previews de tela com tamanho fixo**: usam o par `@Preview(name = "Claro"/"Escuro", uiMode = …)`, porque `@PreviewLightDark` não aceita `widthDp`/`heightDp`. Perderam o `showSystemUi`, que não combina com o `uiMode` sem dispositivo.
+- **`highlightedExpression`** recebe a cor do realce por parâmetro: a função não é `@Composable` e não pode ler `CalculatorTheme`.
+- **M5, "uma vez no gráfico"**: a tela de gráficos não tem botão de tema (R3.1). Troquei o tema na calculadora e conferi o gráfico com 3 funções nos dois temas; a fluidez foi medida na calculadora. Detalhes em `docs/tema-claro-escuro.md`.
