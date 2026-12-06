@@ -111,6 +111,24 @@ class CalculatorViewModelGroupingTest {
     }
 
     @Test
+    fun `given ghosts when backspace is pressed then it erases typed text and ghosts go only with their opening`() = runViewModelTest {
+        val viewModel = createViewModel()
+        viewModel.type("2×[3")
+
+        viewModel.onEvent(EditEvent.BackspacePressed)
+        advanceUntilIdle()
+
+        assertEquals("2×[", viewModel.ready.expression)
+        assertEquals("]", viewModel.ready.ghostClosings)
+
+        viewModel.onEvent(EditEvent.BackspacePressed)
+        advanceUntilIdle()
+
+        assertEquals("2×", viewModel.ready.expression)
+        assertEquals("", viewModel.ready.ghostClosings)
+    }
+
+    @Test
     fun `given ghosts when equals is pressed then they join the expression that is shown and recorded`() = runViewModelTest {
         val viewModel = createViewModel()
         viewModel.type("2×(3+[4−1")
