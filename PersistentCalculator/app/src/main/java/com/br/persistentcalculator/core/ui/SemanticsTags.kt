@@ -111,4 +111,8 @@ object SemanticsTags {
     const val GRAPH_FUNCTION_REMOVE_PREFIX = "graph_function_remove_"
     const val GRAPH_CHIPS = "graph_chips"
     const val GRAPH_CHIP_PREFIX = "graph_chip_"
+
+    // Tema claro e escuro (spec 13)
+    const val THEME_REVEAL_HOST = "theme_reveal_host"
+    const val THEME_TOGGLE = "theme_toggle"
 }
