@@ -22,12 +22,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.ButtonBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 
 @Composable
@@ -36,8 +35,8 @@ fun CalculatorButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: TextStyle = TextStyle(
-        background = ButtonBackground,
-        color = Color.White,
+        background = CalculatorTheme.colors.keySurface,
+        color = CalculatorTheme.colors.content,
         fontSize = 18.sp,
         fontWeight = FontWeight.Medium,
     ),
@@ -52,7 +51,7 @@ fun CalculatorButton(
                 if (style.background != Color.Unspecified) {
                     style.background
                 } else {
-                    ButtonBackground
+                    CalculatorTheme.colors.keySurface
                 },
             )
             // Com toque longo, o TalkBack anuncia [onLongClickLabel] como ação ("tocar duas vezes e segurar").
@@ -80,8 +79,8 @@ fun <T> CalculatorButton(
     param: T,
     modifier: Modifier = Modifier,
     style: TextStyle = TextStyle(
-        background = ButtonBackground,
-        color = Color.White,
+        background = CalculatorTheme.colors.keySurface,
+        color = CalculatorTheme.colors.content,
         fontSize = 18.sp,
         fontWeight = FontWeight.Medium,
     ),
@@ -101,7 +100,7 @@ fun CalculatorIconButton(
     icon: @Composable () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = ButtonBackground,
+    backgroundColor: Color = CalculatorTheme.colors.keySurface,
     contentDescription: String? = null,
     enabled: Boolean = true,
 ) {
@@ -123,7 +122,7 @@ fun CalculatorIconButton(
     }
 }
 
-@Preview(showBackground = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorButtonNumberPreview() {
     PersistentCalculatorTheme {
@@ -131,8 +130,8 @@ private fun CalculatorButtonNumberPreview() {
             text = "7",
             onClick = {},
             style = TextStyle(
-                background = ButtonBackground,
-                color = Color.White,
+                background = CalculatorTheme.colors.keySurface,
+                color = CalculatorTheme.colors.content,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
             ),
@@ -141,7 +140,7 @@ private fun CalculatorButtonNumberPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorButtonOperatorPreview() {
     PersistentCalculatorTheme {
@@ -149,8 +148,8 @@ private fun CalculatorButtonOperatorPreview() {
             text = "+",
             onClick = {},
             style = TextStyle(
-                background = ButtonBackground,
-                color = CalculatorPurple,
+                background = CalculatorTheme.colors.keySurface,
+                color = CalculatorTheme.colors.accent,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.Medium,
             ),
@@ -159,7 +158,7 @@ private fun CalculatorButtonOperatorPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorIconButtonPreview() {
     PersistentCalculatorTheme {
@@ -168,12 +167,12 @@ private fun CalculatorIconButtonPreview() {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_backspace),
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = CalculatorTheme.colors.content,
                     modifier = Modifier.size(24.dp),
                 )
             },
             onClick = {},
-            backgroundColor = ButtonBackground,
+            backgroundColor = CalculatorTheme.colors.keySurface,
             contentDescription = stringResource(R.string.backspace),
             modifier = Modifier.size(64.dp),
         )

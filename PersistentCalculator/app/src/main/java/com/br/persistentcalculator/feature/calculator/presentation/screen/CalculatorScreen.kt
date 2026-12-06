@@ -23,14 +23,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.MathError
@@ -115,7 +115,7 @@ fun CalculatorContent(uiState: CalculatorUiState, onEvent: (CalculatorUiEvent) -
         modifier = modifier
             .testTag(SemanticsTags.CALCULATOR_SCREEN)
             .fillMaxSize()
-            .background(CalculatorBackground),
+            .background(CalculatorTheme.colors.background),
     ) {
         val state = when (uiState) {
             // R3.3: só o fundo até ler as preferências, para o painel e o modo não aparecerem e mudarem na frente do usuário.
@@ -219,7 +219,7 @@ private fun Tape(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) ->
 
 @Composable
 private fun Divider() {
-    HorizontalDivider(modifier = Modifier.padding(bottom = 16.dp), thickness = 0.5.dp, color = Color.DarkGray)
+    HorizontalDivider(modifier = Modifier.padding(bottom = 16.dp), thickness = 0.5.dp, color = CalculatorTheme.colors.divider)
 }
 
 /** [isPanelToggleable] falso quando o painel está sempre visível (tela larga): o botão do painel some. */
@@ -238,7 +238,7 @@ private fun Toolbar(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent)
     )
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorContentEmptyPreview() {
     PersistentCalculatorTheme {
@@ -246,7 +246,7 @@ private fun CalculatorContentEmptyPreview() {
     }
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorContentTypingPreview() {
     PersistentCalculatorTheme {
@@ -264,7 +264,7 @@ private fun CalculatorContentResultShownPortuguesePreview() {
     }
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorContentMathErrorPreview() {
     PersistentCalculatorTheme {
@@ -291,7 +291,7 @@ private fun CalculatorContentLandscapePreview() {
     }
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorContentScientificPanelPreview() {
     PersistentCalculatorTheme {
@@ -307,7 +307,7 @@ private fun CalculatorContentScientificPanelPreview() {
     }
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorContentSecondActiveRadiansPreview() {
     PersistentCalculatorTheme {
@@ -333,7 +333,7 @@ private fun CalculatorContentTabletPortraitPreview() {
     }
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorContentWithTapePreview() {
     PersistentCalculatorTheme {
@@ -369,7 +369,7 @@ private fun CalculatorContentShortScreenCollapsedTapePreview() {
     }
 }
 
-@Preview(showSystemUi = true)
+@PreviewLightDark
 @Composable
 private fun CalculatorContentLoadingPreview() {
     PersistentCalculatorTheme {

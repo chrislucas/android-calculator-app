@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.core.designsystem.component.CalculatorButton
-import com.br.persistentcalculator.core.designsystem.theme.ButtonBackground
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 
 // Sem preview: blocos de layout dos teclados; as previews ficam em BasicCalculatorKeyboard e ScientificKeyboard.
 
@@ -41,9 +41,9 @@ internal fun RowScope.KeyboardKey(
     testTag: String,
     onClick: () -> Unit,
     contentDescription: String? = null,
-    textColor: Color = Color.White,
+    textColor: Color = CalculatorTheme.colors.content,
     fontSize: TextUnit = 28.sp,
-    background: Color = ButtonBackground,
+    background: Color = CalculatorTheme.colors.keySurface,
     isSelected: Boolean? = null,
 ) {
     CalculatorButton(

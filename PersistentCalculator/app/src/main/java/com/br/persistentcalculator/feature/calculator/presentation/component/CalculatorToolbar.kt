@@ -18,13 +18,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.designsystem.component.CalculatorIconButton
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.ui.SemanticsTags
 
@@ -98,9 +96,9 @@ private fun ToolbarButton(
                 painter = painterResource(id = iconRes),
                 contentDescription = null,
                 tint = when {
-                    !enabled -> Color.DarkGray
-                    isSelected == true -> CalculatorPurple
-                    else -> CalculatorBeige
+                    !enabled -> CalculatorTheme.colors.contentDisabled
+                    isSelected == true -> CalculatorTheme.colors.accent
+                    else -> CalculatorTheme.colors.accentSecondary
                 },
                 modifier = Modifier.size(20.dp),
             )
@@ -108,7 +106,7 @@ private fun ToolbarButton(
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorToolbarPanelOpenPreview() {
     PersistentCalculatorTheme {
@@ -122,13 +120,13 @@ private fun CalculatorToolbarPanelOpenPreview() {
             isScientificPanelVisible = true,
             canUndo = true,
             modifier = Modifier
-                .background(CalculatorBackground)
+                .background(CalculatorTheme.colors.background)
                 .padding(16.dp),
         )
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorToolbarPreview() {
     PersistentCalculatorTheme {
@@ -140,7 +138,7 @@ private fun CalculatorToolbarPreview() {
             onRedoClick = {},
             onBackspaceClick = {},
             modifier = Modifier
-                .background(CalculatorBackground)
+                .background(CalculatorTheme.colors.background)
                 .padding(16.dp),
         )
     }

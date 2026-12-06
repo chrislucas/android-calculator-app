@@ -21,7 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -33,11 +32,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
@@ -48,7 +47,6 @@ private object TapeLayout {
     /** Até ~2,5 linhas visíveis: o visor continua sendo o principal. */
     val MAX_HEIGHT = 120.dp
     val ROW_MIN_HEIGHT = 48.dp
-    val TEXT_COLOR = Color(0xFF9E9E9E)
     const val TEXT_SIZE_SP = 18
     const val EXPAND_ARROW = "▾"
     const val COLLAPSE_ARROW = "▴"
@@ -90,7 +88,10 @@ private fun TapeToggle(count: Int, isExpanded: Boolean, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = "$countText ${if (isExpanded) TapeLayout.COLLAPSE_ARROW else TapeLayout.EXPAND_ARROW}", color = CalculatorBeige)
+        Text(
+            text = "$countText ${if (isExpanded) TapeLayout.COLLAPSE_ARROW else TapeLayout.EXPAND_ARROW}",
+            color = CalculatorTheme.colors.accentSecondary,
+        )
     }
 }
 
@@ -113,7 +114,7 @@ private fun TapeList(entries: List<TapeEntryUi>, onEntryClick: (Long) -> Unit) {
             )
             Text(
                 text = text,
-                color = TapeLayout.TEXT_COLOR,
+                color = CalculatorTheme.colors.contentMuted,
                 fontSize = TapeLayout.TEXT_SIZE_SP.sp,
                 textAlign = TextAlign.End,
                 maxLines = 1,
@@ -137,11 +138,12 @@ private object PreviewData {
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun SessionTapePreview() {
     PersistentCalculatorTheme {
-        SessionTape(PreviewData.ENTRIES, onEntryClick = {}, isCollapsible = false, modifier = Modifier.background(CalculatorBackground))
+        SessionTape(PreviewData.ENTRIES, onEntryClick = {
+        }, isCollapsible = false, modifier = Modifier.background(CalculatorTheme.colors.background))
     }
 }
 
@@ -149,6 +151,7 @@ private fun SessionTapePreview() {
 @Composable
 private fun SessionTapeCollapsedPortuguesePreview() {
     PersistentCalculatorTheme {
-        SessionTape(PreviewData.ENTRIES, onEntryClick = {}, isCollapsible = true, modifier = Modifier.background(CalculatorBackground))
+        SessionTape(PreviewData.ENTRIES, onEntryClick = {
+        }, isCollapsible = true, modifier = Modifier.background(CalculatorTheme.colors.background))
     }
 }

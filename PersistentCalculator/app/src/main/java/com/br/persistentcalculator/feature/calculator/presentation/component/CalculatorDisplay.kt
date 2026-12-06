@@ -17,6 +17,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -34,14 +35,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBackground
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorBeige
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorPurple
-import com.br.persistentcalculator.core.designsystem.theme.CalculatorRed
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.MathError
@@ -84,10 +83,10 @@ internal fun expressionFontSize(length: Int): TextUnit {
  * decimal do locale é de um caractere por um, então os índices da expressão canônica valem no texto exibido. O realce
  * aparece e some sem animação.
  */
-internal fun highlightedExpression(text: String, range: IntRange?): AnnotatedString = buildAnnotatedString {
+internal fun highlightedExpression(text: String, range: IntRange?, highlight: Color): AnnotatedString = buildAnnotatedString {
     append(text)
     if (range != null && range.last < text.length) {
-        val style = SpanStyle(background = CalculatorPurple.copy(alpha = DisplaySizes.HIGHLIGHT_ALPHA))
+        val style = SpanStyle(background = highlight)
         addStyle(style, range.first, range.first + 1)
         addStyle(style, range.last, range.last + 1)
     }
@@ -113,7 +112,11 @@ fun CalculatorDisplay(state: CalculatorUiState.Ready, modifier: Modifier = Modif
     ) {
         AngleModeIndicator(angleMode = state.angleMode, modifier = Modifier.align(Alignment.Start))
         ExpressionText(
-            text = highlightedExpression(expression, state.highlightedGroupingRange),
+            text = highlightedExpression(
+                expression,
+                state.highlightedGroupingRange,
+                highlight = CalculatorTheme.colors.accent.copy(alpha = DisplaySizes.HIGHLIGHT_ALPHA),
+            ),
             ghostClosings = state.ghostClosings,
             fontSize = expressionSize,
             modifier = Modifier
@@ -131,7 +134,7 @@ private fun AngleModeIndicator(angleMode: AngleMode, modifier: Modifier = Modifi
     val description = stringResource(R.string.cd_angle_mode, stringResource(label.description))
     Text(
         text = stringResource(label.label),
-        style = TextStyle(color = CalculatorPurple, fontSize = DisplaySizes.ANGLE_MODE_SP.sp, fontWeight = FontWeight.Medium),
+        style = TextStyle(color = CalculatorTheme.colors.accent, fontSize = DisplaySizes.ANGLE_MODE_SP.sp, fontWeight = FontWeight.Medium),
         modifier = modifier
             .semantics { contentDescription = description }
             .testTag(SemanticsTags.DISPLAY_ANGLE_MODE),
@@ -149,7 +152,7 @@ private fun ExpressionText(text: AnnotatedString, ghostClosings: String, fontSiz
     LaunchedEffect(scrollState) {
         snapshotFlow { scrollState.maxValue }.collect { scrollState.scrollTo(it) }
     }
-    val style = TextStyle(color = CalculatorBeige, fontSize = fontSize, fontWeight = FontWeight.Light)
+    val style = TextStyle(color = CalculatorTheme.colors.accentSecondary, fontSize = fontSize, fontWeight = FontWeight.Light)
     val missingDescription = pluralStringResource(R.plurals.cd_missing_closings, ghostClosings.length, ghostClosings.length)
     Row(modifier = modifier.horizontalScroll(scrollState), horizontalArrangement = Arrangement.End) {
         Text(
@@ -164,7 +167,7 @@ private fun ExpressionText(text: AnnotatedString, ghostClosings: String, fontSiz
         if (ghostClosings.isNotEmpty()) {
             Text(
                 text = ghostClosings,
-                style = style.copy(color = CalculatorBeige.copy(alpha = DisplaySizes.GHOST_ALPHA)),
+                style = style.copy(color = CalculatorTheme.colors.accentSecondary.copy(alpha = DisplaySizes.GHOST_ALPHA)),
                 maxLines = 1,
                 softWrap = false,
                 modifier = Modifier
@@ -192,7 +195,7 @@ private fun ResultText(preview: ResultPreview, isResultShown: Boolean, formatter
         text = text,
         style = TextStyle(
             // Erro do `=` em vermelho; prévia (valor ou erro matemático) discreta.
-            color = if (isFinalError) CalculatorRed else CalculatorBeige,
+            color = if (isFinalError) CalculatorTheme.colors.error else CalculatorTheme.colors.accentSecondary,
             fontSize = if (isMain) DisplaySizes.SHOWN_RESULT_SP.sp else DisplaySizes.PREVIEW_SP.sp,
             fontWeight = FontWeight.Light,
             textAlign = TextAlign.End,
@@ -214,19 +217,19 @@ private fun DisplayPreviewFrame(state: CalculatorUiState.Ready) {
             state = state,
             modifier = Modifier
                 .width(360.dp)
-                .background(CalculatorBackground)
+                .background(CalculatorTheme.colors.background)
                 .padding(16.dp),
         )
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorDisplayEmptyPreview() {
     DisplayPreviewFrame(CalculatorUiState.Ready(expression = "", preview = ResultPreview.None, isResultShown = false))
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorDisplayTypingPreview() {
     DisplayPreviewFrame(
@@ -242,7 +245,7 @@ private fun CalculatorDisplayTypingPortuguesePreview() {
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorDisplayResultShownPreview() {
     DisplayPreviewFrame(
@@ -250,7 +253,7 @@ private fun CalculatorDisplayResultShownPreview() {
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorDisplayMathErrorPreview() {
     DisplayPreviewFrame(
@@ -274,7 +277,7 @@ private fun CalculatorDisplayFinalErrorPortuguesePreview() {
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorDisplayDomainErrorPreview() {
     DisplayPreviewFrame(
@@ -286,7 +289,7 @@ private fun CalculatorDisplayDomainErrorPreview() {
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorDisplayRadiansPreview() {
     DisplayPreviewFrame(
@@ -299,7 +302,7 @@ private fun CalculatorDisplayRadiansPreview() {
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorDisplayGhostClosingsPreview() {
     DisplayPreviewFrame(
@@ -312,7 +315,7 @@ private fun CalculatorDisplayGhostClosingsPreview() {
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorDisplayHighlightedPairPreview() {
     DisplayPreviewFrame(
@@ -326,7 +329,7 @@ private fun CalculatorDisplayHighlightedPairPreview() {
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun CalculatorDisplayLongExpressionPreview() {
     DisplayPreviewFrame(
