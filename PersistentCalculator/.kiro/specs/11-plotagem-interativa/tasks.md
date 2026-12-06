@@ -1,8 +1,8 @@
 # 11 — Plotagem interativa — Tarefas
 
 - [x] 1. `PlotPalette` no design system (6 cores, claro/escuro, checagem de contraste e de distinção para daltonismo documentada) (R1.4).
-- [ ] 2. `Viewport.expandedBy` (TDD) + `graphModule` (Koin: parser, detector, amostrador, `GraphViewModel` com dispatchers por `named`) registrado em `AppModules`; `KoinModulesVerificationTest` verde (R2.2).
-- [ ] 3. Estado, eventos (famílias) e efeitos; `GraphViewModel` (parser, motor e `FunctionSampler` direto) com funções, viewport imediato, amostragem conflada e paralela no `DEFAULT`, trace, modo de ângulo, `SavedStateHandle` + `GraphViewModelTest` (R1, R4, R5).
+- [x] 2. `Viewport.expandedBy` (TDD) + `graphModule` (Koin: parser, detector, amostrador, `GraphViewModel` com dispatchers por `named`) registrado em `AppModules`; `KoinModulesVerificationTest` verde (R2.2).
+- [x] 3. Estado, eventos (famílias) e efeitos; `GraphViewModel` (parser, motor e `FunctionSampler` direto) com funções, viewport imediato, amostragem conflada e paralela no `DEFAULT`, trace, modo de ângulo, `SavedStateHandle` + `GraphViewModelTest` (R1, R4, R5).
 - [ ] 4. `PlotCanvas`: grade, eixos, rótulos, curvas (sem animação ainda) + previews com amostras fixas (R2.1, R2.3).
 - [ ] 5. Gestos: arrastar, pinça, toque duplo, cursor de leitura, inércia (R4, R3.3).
 - [ ] 6. Animações: traçado progressivo por `revision`; viewport animado via `AnimateViewportTo` + `AnimationFrame`; respeito à escala 0 (R3).

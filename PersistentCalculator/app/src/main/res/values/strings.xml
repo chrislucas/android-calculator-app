@@ -171,4 +171,6 @@
     <string name="lineage_previous_branch">Previous branch</string>
     <string name="lineage_next_branch">Next branch</string>
     <string name="lineage_not_found">This calculation no longer exists</string>
+    <!-- Gráficos (spec 11) -->
+    <string name="graph_function_limit">You can plot up to 6 functions</string>
 </resources>

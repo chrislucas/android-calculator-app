@@ -140,4 +140,6 @@
     <string name="lineage_previous_branch">Ramo anterior</string>
     <string name="lineage_next_branch">Próximo ramo</string>
     <string name="lineage_not_found">Esta operação não existe mais</string>
+    <!-- Gráficos (spec 11) -->
+    <string name="graph_function_limit">Dá para plotar até 6 funções</string>
 </resources>
