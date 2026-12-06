@@ -1,11 +1,14 @@
 package com.br.persistentcalculator.app
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -16,10 +19,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.br.persistentcalculator.core.database.CalculatorDatabase
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.navigation.CalculatorRoute
+import com.br.persistentcalculator.core.navigation.GraphRoute
 import com.br.persistentcalculator.core.navigation.HistoryRoute
 import com.br.persistentcalculator.core.navigation.OperationLineageRoute
 import com.br.persistentcalculator.core.operation.data.operationEntity
 import com.br.persistentcalculator.core.ui.SemanticsTags
+import com.br.persistentcalculator.feature.graph.presentation.component.PlotSegmentCount
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -86,6 +91,7 @@ class AppNavigationRobolectricTest {
         when {
             entry.destination.hasRoute<CalculatorRoute>() -> "Calculator"
             entry.destination.hasRoute<HistoryRoute>() -> "History"
+            entry.destination.hasRoute<GraphRoute>() -> "Graph"
             entry.destination.hasRoute<OperationLineageRoute>() -> "Lineage(${entry.toRoute<OperationLineageRoute>().operationId})"
             else -> null
         }
@@ -178,5 +184,24 @@ class AppNavigationRobolectricTest {
         click(SemanticsTags.LINEAGE_BACK)
 
         assertEquals(listOf("Calculator", "History"), stack())
+    }
+
+    @Test
+    fun `given the calculator when graphs are opened and x squared is typed then its curve is drawn and back returns`() {
+        click(SemanticsTags.TOOLBAR_GRAPH)
+        waitFor(SemanticsTags.GRAPH_SCREEN)
+        assertEquals(listOf("Calculator", "Graph"), stack())
+
+        val field = SemanticsMatcher("campo de função") { node ->
+            node.config.getOrElseNullable(SemanticsProperties.TestTag) { null }
+                ?.startsWith(SemanticsTags.GRAPH_FUNCTION_FIELD_PREFIX) == true
+        }
+        composeRule.onNode(field).performTextInput("x^2")
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onNodeWithTag(SemanticsTags.GRAPH_CANVAS).fetchSemanticsNode().config.getOrElse(PlotSegmentCount) { 0 } > 0
+        }
+
+        click(SemanticsTags.GRAPH_BACK)
+        assertEquals(listOf("Calculator"), stack())
     }
 }
