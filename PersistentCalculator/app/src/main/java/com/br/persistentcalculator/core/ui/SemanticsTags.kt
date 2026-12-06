@@ -93,4 +93,8 @@ object SemanticsTags {
     const val LINEAGE_CONTINUE = "lineage_continue"
     const val LINEAGE_EDIT = "lineage_edit"
     const val LINEAGE_NOT_FOUND = "lineage_not_found"
+
+    // Gráficos (spec 11): itens da lista = prefixo + id da função; chip = GRAPH_CHIP_PREFIX + trecho inserido
+    const val GRAPH_SCREEN = "graph_screen"
+    const val GRAPH_CANVAS = "graph_canvas"
 }
