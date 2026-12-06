@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -47,9 +48,21 @@ class GroupingRobolectricTest {
         composeRule.setContent { PersistentCalculatorTheme { CalculatorDisplay(state = state) } }
     }
 
-    private fun setContent(onEvent: (CalculatorUiEvent) -> Unit) {
-        val state = CalculatorUiState.Ready(expression = "", preview = ResultPreview.None, isResultShown = false)
+    private fun setContent(
+        state: CalculatorUiState.Ready = CalculatorUiState.Ready(expression = "", preview = ResultPreview.None, isResultShown = false),
+        onEvent: (CalculatorUiEvent) -> Unit = {},
+    ) {
         composeRule.setContent { PersistentCalculatorTheme { CalculatorContent(uiState = state, onEvent = onEvent) } }
+    }
+
+    /** Fantasmas, tecla `( )` e as três opções do menu continuam visíveis (fonte 200% e paisagem). */
+    private fun assertGhostsAndMenuAreDisplayed() {
+        setContent(typing("2×(3+[4−1×{5+6×(7−8", ghosts = ")}])"))
+
+        expression().assertIsDisplayed()
+        composeRule.onNodeWithTag(SemanticsTags.DISPLAY_GHOST_CLOSINGS).assertIsDisplayed()
+        composeRule.onNodeWithTag(SemanticsTags.KEY_PARENTHESIS).assertIsDisplayed().performTouchInput { longClick() }
+        GroupingKind.entries.forEach { composeRule.onNodeWithTag(SemanticsTags.KEY_OPEN_GROUP_PREFIX + it.name).assertIsDisplayed() }
     }
 
     private fun expression() = composeRule.onNodeWithTag(SemanticsTags.DISPLAY_EXPRESSION)
@@ -111,7 +124,7 @@ class GroupingRobolectricTest {
     @Test
     fun `given parenthesis key when tapped then it is the smart parenthesis and long press is announced`() {
         val events = mutableListOf<CalculatorUiEvent>()
-        setContent { events += it }
+        setContent(onEvent = { events += it })
 
         composeRule.onNodeWithTag(SemanticsTags.KEY_PARENTHESIS)
             .assert(SemanticsMatcher("long click labelled") { it.config[SemanticsActions.OnLongClick].label == "choose bracket" })
@@ -123,7 +136,7 @@ class GroupingRobolectricTest {
     @Test
     fun `given parenthesis key when long pressed then the menu offers each opening and the choice is sent`() {
         val events = mutableListOf<CalculatorUiEvent>()
-        setContent { events += it }
+        setContent(onEvent = { events += it })
 
         composeRule.onNodeWithTag(SemanticsTags.KEY_PARENTHESIS).performTouchInput { longClick() }
         GroupingKind.entries.forEach { composeRule.onNodeWithTag(SemanticsTags.KEY_OPEN_GROUP_PREFIX + it.name).assertExists() }
@@ -135,4 +148,13 @@ class GroupingRobolectricTest {
         assertEquals(listOf<CalculatorUiEvent>(InputEvent.OpenGroupPressed(GroupingKind.BRACKET)), events)
         composeRule.onNodeWithTag(SemanticsTags.KEY_OPEN_GROUP_PREFIX + GroupingKind.BRACE.name).assertDoesNotExist()
     }
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp", fontScale = 2.0f)
+    fun `given 200 percent font when ghosts are shown and the menu is opened then everything is displayed`() =
+        assertGhostsAndMenuAreDisplayed()
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `given landscape when ghosts are shown and the menu is opened then everything is displayed`() = assertGhostsAndMenuAreDisplayed()
 }
