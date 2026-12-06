@@ -144,4 +144,17 @@
     <string name="graph_function_limit">Dá para plotar até 6 funções</string>
     <string name="graph_trace_value_spoken">função %1$d igual a %2$s</string>
     <string name="graph_trace_undefined">indefinido</string>
+    <string name="graph_title">Gráficos</string>
+    <string name="graph_add_function">Adicionar função</string>
+    <string name="graph_function_hint">ex.: x^2</string>
+    <string name="graph_function_name">função %1$d</string>
+    <string name="graph_no_functions">Adicione uma função para ver o gráfico</string>
+    <string name="cd_show_function">Mostrar função %1$d</string>
+    <string name="cd_hide_function">Ocultar função %1$d</string>
+    <string name="cd_remove_function">Remover função %1$d</string>
+    <string name="cd_zoom_in">Aproximar</string>
+    <string name="cd_zoom_out">Afastar</string>
+    <string name="cd_fit">Voltar à vista padrão</string>
+    <string name="cd_power">elevado a</string>
+    <string name="cd_close_parenthesis">fechar parêntese</string>
 </resources>

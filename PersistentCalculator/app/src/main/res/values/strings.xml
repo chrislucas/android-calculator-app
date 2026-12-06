@@ -178,4 +178,17 @@
     <string name="graph_trace_value" translatable="false">%1$s = %2$s</string>
     <string name="graph_trace_value_spoken">function %1$d equals %2$s</string>
     <string name="graph_trace_undefined">undefined</string>
+    <string name="graph_title">Graphs</string>
+    <string name="graph_add_function">Add function</string>
+    <string name="graph_function_hint">e.g. x^2</string>
+    <string name="graph_function_name">function %1$d</string>
+    <string name="graph_no_functions">Add a function to see its graph</string>
+    <string name="cd_show_function">Show function %1$d</string>
+    <string name="cd_hide_function">Hide function %1$d</string>
+    <string name="cd_remove_function">Remove function %1$d</string>
+    <string name="cd_zoom_in">Zoom in</string>
+    <string name="cd_zoom_out">Zoom out</string>
+    <string name="cd_fit">Back to the standard view</string>
+    <string name="cd_power">power</string>
+    <string name="cd_close_parenthesis">close parenthesis</string>
 </resources>
