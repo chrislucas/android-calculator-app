@@ -1,11 +1,10 @@
-package com.br.persistentcalculator.feature.calculator.presentation.mapper
+package com.br.persistentcalculator.core.ui.error
 
 import androidx.annotation.StringRes
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.expression.model.ExpressionError
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.expression.model.SyntaxError
-import com.br.persistentcalculator.feature.calculator.domain.editor.ExpressionSymbols
 
 /** Mensagem de erro para a tela: resource e argumentos de formatação (nunca `e.message`). */
 data class ErrorMessage(@param:StringRes val resId: Int, val formatArgs: List<String> = emptyList())
@@ -41,7 +40,7 @@ object ExpressionErrorMessages {
 
         is SyntaxError.FunctionWithoutParenthesis -> ErrorMessage(
             R.string.error_function_without_parenthesis,
-            listOf(ExpressionSymbols.functionText(error.function)),
+            listOf(error.function.preferredSpelling),
         )
     }
 
@@ -50,7 +49,7 @@ object ExpressionErrorMessages {
 
         is MathError.DomainError ->
             error.function
-                ?.let { ErrorMessage(R.string.error_domain_function, listOf(ExpressionSymbols.functionText(it))) }
+                ?.let { ErrorMessage(R.string.error_domain_function, listOf(it.preferredSpelling)) }
                 ?: ErrorMessage(R.string.error_domain_power_factorial)
 
         MathError.Overflow -> ErrorMessage(R.string.error_overflow)

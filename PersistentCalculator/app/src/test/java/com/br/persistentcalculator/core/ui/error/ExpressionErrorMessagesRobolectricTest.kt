@@ -1,4 +1,4 @@
-package com.br.persistentcalculator.feature.calculator.presentation.mapper
+package com.br.persistentcalculator.core.ui.error
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
