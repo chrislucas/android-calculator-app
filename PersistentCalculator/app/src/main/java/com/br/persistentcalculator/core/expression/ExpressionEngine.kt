@@ -5,7 +5,9 @@ import com.br.persistentcalculator.core.expression.lexer.Lexer
 import com.br.persistentcalculator.core.expression.lexer.TokenPostProcessor
 import com.br.persistentcalculator.core.expression.model.EvaluationContext
 import com.br.persistentcalculator.core.expression.model.ExpressionResult
+import com.br.persistentcalculator.core.expression.model.GroupingKind
 import com.br.persistentcalculator.core.expression.model.flatMap
+import com.br.persistentcalculator.core.expression.model.getOrNull
 import com.br.persistentcalculator.core.expression.parser.ShuntingYardConverter
 import com.br.persistentcalculator.core.expression.parser.SyntaxValidator
 import java.math.BigDecimal
@@ -22,6 +24,13 @@ class ExpressionEngine {
                 ?.let { ExpressionResult.Failure(it) }
                 ?: ExpressionResult.Success(CompiledExpression(ShuntingYardConverter.convert(tokens)))
         }
+
+    /**
+     * Fechamentos que faltam para [expression] ficar balanceada, do mais interno ao mais externo, sem avaliar:
+     * `2×(3+[4−1` → `[BRACKET, PARENTHESIS]`. Vazio se o lexer recusar a entrada.
+     */
+    fun missingClosings(expression: String): List<GroupingKind> =
+        Lexer.tokenize(ExpressionNormalizer.normalize(expression)).getOrNull()?.let(SyntaxValidator::missingClosings).orEmpty()
 
     /** As chaves de `context.variables` são as variáveis permitidas. */
     fun evaluate(expression: String, context: EvaluationContext = EvaluationContext()): ExpressionResult<BigDecimal> =

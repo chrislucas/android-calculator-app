@@ -26,6 +26,9 @@ sealed interface SyntaxError : ExpressionError {
 
     data class EmptyParentheses(override val position: Int) : SyntaxError
 
+    /** Fechamento [found] na [position] quando o último agrupador aberto era [expected] (`(2+3]`). */
+    data class MismatchedGrouping(override val position: Int, val expected: GroupingKind, val found: GroupingKind) : SyntaxError
+
     data class FunctionWithoutParenthesis(val function: MathFunction, override val position: Int) : SyntaxError
 }
 

@@ -1,6 +1,7 @@
 package com.br.persistentcalculator.feature.calculator.domain.editor
 
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
+import com.br.persistentcalculator.core.expression.model.GroupingKind
 import com.br.persistentcalculator.core.expression.model.MathConstant
 import com.br.persistentcalculator.core.expression.model.MathFunction
 
@@ -20,8 +21,11 @@ sealed interface CalculatorKey {
 
     data class Operator(val operator: BinaryOperator) : CalculatorKey
 
-    /** Botão `( )`: abre ou fecha conforme o contexto (R1.4). */
+    /** Botão `( )`: abre ou fecha conforme o contexto (R1.4); fecha com o tipo do último aberto (spec 09, R2.4). */
     data object Parenthesis : CalculatorKey
+
+    /** Abre `(`, `[` ou `{` sempre (menu do toque longo no `( )`, spec 09 R3.1). */
+    data class OpenGroup(val kind: GroupingKind) : CalculatorKey
 
     data object Percent : CalculatorKey
 

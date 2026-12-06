@@ -197,6 +197,7 @@ internal fun HistoryScreen(
 
 **Regras do padrão:**
 - Atualização de estado com `_uiState.value = …` ou `_uiState.update { … }`. Quando só uma variante é editável, um `private inline fun updateReady(transform: (Ready) -> Ready)` local é aceitável; helper compartilhado não.
+- ViewModel que passaria do `TooManyFunctions` do detekt delega uma responsabilidade inteira a uma classe `internal` **do próprio pacote**, criada e possuída por ele (recebe dele o que usa: `viewModelScope`, `SavedStateHandle`, repositório, dispatcher injetado; expõe `StateFlow` que o ViewModel combina no `UiState`). Exemplos: `CalculatorEditorSession` (06), `CalculatorContinuation` (08), `GroupingHighlight` (09). Não é base nem helper compartilhado entre ViewModels, e nunca entra no Koin.
 - Efeitos críticos por `Channel(Channel.BUFFERED).receiveAsFlow()`, coletados **uma vez** na tela com `CollectEffects` (`core.ui`, `repeatOnLifecycle(STARTED)`). Um `Channel` por ViewModel.
 - Estado contínuo → `UiState`. Ação pontual → `UiEffect`. Nunca o contrário.
 - Conteúdo `@Composable` **stateless**: `XxxContent(uiState, onEvent)`. Só a `XxxScreen` toca ViewModel, `Context` e efeitos.

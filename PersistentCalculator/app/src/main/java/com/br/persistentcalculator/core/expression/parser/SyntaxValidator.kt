@@ -1,5 +1,6 @@
 package com.br.persistentcalculator.core.expression.parser
 
+import com.br.persistentcalculator.core.expression.model.GroupingKind
 import com.br.persistentcalculator.core.expression.model.SyntaxError
 import com.br.persistentcalculator.core.expression.model.Token
 
@@ -12,6 +13,22 @@ internal object SyntaxValidator {
     fun validate(tokens: List<Token>, endPosition: Int): SyntaxError? {
         if (tokens.isEmpty()) return SyntaxError.EmptyExpression
         return Run(tokens, endPosition).check()
+    }
+
+    /**
+     * Fechamentos que faltam, do mais interno ao mais externo, olhando só os agrupadores. Vazio quando a
+     * expressão está balanceada ou quando acrescentar no fim não a balanceia (fechamento sobrando ou de outro tipo).
+     */
+    fun missingClosings(tokens: List<Token>): List<GroupingKind> {
+        val open = ArrayDeque<GroupingKind>()
+        tokens.forEach { token ->
+            when {
+                token is Token.OpenGroup -> open.addLast(token.kind)
+                token is Token.CloseGroup && open.lastOrNull() == token.kind -> open.removeLast()
+                token is Token.CloseGroup -> return emptyList()
+            }
+        }
+        return open.reversed()
     }
 
     private class Run(private val tokens: List<Token>, private val endPosition: Int) {
@@ -35,10 +52,7 @@ internal object SyntaxValidator {
             is Token.UnaryMinus, is Token.UnaryPlus -> null
 
             is Token.Function ->
-                if (tokens.getOrNull(
-                        index + 1,
-                    ) is Token.OpenGroup
-                ) {
+                if ((tokens.getOrNull(index + 1) as? Token.OpenGroup)?.kind == GroupingKind.PARENTHESIS) {
                     null
                 } else {
                     SyntaxError.FunctionWithoutParenthesis(token.function, token.position)
@@ -62,8 +76,7 @@ internal object SyntaxValidator {
 
             is Token.Postfix -> null
 
-            is Token.CloseGroup ->
-                if (openGroups.removeLastOrNull() == null) SyntaxError.UnbalancedParentheses(token.position, isIncomplete = false) else null
+            is Token.CloseGroup -> close(token)
 
             // O pós-processador insere a multiplicação implícita e os unários: nada disto chega aqui numa entrada do Lexer.
             is Token.Number, is Token.Constant, is Token.Variable, is Token.Function, is Token.OpenGroup,
@@ -71,10 +84,25 @@ internal object SyntaxValidator {
             -> SyntaxError.UnexpectedCharacter(token.position)
         }
 
-        private fun closeWithoutOperand(previous: Token?, token: Token.CloseGroup): SyntaxError = when {
-            openGroups.isEmpty() -> SyntaxError.UnbalancedParentheses(token.position, isIncomplete = false)
-            previous is Token.OpenGroup -> SyntaxError.EmptyParentheses(previous.position)
-            else -> SyntaxError.MissingOperand(token.position, isIncomplete = false)
+        /** Fecha o último aberto quando é do mesmo tipo. */
+        private fun close(token: Token.CloseGroup): SyntaxError? = closingError(token).also { if (it == null) openGroups.removeLast() }
+
+        /** O tipo errado vem antes do grupo vazio: `{)` aponta a troca, não o vazio. */
+        private fun closeWithoutOperand(previous: Token?, token: Token.CloseGroup): SyntaxError = closingError(token)
+            ?: if (previous is Token.OpenGroup) {
+                SyntaxError.EmptyParentheses(previous.position)
+            } else {
+                SyntaxError.MissingOperand(token.position, isIncomplete = false)
+            }
+
+        /** Fechamento sem aberto, ou de outro tipo que o último aberto. */
+        private fun closingError(token: Token.CloseGroup): SyntaxError? {
+            val open = openGroups.lastOrNull()
+            return when {
+                open == null -> SyntaxError.UnbalancedParentheses(token.position, isIncomplete = false)
+                open.kind != token.kind -> SyntaxError.MismatchedGrouping(token.position, expected = open.kind, found = token.kind)
+                else -> null
+            }
         }
 
         private fun finish(): SyntaxError? = when {

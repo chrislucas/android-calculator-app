@@ -18,6 +18,16 @@
     <!-- Descrições faladas (TalkBack) das teclas de símbolo -->
     <string name="cd_clear">limpar</string>
     <string name="cd_parentheses">parênteses</string>
+    <!-- Agrupadores (spec 09) -->
+    <string name="cd_grouping_options">escolher agrupador</string>
+    <string name="grouping_open_parenthesis">Abrir parêntese</string>
+    <string name="grouping_open_bracket">Abrir colchete</string>
+    <string name="grouping_open_brace">Abrir chave</string>
+    <plurals name="cd_missing_closings">
+        <item quantity="one">falta fechar %d agrupador</item>
+        <item quantity="many">faltam fechar %d agrupadores</item>
+        <item quantity="other">faltam fechar %d agrupadores</item>
+    </plurals>
     <string name="cd_percent">por cento</string>
     <string name="cd_divide">dividir</string>
     <string name="cd_multiply">multiplicar</string>
@@ -72,6 +82,7 @@
     <string name="error_missing_operand">Falta um número</string>
     <string name="error_unbalanced_parentheses">Parênteses não fecham</string>
     <string name="error_empty_parentheses">Parênteses vazios</string>
+    <string name="error_mismatched_grouping">Esperava %1$s e veio %2$s</string>
     <string name="error_function_without_parenthesis">%1$s precisa de parênteses</string>
     <string name="error_division_by_zero">Não é possível dividir por zero</string>
     <string name="error_domain_function">Fora do domínio de %1$s</string>

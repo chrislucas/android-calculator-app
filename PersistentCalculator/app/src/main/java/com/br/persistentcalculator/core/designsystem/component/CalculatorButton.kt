@@ -2,6 +2,7 @@ package com.br.persistentcalculator.core.designsystem.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,6 +42,8 @@ fun CalculatorButton(
         fontWeight = FontWeight.Medium,
     ),
     contentDescription: String? = null,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
 ) {
     Box(
         modifier = modifier
@@ -52,7 +55,8 @@ fun CalculatorButton(
                     ButtonBackground
                 },
             )
-            .clickable(onClick = onClick)
+            // Com toque longo, o TalkBack anuncia [onLongClickLabel] como ação ("tocar duas vezes e segurar").
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel)
             .semantics {
                 this.role = Role.Button
                 if (contentDescription != null) {

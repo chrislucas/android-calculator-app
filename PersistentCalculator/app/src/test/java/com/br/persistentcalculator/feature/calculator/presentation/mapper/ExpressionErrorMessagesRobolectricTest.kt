@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.expression.model.ExpressionError
+import com.br.persistentcalculator.core.expression.model.GroupingKind
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.expression.model.MathFunction
 import com.br.persistentcalculator.core.expression.model.SyntaxError
@@ -28,6 +29,7 @@ class ExpressionErrorMessagesRobolectricTest {
         SyntaxError.MissingOperand(position = 0, isIncomplete = true),
         SyntaxError.UnbalancedParentheses(position = 0, isIncomplete = false),
         SyntaxError.EmptyParentheses(position = 0),
+        SyntaxError.MismatchedGrouping(position = 0, expected = GroupingKind.PARENTHESIS, found = GroupingKind.BRACKET),
         SyntaxError.FunctionWithoutParenthesis(function = MathFunction.SIN, position = 0),
         MathError.DivisionByZero,
         MathError.DomainError(function = MathFunction.SQRT),
@@ -70,6 +72,10 @@ class ExpressionErrorMessagesRobolectricTest {
             "Parênteses não fecham",
             ExpressionErrorMessages.messageFor(SyntaxError.UnbalancedParentheses(position = 0, isIncomplete = true)).text(),
         )
+        assertEquals(
+            "Esperava ) e veio ]",
+            ExpressionErrorMessages.messageFor(SyntaxError.MismatchedGrouping(4, GroupingKind.PARENTHESIS, GroupingKind.BRACKET)).text(),
+        )
     }
 
     @Test
@@ -87,6 +93,10 @@ class ExpressionErrorMessagesRobolectricTest {
         assertEquals("Outside the domain of sin⁻¹", ExpressionErrorMessages.messageFor(MathError.DomainError(MathFunction.ASIN)).text())
         assertEquals("Unknown name: foo", ExpressionErrorMessages.messageFor(SyntaxError.UnknownIdentifier("foo", 0)).text())
         assertEquals("No value for x", ExpressionErrorMessages.messageFor(MathError.UndefinedVariable("x")).text())
+        assertEquals(
+            "Expected ] but found }",
+            ExpressionErrorMessages.messageFor(SyntaxError.MismatchedGrouping(6, GroupingKind.BRACKET, GroupingKind.BRACE)).text(),
+        )
     }
 
     /** Classes concretas sob um `sealed` (o Kotlin grava `PermittedSubclasses` com JVM 17). */

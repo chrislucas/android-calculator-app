@@ -21,6 +21,7 @@ class ExpressionEditor {
             CalculatorKey.DecimalPoint -> appendDecimalPoint(expression)
             is CalculatorKey.Operator -> appendOperator(expression, key.operator)
             CalculatorKey.Parenthesis -> appendParenthesis(expression)
+            is CalculatorKey.OpenGroup -> expression + key.kind.open
             CalculatorKey.Percent -> appendPercent(expression)
             CalculatorKey.ToggleSign -> toggleSign(expression)
             CalculatorKey.Power -> appendOperator(expression, BinaryOperator.POWER)
@@ -54,7 +55,7 @@ class ExpressionEditor {
     private fun pressAfterResult(state: EditorState, key: CalculatorKey): EditorState {
         val continued = state.lastResult?.let(ResultSerializer::toCanonical) ?: state.expression
         val startsNew = when (key) {
-            is CalculatorKey.Digit, CalculatorKey.DecimalPoint, CalculatorKey.Parenthesis -> true
+            is CalculatorKey.Digit, CalculatorKey.DecimalPoint, CalculatorKey.Parenthesis, is CalculatorKey.OpenGroup -> true
             is CalculatorKey.Operator, CalculatorKey.Percent, CalculatorKey.ToggleSign -> false
             is CalculatorKey.ScientificKey -> ScientificEdits.startsNewExpression(key)
         }
@@ -100,11 +101,13 @@ class ExpressionEditor {
         }
     }
 
-    /** R1.4: fecha quando há `(` aberto e o último elemento fecha um operando; senão abre. */
+    /**
+     * R1.4: fecha quando há agrupador aberto e o último elemento fecha um operando; senão abre `(`. Fecha com o tipo do
+     * último aberto (spec 09, R2.4): `]` quando ele é `[`.
+     */
     private fun appendParenthesis(expression: String): String {
-        val openCount = expression.count { it == OPEN_PARENTHESIS } - expression.count { it == CLOSE_PARENTHESIS }
-        val close = openCount > 0 && ExpressionSymbols.endsWithOperand(expression)
-        return expression + if (close) CLOSE_PARENTHESIS else OPEN_PARENTHESIS
+        val lastOpen = GroupingMatcher.openGroupings(expression).lastOrNull()
+        return expression + if (lastOpen != null && ExpressionSymbols.endsWithOperand(expression)) lastOpen.kind.close else OPEN_PARENTHESIS
     }
 
     private fun appendPercent(expression: String): String =

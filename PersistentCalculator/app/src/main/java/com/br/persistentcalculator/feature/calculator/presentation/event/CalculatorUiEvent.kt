@@ -1,6 +1,7 @@
 package com.br.persistentcalculator.feature.calculator.presentation.event
 
 import com.br.persistentcalculator.core.expression.model.BinaryOperator
+import com.br.persistentcalculator.core.expression.model.GroupingKind
 import com.br.persistentcalculator.feature.calculator.domain.editor.ScientificKeyId
 
 /** Intenções do usuário na calculadora, em famílias; o ViewModel trata cada família com `when` exaustivo. */
@@ -13,6 +14,9 @@ sealed interface CalculatorUiEvent {
         data class OperatorPressed(val operator: BinaryOperator) : InputEvent
 
         data object ParenthesisPressed : InputEvent
+
+        /** `(`, `[` ou `{` escolhido no menu do toque longo no `( )` (spec 09, R3.1). */
+        data class OpenGroupPressed(val kind: GroupingKind) : InputEvent
 
         data object PercentPressed : InputEvent
 
