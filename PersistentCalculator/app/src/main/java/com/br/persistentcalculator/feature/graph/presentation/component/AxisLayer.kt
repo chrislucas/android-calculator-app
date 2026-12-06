@@ -10,8 +10,8 @@ import com.br.persistentcalculator.feature.graph.domain.viewport.ScreenMapper
 import com.br.persistentcalculator.feature.graph.presentation.state.AxisUi
 
 /**
- * Grade leve em cada marca, eixos `x` e `y` quando o 0 está na tela e rótulos das marcas (R2.1). Com o eixo fora da tela,
- * os rótulos ficam presos à borda mais próxima. O "0" sai uma vez só, junto do eixo `x`.
+ * Papel quadriculado ([drawGraphPaper]), eixos `x` e `y` quando o 0 está na tela e rótulos das marcas (R2.1). Com o eixo
+ * fora da tela, os rótulos ficam presos à borda mais próxima. O "0" sai uma vez só, junto do eixo `x`.
  */
 internal fun DrawScope.drawAxes(
     axis: AxisUi,
@@ -22,8 +22,7 @@ internal fun DrawScope.drawAxes(
 ) {
     val xTicks = axis.x.ticks.map { it to mapper.toScreenX(it.value).toFloat() }
     val yTicks = axis.y.ticks.map { it to mapper.toScreenY(it.value).toFloat() }
-    xTicks.forEach { (_, x) -> drawLine(style.gridColor, Offset(x, 0f), Offset(x, size.height), style.lineWidthPx) }
-    yTicks.forEach { (_, y) -> drawLine(style.gridColor, Offset(0f, y), Offset(size.width, y), style.lineWidthPx) }
+    drawGraphPaper(mapper.viewport, style.gridColor, style.lineWidthPx, style.gridFadeStartPx, style.gridFadeEndPx)
 
     val axisY = mapper.toScreenY(0.0).toFloat()
     val axisX = mapper.toScreenX(0.0).toFloat()

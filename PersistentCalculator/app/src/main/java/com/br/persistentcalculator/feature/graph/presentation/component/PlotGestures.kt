@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -18,15 +19,18 @@ import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent.TraceEvent
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent.ViewportEvent
 import kotlin.math.abs
+import kotlin.math.pow
 
 /**
  * Gestos do gráfico (R4), em três `pointerInput` com chaves estáveis. A ordem importa: o último da cadeia recebe o evento
  * primeiro, então o cursor de leitura (pressionar e arrastar) vence o arraste simples quando o toque longo acontece.
  * - Arrastar e pinça mudam o viewport no mesmo quadro (`Transformed`); ao soltar um arraste com velocidade, inércia.
  * - Toque duplo aproxima no ponto tocado.
+ * - Roda do mouse (ou rolagem do touchpad) aproxima e afasta no ponteiro, como nos quadros infinitos.
  */
 internal fun Modifier.plotGestures(motion: ViewportMotion, onEvent: (GraphUiEvent) -> Unit): Modifier = this
     .pointerInput(motion) { detectTransformWithVelocity(motion, onEvent) }
+    .pointerInput(motion) { detectScrollZoom(motion, onEvent) }
     .pointerInput(Unit) { detectTapGestures(onDoubleTap = { onEvent(ViewportEvent.DoubleTapped(it)) }) }
     .pointerInput(Unit) {
         detectDragGesturesAfterLongPress(
@@ -36,6 +40,25 @@ internal fun Modifier.plotGestures(motion: ViewportMotion, onEvent: (GraphUiEven
             onDragCancel = { onEvent(TraceEvent.Ended) },
         )
     }
+
+/** Cada passo da roda multiplica o zoom por [WheelZoom.FACTOR_PER_STEP] em volta do ponteiro; rolar para baixo afasta. */
+private suspend fun PointerInputScope.detectScrollZoom(motion: ViewportMotion, onEvent: (GraphUiEvent) -> Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull()
+            if (event.type == PointerEventType.Scroll && change != null && change.scrollDelta.y != 0f) {
+                motion.stop()
+                onEvent(ViewportEvent.Transformed(Offset.Zero, WheelZoom.FACTOR_PER_STEP.pow(-change.scrollDelta.y), change.position))
+                change.consume()
+            }
+        }
+    }
+}
+
+private object WheelZoom {
+    const val FACTOR_PER_STEP = 1.2f
+}
 
 /** Mesma regra do `detectTransformGestures` (passar do *touch slop* antes de mover), mais a velocidade para a inércia. */
 private suspend fun PointerInputScope.detectTransformWithVelocity(motion: ViewportMotion, onEvent: (GraphUiEvent) -> Unit) {

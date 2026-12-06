@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -33,6 +35,8 @@ internal fun InsertChips(onInsert: (String) -> Unit, modifier: Modifier = Modifi
             SuggestionChip(
                 onClick = { onInsert(snippet.text) },
                 label = { Text(snippet.text) },
+                colors = SuggestionChipDefaults.suggestionChipColors(labelColor = Color.White),
+                border = SuggestionChipDefaults.suggestionChipBorder(enabled = true, borderColor = Color.White.copy(alpha = 0.4f)),
                 modifier = Modifier
                     .semantics { if (spoken != null) contentDescription = spoken }
                     .testTag(SemanticsTags.GRAPH_CHIP_PREFIX + snippet.text),

@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
@@ -122,5 +123,22 @@ class PlotGesturesRobolectricTest {
         assertTrue(trace.count { it is TraceEvent.Moved } >= 1)
         assertEquals(TraceEvent.Ended, trace.last())
         assertTrue(transforms().isEmpty())
+    }
+
+    @Test
+    fun `given a mouse wheel when scrolled up and down then it zooms in and out at the pointer`() {
+        canvas().performMouseInput {
+            moveTo(center + Offset(40f, 0f))
+            scroll(-1f)
+            scroll(1f)
+        }
+        composeRule.waitForIdle()
+
+        val (zoomIn, zoomOut) = transforms()
+        assertTrue("rolar para cima aproxima: ${zoomIn.zoom}", zoomIn.zoom > 1f)
+        assertTrue("rolar para baixo afasta: ${zoomOut.zoom}", zoomOut.zoom < 1f)
+        assertEquals(1f, zoomIn.zoom * zoomOut.zoom, 1e-5f)
+        assertEquals(Offset.Zero, zoomIn.panPx)
+        assertEquals(zoomIn.centroidPx, zoomOut.centroidPx)
     }
 }

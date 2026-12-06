@@ -79,11 +79,13 @@ internal fun PlotCanvas(
     val axisStyle = remember(density) {
         with(density) {
             AxisStyle(
-                gridColor = Color.White.copy(alpha = 0.08f),
+                gridColor = Color.White.copy(alpha = 0.1f),
                 axisColor = Color.White.copy(alpha = 0.5f),
                 labelStyle = TextStyle(color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp),
                 lineWidthPx = 1.dp.toPx(),
                 labelPaddingPx = 4.dp.toPx(),
+                gridFadeStartPx = 8.dp.toPx(),
+                gridFadeEndPx = 32.dp.toPx(),
             )
         }
     }
