@@ -39,6 +39,18 @@ data class Viewport(val xMin: Double, val xMax: Double, val yMin: Double, val yM
         return Viewport(x.min, x.max, y.min, y.max)
     }
 
+    /**
+     * Acrescenta em cada lado [fraction] da largura e da altura (spec 11: amostrar com margem para o arraste curto não
+     * mostrar borda vazia). Fração ≤ 0 ou não finita devolve o próprio viewport.
+     */
+    fun expandedBy(fraction: Double): Viewport {
+        if (!fraction.isFinite() || fraction <= 0.0) return this
+        val scale = 1 + 2 * fraction
+        val x = Axis.centered((xMin + xMax) / 2, width * scale)
+        val y = Axis.centered((yMin + yMax) / 2, height * scale)
+        return Viewport(x.min, x.max, y.min, y.max)
+    }
+
     /** Um eixo já limitado; a única forma de construir limites a partir de centro e largura. */
     private class Axis private constructor(val min: Double, val max: Double) {
         companion object {
