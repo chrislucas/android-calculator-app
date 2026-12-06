@@ -28,7 +28,7 @@ internal fun plotDescription(functions: List<FunctionInputUi>, plots: List<PlotU
         plotValueText(it, formatter).orEmpty()
     }
     if (drawn.isEmpty()) return stringResource(R.string.cd_graph_empty, xMin, xMax, yMin, yMax)
-    val names = drawn.map { stringResource(R.string.cd_graph_function, it.labelNumber, it.text) }.joinToString(separator = ", ")
+    val names = drawn.map { stringResource(R.string.cd_function_equals, it.labelNumber.toString(), it.text) }.joinToString(separator = ", ")
     return pluralStringResource(R.plurals.cd_graph_summary, drawn.size, drawn.size, names, xMin, xMax, yMin, yMax)
 }
 

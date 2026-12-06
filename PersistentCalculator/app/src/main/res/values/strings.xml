@@ -176,7 +176,7 @@
     <string name="graph_function_label" translatable="false">f%1$s</string>
     <string name="graph_trace_x" translatable="false">x = %1$s</string>
     <string name="graph_trace_value" translatable="false">%1$s = %2$s</string>
-    <string name="graph_trace_value_spoken">function %1$d equals %2$s</string>
+    <string name="cd_function_equals">function %1$s equals %2$s</string>
     <string name="graph_trace_undefined">undefined</string>
     <string name="graph_title">Graphs</string>
     <string name="graph_add_function">Add function</string>
@@ -196,7 +196,6 @@
         <item quantity="other">Graph with %1$d functions: %2$s. x from %3$s to %4$s, y from %5$s to %6$s</item>
     </plurals>
     <string name="cd_graph_empty">Graph with no functions. x from %1$s to %2$s, y from %3$s to %4$s</string>
-    <string name="cd_graph_function">function %1$d equals %2$s</string>
     <string name="cd_pan_left">Move left</string>
     <string name="cd_pan_right">Move right</string>
     <string name="cd_pan_up">Move up</string>

@@ -91,7 +91,7 @@ internal fun TraceLabel(trace: TraceUi, modifier: Modifier = Modifier) {
 @Composable
 private fun TraceValueRow(value: TraceValueUi, colors: List<Color>, formatter: NumberFormatter) {
     val text = plotValueText(value.y, formatter) ?: stringResource(R.string.graph_trace_undefined)
-    val spoken = stringResource(R.string.graph_trace_value_spoken, value.labelNumber, text)
+    val spoken = stringResource(R.string.cd_function_equals, value.labelNumber.toString(), text)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clearAndSetSemantics { contentDescription = spoken }) {
         Box(Modifier.size(8.dp).background(colors[value.colorIndex.mod(colors.size)], CircleShape))
         Text(

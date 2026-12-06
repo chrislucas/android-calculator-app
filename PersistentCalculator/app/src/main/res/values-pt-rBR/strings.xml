@@ -142,7 +142,7 @@
     <string name="lineage_not_found">Esta operação não existe mais</string>
     <!-- Gráficos (spec 11) -->
     <string name="graph_function_limit">Dá para plotar até 6 funções</string>
-    <string name="graph_trace_value_spoken">função %1$d igual a %2$s</string>
+    <string name="cd_function_equals">função %1$s igual a %2$s</string>
     <string name="graph_trace_undefined">indefinido</string>
     <string name="graph_title">Gráficos</string>
     <string name="graph_add_function">Adicionar função</string>
@@ -163,7 +163,6 @@
         <item quantity="other">Gráfico com %1$d funções: %2$s. x de %3$s a %4$s, y de %5$s a %6$s</item>
     </plurals>
     <string name="cd_graph_empty">Gráfico sem funções. x de %1$s a %2$s, y de %3$s a %4$s</string>
-    <string name="cd_graph_function">função %1$d igual a %2$s</string>
     <string name="cd_pan_left">Mover para a esquerda</string>
     <string name="cd_pan_right">Mover para a direita</string>
     <string name="cd_pan_up">Mover para cima</string>
