@@ -12,13 +12,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.designsystem.component.CalculatorIconButton
@@ -27,7 +30,8 @@ import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorT
 import com.br.persistentcalculator.core.ui.SemanticsTags
 
 /**
- * Barra acima do teclado: histórico, gráficos e painel científico à esquerda; desfazer, refazer e apagar à direita.
+ * Barra acima do teclado: histórico, gráficos, tema (spec 13) e painel científico à esquerda; desfazer, refazer e apagar à
+ * direita. [onThemeClick] recebe o centro do botão de tema na raiz.
  * Sem [onScientificClick] (painel sempre visível na tela larga), o botão do painel some. Desfazer e refazer ficam
  * desabilitados (e apagados) sem [canUndo]/[canRedo] (spec 06, R3.4).
  */
@@ -35,6 +39,7 @@ import com.br.persistentcalculator.core.ui.SemanticsTags
 fun CalculatorToolbar(
     onHistoryClick: () -> Unit,
     onGraphClick: () -> Unit,
+    onThemeClick: (centerInRoot: Offset) -> Unit,
     onScientificClick: (() -> Unit)?,
     onUndoClick: () -> Unit,
     onRedoClick: () -> Unit,
@@ -47,13 +52,16 @@ fun CalculatorToolbar(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .bleedHorizontally(ToolbarLayout.BLEED)
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Sem espaço extra: cada botão já tem 48 dp com o ícone de 20 dp no meio.
+        Row {
             ToolbarButton(R.drawable.ic_history, stringResource(R.string.history), SemanticsTags.TOOLBAR_HISTORY, onHistoryClick)
             ToolbarButton(R.drawable.ic_graph, stringResource(R.string.graph), SemanticsTags.TOOLBAR_GRAPH, onGraphClick)
+            ThemeToggleButton(isDarkTheme = CalculatorTheme.colors.isDark, onToggle = onThemeClick)
             if (onScientificClick != null) {
                 ToolbarButton(
                     R.drawable.ic_scientific,
@@ -70,6 +78,26 @@ fun CalculatorToolbar(
             ToolbarButton(R.drawable.ic_backspace, stringResource(R.string.backspace), SemanticsTags.KEY_BACKSPACE, onBackspaceClick)
         }
     }
+}
+
+private object ToolbarLayout {
+    /**
+     * Sete botões de 48 dp somam 336 dp; num aparelho de 360 dp, o padding de 16 dp da tela deixa 328 dp. A barra avança
+     * até 8 dp sobre o padding de cada lado (os ícones de 20 dp continuam longe da borda) para nenhum alvo ficar menor.
+     */
+    val BLEED = 8.dp
+}
+
+private fun Modifier.bleedHorizontally(bleed: Dp): Modifier = layout { measurable, constraints ->
+    if (!constraints.hasBoundedWidth) {
+        val placeable = measurable.measure(constraints)
+        return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+    val extra = bleed.roundToPx()
+    val placeable = measurable.measure(
+        constraints.copy(minWidth = constraints.minWidth + 2 * extra, maxWidth = constraints.maxWidth + 2 * extra),
+    )
+    layout(placeable.width - 2 * extra, placeable.height) { placeable.place(-extra, 0) }
 }
 
 @Composable
@@ -113,6 +141,7 @@ private fun CalculatorToolbarPanelOpenPreview() {
         CalculatorToolbar(
             onHistoryClick = {},
             onGraphClick = {},
+            onThemeClick = {},
             onScientificClick = {},
             onUndoClick = {},
             onRedoClick = {},
@@ -133,6 +162,7 @@ private fun CalculatorToolbarPreview() {
         CalculatorToolbar(
             onHistoryClick = {},
             onGraphClick = {},
+            onThemeClick = {},
             onScientificClick = {},
             onUndoClick = {},
             onRedoClick = {},

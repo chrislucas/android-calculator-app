@@ -40,7 +40,9 @@ class CalculatorScreenSnackbarRobolectricTest {
             Dispatchers.Main,
         )
         composeRule.setContent {
-            PersistentCalculatorTheme { CalculatorScreen(onNavigateToHistory = {}, onNavigateToGraph = {}, viewModel = viewModel) }
+            PersistentCalculatorTheme {
+                CalculatorScreen(onNavigateToHistory = {}, onNavigateToGraph = {}, onToggleTheme = {}, viewModel = viewModel)
+            }
         }
     }
 

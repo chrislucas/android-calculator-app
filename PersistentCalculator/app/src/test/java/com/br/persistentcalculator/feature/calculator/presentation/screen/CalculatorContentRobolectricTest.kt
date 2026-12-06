@@ -132,7 +132,9 @@ class CalculatorContentRobolectricTest {
                 Dispatchers.Main,
             )
         composeRule.setContent {
-            PersistentCalculatorTheme { CalculatorScreen(onNavigateToHistory = {}, onNavigateToGraph = {}, viewModel = viewModel) }
+            PersistentCalculatorTheme {
+                CalculatorScreen(onNavigateToHistory = {}, onNavigateToGraph = {}, onToggleTheme = {}, viewModel = viewModel)
+            }
         }
 
         click(SemanticsTags.KEY_DIGIT_PREFIX + 7)

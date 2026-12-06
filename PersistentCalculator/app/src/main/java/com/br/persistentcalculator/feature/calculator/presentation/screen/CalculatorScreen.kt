@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
@@ -74,6 +75,7 @@ private object ScreenLayout {
 fun CalculatorScreen(
     onNavigateToHistory: () -> Unit,
     onNavigateToGraph: () -> Unit,
+    onToggleTheme: (centerInRoot: Offset) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CalculatorViewModel = koinViewModel(),
 ) {
@@ -94,7 +96,7 @@ fun CalculatorScreen(
         }
     }
     Box(modifier = modifier) {
-        CalculatorContent(uiState = uiState, onEvent = viewModel::onEvent)
+        CalculatorContent(uiState = uiState, onEvent = viewModel::onEvent, onToggleTheme = onToggleTheme)
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -108,9 +110,16 @@ fun CalculatorScreen(
  * Conteúdo stateless da calculadora.
  * - Retrato estreito: fita, visor, barra e teclado básico; o painel científico abre acima do básico com animação (R4.1).
  * - Paisagem: fita e visor | painel científico | básico, lado a lado. Retrato com ≥ 600 dp: painel ao lado do básico (R4.2).
+ *
+ * [onToggleTheme] não passa pelo ViewModel: o tema é do app (spec 13), e a calculadora só repassa o toque do botão.
  */
 @Composable
-fun CalculatorContent(uiState: CalculatorUiState, onEvent: (CalculatorUiEvent) -> Unit, modifier: Modifier = Modifier) {
+fun CalculatorContent(
+    uiState: CalculatorUiState,
+    onEvent: (CalculatorUiEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    onToggleTheme: (centerInRoot: Offset) -> Unit = {},
+) {
     BoxWithConstraints(
         modifier = modifier
             .testTag(SemanticsTags.CALCULATOR_SCREEN)
@@ -128,13 +137,14 @@ fun CalculatorContent(uiState: CalculatorUiState, onEvent: (CalculatorUiEvent) -
         }
         val isLandscape = maxWidth > maxHeight
         when {
-            isLandscape -> LandscapeLayout(state, onEvent)
+            isLandscape -> LandscapeLayout(state, onEvent, onToggleTheme)
 
-            maxWidth >= ScreenLayout.WIDE_MIN_WIDTH -> WidePortraitLayout(state, onEvent)
+            maxWidth >= ScreenLayout.WIDE_MIN_WIDTH -> WidePortraitLayout(state, onEvent, onToggleTheme)
 
             else -> PortraitLayout(
                 state,
                 onEvent,
+                onToggleTheme,
                 isTapeCollapsible = state.isScientificPanelVisible && maxHeight < ScreenLayout.TAPE_COLLAPSE_BELOW_HEIGHT,
             )
         }
@@ -142,12 +152,12 @@ fun CalculatorContent(uiState: CalculatorUiState, onEvent: (CalculatorUiEvent) -
 }
 
 @Composable
-private fun LandscapeLayout(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit) {
+private fun LandscapeLayout(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit, onToggleTheme: (Offset) -> Unit) {
     Row(modifier = Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
             Tape(state, onEvent, isCollapsible = false)
             CalculatorDisplay(state = state, modifier = Modifier.weight(1f).fillMaxWidth())
-            Toolbar(state, onEvent, isPanelToggleable = false)
+            Toolbar(state, onEvent, onToggleTheme, isPanelToggleable = false)
         }
         ScientificPanel(state, onEvent, modifier = Modifier.weight(1f).fillMaxHeight())
         BasicCalculatorKeyboard(onEvent = onEvent, buttonSpacing = 8.dp, modifier = Modifier.weight(1f).fillMaxHeight())
@@ -155,11 +165,11 @@ private fun LandscapeLayout(state: CalculatorUiState.Ready, onEvent: (Calculator
 }
 
 @Composable
-private fun WidePortraitLayout(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit) {
+private fun WidePortraitLayout(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit, onToggleTheme: (Offset) -> Unit) {
     Column(modifier = Modifier.padding(16.dp)) {
         Tape(state, onEvent, isCollapsible = false)
         CalculatorDisplay(state = state, modifier = Modifier.weight(1f).fillMaxWidth())
-        Toolbar(state, onEvent, isPanelToggleable = false)
+        Toolbar(state, onEvent, onToggleTheme, isPanelToggleable = false)
         Divider()
         Row(
             modifier = Modifier.weight(ScreenLayout.PORTRAIT_KEYBOARD_WEIGHT).fillMaxWidth(),
@@ -172,11 +182,16 @@ private fun WidePortraitLayout(state: CalculatorUiState.Ready, onEvent: (Calcula
 }
 
 @Composable
-private fun PortraitLayout(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit, isTapeCollapsible: Boolean) {
+private fun PortraitLayout(
+    state: CalculatorUiState.Ready,
+    onEvent: (CalculatorUiEvent) -> Unit,
+    onToggleTheme: (Offset) -> Unit,
+    isTapeCollapsible: Boolean,
+) {
     Column(modifier = Modifier.padding(16.dp)) {
         Tape(state, onEvent, isCollapsible = isTapeCollapsible)
         CalculatorDisplay(state = state, modifier = Modifier.weight(1f).fillMaxWidth())
-        Toolbar(state, onEvent, isPanelToggleable = true)
+        Toolbar(state, onEvent, onToggleTheme, isPanelToggleable = true)
         Divider()
         AnimatedVisibility(visible = state.isScientificPanelVisible, enter = expandVertically(), exit = shrinkVertically()) {
             ScientificPanel(
@@ -224,10 +239,16 @@ private fun Divider() {
 
 /** [isPanelToggleable] falso quando o painel está sempre visível (tela larga): o botão do painel some. */
 @Composable
-private fun Toolbar(state: CalculatorUiState.Ready, onEvent: (CalculatorUiEvent) -> Unit, isPanelToggleable: Boolean) {
+private fun Toolbar(
+    state: CalculatorUiState.Ready,
+    onEvent: (CalculatorUiEvent) -> Unit,
+    onToggleTheme: (Offset) -> Unit,
+    isPanelToggleable: Boolean,
+) {
     CalculatorToolbar(
         onHistoryClick = { onEvent(NavigationEvent.HistoryClicked) },
         onGraphClick = { onEvent(NavigationEvent.GraphClicked) },
+        onThemeClick = onToggleTheme,
         onScientificClick = if (isPanelToggleable) ({ onEvent(ScientificEvent.ScientificPanelToggled) }) else null,
         onUndoClick = { onEvent(EditEvent.HistoryEditEvent.UndoPressed) },
         onRedoClick = { onEvent(EditEvent.HistoryEditEvent.RedoPressed) },

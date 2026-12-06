@@ -23,9 +23,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             // O tema e a revelação circular envolvem o Scaffold: o círculo cobre também a área atrás das barras.
-            AppTheme { _ ->
+            AppTheme { onToggleTheme ->
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    AppNavHost(modifier = Modifier.padding(innerPadding))
+                    AppNavHost(modifier = Modifier.padding(innerPadding), onToggleTheme = onToggleTheme)
                 }
             }
         }
