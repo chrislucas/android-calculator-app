@@ -97,4 +97,5 @@ object SemanticsTags {
     // Gráficos (spec 11): itens da lista = prefixo + id da função; chip = GRAPH_CHIP_PREFIX + trecho inserido
     const val GRAPH_SCREEN = "graph_screen"
     const val GRAPH_CANVAS = "graph_canvas"
+    const val GRAPH_TRACE_LABEL = "graph_trace_label"
 }

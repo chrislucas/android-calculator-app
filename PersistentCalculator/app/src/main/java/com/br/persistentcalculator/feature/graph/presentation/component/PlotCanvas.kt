@@ -2,10 +2,13 @@ package com.br.persistentcalculator.feature.graph.presentation.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
@@ -35,6 +38,8 @@ import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent.ViewportEvent
 import com.br.persistentcalculator.feature.graph.presentation.state.AxisUi
 import com.br.persistentcalculator.feature.graph.presentation.state.PlotUi
+import com.br.persistentcalculator.feature.graph.presentation.state.TraceUi
+import com.br.persistentcalculator.feature.graph.presentation.state.TraceValueUi
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.tan
@@ -52,8 +57,10 @@ internal fun PlotCanvas(
     viewport: Viewport,
     axis: AxisUi,
     plots: List<PlotUi>,
+    trace: TraceUi?,
     onEvent: (GraphUiEvent) -> Unit,
     modifier: Modifier = Modifier,
+    motion: ViewportMotion = rememberViewportMotion(),
 ) {
     val textMeasurer = rememberTextMeasurer()
     val locale = LocalConfiguration.current.locales[0]
@@ -72,18 +79,24 @@ internal fun PlotCanvas(
     }
     val curveWidthPx = with(density) { 2.5.dp.toPx() }
     val colors = PlotPalette.colorsFor(CalculatorBackground)
-    Canvas(
-        modifier = modifier
-            .fillMaxSize()
-            .clipToBounds()
-            .background(CalculatorBackground)
-            .onSizeChanged { onEvent(ViewportEvent.CanvasSized(it.width, it.height)) }
-            .semantics { plotSegmentCount = plots.sumOf { it.segments.size } }
-            .testTag(SemanticsTags.GRAPH_CANVAS),
-    ) {
-        val mapper = ScreenMapper(viewport, size.width.roundToInt(), size.height.roundToInt())
-        drawAxes(axis, mapper, textMeasurer, formatter, axisStyle)
-        drawCurves(plots, mapper, colors, curveWidthPx)
+    val traceLineWidthPx = with(density) { 1.5.dp.toPx() }
+    val traceDotRadiusPx = with(density) { 5.dp.toPx() }
+    Box(modifier = modifier.fillMaxSize().clipToBounds()) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(CalculatorBackground)
+                .onSizeChanged { onEvent(ViewportEvent.CanvasSized(it.width, it.height)) }
+                .plotGestures(motion, onEvent)
+                .semantics { plotSegmentCount = plots.sumOf { it.segments.size } }
+                .testTag(SemanticsTags.GRAPH_CANVAS),
+        ) {
+            val mapper = ScreenMapper(viewport, size.width.roundToInt(), size.height.roundToInt())
+            drawAxes(axis, mapper, textMeasurer, formatter, axisStyle)
+            drawCurves(plots, mapper, colors, curveWidthPx)
+            trace?.let { drawTrace(it, mapper, colors, axisStyle.axisColor, traceLineWidthPx, traceDotRadiusPx) }
+        }
+        trace?.let { TraceLabel(it, Modifier.align(Alignment.TopStart).padding(8.dp)) }
     }
 }
 
@@ -114,6 +127,7 @@ private fun PlotCanvasThreeFunctionsPreview() {
             viewport = viewport,
             axis = previewAxis(viewport),
             plots = listOf(previewPlot(0, viewport, ::sin), previewPlot(1, viewport) { it * it / 4 }, previewPlot(2, viewport, ::tan)),
+            trace = null,
             onEvent = {},
             modifier = Modifier.size(360.dp, 240.dp),
         )
@@ -125,8 +139,14 @@ private fun PlotCanvasThreeFunctionsPreview() {
 private fun PlotCanvasEmptyPreview() {
     val viewport = Viewport.standard(aspectRatio = 240.0 / 360.0)
     PersistentCalculatorTheme {
-        PlotCanvas(viewport = viewport, axis = previewAxis(viewport), plots = emptyList(), onEvent = {
-        }, modifier = Modifier.size(360.dp, 240.dp))
+        PlotCanvas(
+            viewport = viewport,
+            axis = previewAxis(viewport),
+            plots = emptyList(),
+            trace = null,
+            onEvent = {},
+            modifier = Modifier.size(360.dp, 240.dp),
+        )
     }
 }
 
@@ -139,6 +159,23 @@ private fun PlotCanvasAxesOffScreenPreview() {
             viewport = viewport,
             axis = previewAxis(viewport),
             plots = listOf(previewPlot(3, viewport) { 1 + it / 2 }),
+            trace = null,
+            onEvent = {},
+            modifier = Modifier.size(360.dp, 240.dp),
+        )
+    }
+}
+
+@Preview(widthDp = 360, heightDp = 240)
+@Composable
+private fun PlotCanvasTracePreview() {
+    val viewport = Viewport.standard(aspectRatio = 240.0 / 360.0)
+    PersistentCalculatorTheme {
+        PlotCanvas(
+            viewport = viewport,
+            axis = previewAxis(viewport),
+            plots = listOf(previewPlot(0, viewport, ::sin), previewPlot(1, viewport) { it * it / 4 }),
+            trace = TraceUi(x = 2.0, values = listOf(TraceValueUi("f0", 0, sin(2.0)), TraceValueUi("f1", 1, 1.0))),
             onEvent = {},
             modifier = Modifier.size(360.dp, 240.dp),
         )

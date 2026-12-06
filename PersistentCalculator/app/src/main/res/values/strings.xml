@@ -173,4 +173,9 @@
     <string name="lineage_not_found">This calculation no longer exists</string>
     <!-- Gráficos (spec 11) -->
     <string name="graph_function_limit">You can plot up to 6 functions</string>
+    <string name="graph_function_label" translatable="false">f%1$s</string>
+    <string name="graph_trace_x" translatable="false">x = %1$s</string>
+    <string name="graph_trace_value" translatable="false">%1$s = %2$s</string>
+    <string name="graph_trace_value_spoken">function %1$d equals %2$s</string>
+    <string name="graph_trace_undefined">undefined</string>
 </resources>
