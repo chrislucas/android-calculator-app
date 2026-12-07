@@ -10,6 +10,7 @@ import com.br.persistentcalculator.core.expression.model.flatMap
 import java.math.BigDecimal
 import java.math.MathContext
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,6 +65,12 @@ class ExpressionEngineTest {
     @Test
     fun `given 1 over 2pi when evaluated then implicit multiplication is left associative`() {
         assertEquals(eval("π/2"), eval("1/2π"))
+    }
+
+    @Test
+    fun `given 2e3 when evaluated then e is the constant times 2 and 3, not scientific notation`() {
+        assertEquals(eval("2×e×3"), eval("2e3"))
+        assertNotEquals(eval("2000"), eval("2e3"))
     }
 
     @Test

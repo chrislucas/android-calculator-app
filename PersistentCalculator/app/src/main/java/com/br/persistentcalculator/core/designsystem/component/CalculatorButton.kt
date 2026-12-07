@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
@@ -62,14 +64,29 @@ fun CalculatorButton(
                     this.contentDescription = contentDescription
                 }
             }
-            .padding(vertical = 12.dp),
+            .padding(vertical = KeyLabel.VERTICAL_PADDING),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             style = style.copy(background = Color.Unspecified),
+            maxLines = 1,
+            autoSize = if (style.fontSize.isSpecified) {
+                TextAutoSize.StepBased(minFontSize = KeyLabel.MIN_FONT_SIZE, maxFontSize = style.fontSize)
+            } else {
+                null
+            },
         )
     }
+}
+
+/**
+ * O rótulo usa a fonte pedida e só encolhe se ela não couber na tecla (teclado de linhas baixas, fonte do sistema grande).
+ * Antes, um padding vertical fixo de 12 dp com fonte de 28 a 32 sp pedia linhas de ~62 dp, e o texto era cortado nas menores.
+ */
+private object KeyLabel {
+    val VERTICAL_PADDING = 4.dp
+    val MIN_FONT_SIZE = 10.sp
 }
 
 @Composable

@@ -140,6 +140,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-07 | Branch `fix/problemas-encontrados` (PR na epic): build com o Compose BOM 2026.12 (`compileSdkMinor` 1, `rememberFullSheetState`, regras de teste `v2`); teclas no retrato com o painel aberto (`PortraitKeyLayout`, fita recolhida abaixo de 888,5 dp em vez de 600 dp, rótulos com `autoSize`); degrau menor que a tela sem reta vertical e orçamento de pontos por coluna no `FunctionSampler`; seção áurea com `NaN` à direita; análise obsoleta para no próximo buscador; comentários corrigidos | O PR #18 do Dependabot entrou na epic sem CI e quebrou o build. Os outros achados vieram das capturas do README (teclas cortadas no AVD de 411 × 891 dp) e da documentação técnica (`docs/tecnico`, PR #17) |
 | 2026-12-06 | Spec 13 (tema claro e escuro) criada e posta antes da 12 (passo 13; a 12 vira o passo 14, ondas H e I) | Pedido do autor: escolha persistida em DataStore e revelação circular; antes da 12 para a análise já nascer com os tokens de cor |
 | 2026-12-04 | *Core library desugaring* no `persistentcalculator.android.application` (spec 07) | `java.time` (agrupamento por dia, datas localizadas) com `minSdk` 24 |
 | 2026-12-04 | `ksp.incremental=false` (spec 06) | KSP 2.3.15 + AGP 9.5.3 falhavam no incremental (`Number of loaded files in snapshots differs`); `--rerun-tasks` não resolvia, só apagar `app/build/kspCaches` |

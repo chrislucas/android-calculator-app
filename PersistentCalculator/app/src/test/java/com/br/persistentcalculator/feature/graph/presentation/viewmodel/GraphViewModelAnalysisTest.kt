@@ -96,7 +96,7 @@ class GraphViewModelAnalysisTest {
         val analyzer = spyk(functionAnalyzer())
         val viewModel = graphViewModel(mainDispatcher = mainDispatcherRule.testDispatcher, analyzer = analyzer)
         analyzing(plotted(viewModel, "x^2-4"))
-        verify(exactly = 1) { analyzer.analyze(any(), any(), any()) }
+        verify(exactly = 1) { analyzer.analyze(any(), any(), any(), any()) }
 
         repeat(10) {
             viewModel.onEvent(ViewportEvent.Transformed(panPx = Offset(10f, 0f), zoom = 1f, centroidPx = Offset.Zero))
@@ -106,14 +106,14 @@ class GraphViewModelAnalysisTest {
         advanceTimeBy(GraphAnalysis.ANALYSIS_DELAY_MILLIS - 101)
         runCurrent()
 
-        verify(exactly = 1) { analyzer.analyze(any(), any(), any()) }
+        verify(exactly = 1) { analyzer.analyze(any(), any(), any(), any()) }
 
         advanceTimeBy(2)
         runCurrent()
 
         val finalViewport = viewModel.ready.viewport
-        verify(exactly = 2) { analyzer.analyze(any(), any(), any()) }
-        verify(exactly = 1) { analyzer.analyze(any(), finalViewport, any()) }
+        verify(exactly = 2) { analyzer.analyze(any(), any(), any(), any()) }
+        verify(exactly = 1) { analyzer.analyze(any(), finalViewport, any(), any()) }
     }
 
     @Test
@@ -147,7 +147,7 @@ class GraphViewModelAnalysisTest {
         runCurrent()
 
         val viewports = mutableListOf<Viewport>()
-        verify(exactly = 1) { analyzer.analyze(any(), capture(viewports), any()) }
+        verify(exactly = 1) { analyzer.analyze(any(), capture(viewports), any(), any()) }
         assertEquals(Viewport(0.0, 4.0, -1.0, 1.0), viewports.single())
         assertNotNull(viewModel.ready.analysis)
     }

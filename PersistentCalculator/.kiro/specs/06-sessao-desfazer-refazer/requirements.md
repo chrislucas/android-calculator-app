@@ -21,7 +21,7 @@ O banco (spec 05) continua sendo a fonte de verdade do histórico; a fita é a m
 ### R2 — Fita na tela
 1. A calculadora SHALL mostrar a fita acima do visor: lista rolável com `expressão = resultado`, a mais recente embaixo, rolando sozinha para a última ao chegar uma nova.
 2. Tocar numa linha da fita SHALL inserir o **resultado** dela na expressão atual (com multiplicação implícita quando couber; com resultado exibido, começa expressão nova com esse valor).
-3. A fita SHALL ficar recolhida quando não há espaço (altura < 600 dp em retrato com painel científico aberto), com um controle para expandir.
+3. A fita SHALL ficar recolhida quando não há espaço (altura < 600 dp em retrato com painel científico aberto), com um controle para expandir. *(2026-12-07: o limite passou a 888,5 dp, a altura em que fita, visor e teclas de 48 dp cabem juntos; com 600 dp, as teclas de um celular de 411 × 891 dp ficavam com ~36 dp e o texto era cortado. Ver `PortraitKeyLayout`.)*
 
 ### R3 — Desfazer/refazer (Memento)
 1. Toda mudança do editor (tecla, apagar, limpar, `=`, inserir da fita) SHALL guardar o estado anterior (`EditorState`, o *memento*) numa pilha de desfazer limitada a 100 passos.

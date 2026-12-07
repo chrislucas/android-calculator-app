@@ -1,6 +1,7 @@
 package com.br.persistentcalculator.feature.calculator.presentation.screen
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
@@ -43,6 +44,7 @@ import com.br.persistentcalculator.feature.calculator.presentation.component.Cal
 import com.br.persistentcalculator.feature.calculator.presentation.component.ContinuationBanner
 import com.br.persistentcalculator.feature.calculator.presentation.component.ScientificKeyboard
 import com.br.persistentcalculator.feature.calculator.presentation.component.SessionTape
+import com.br.persistentcalculator.feature.calculator.presentation.component.SessionTapeMaxHeight
 import com.br.persistentcalculator.feature.calculator.presentation.effect.CalculatorUiEffect
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
 import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
@@ -64,11 +66,15 @@ private object ScreenLayout {
     /** A partir desta largura o painel científico fica sempre ao lado do básico (R4.2). */
     val WIDE_MIN_WIDTH = 600.dp
 
-    /** Altura do painel científico no retrato estreito: 4 linhas de ~48 dp + espaçamento. */
-    val PORTRAIT_PANEL_HEIGHT = 216.dp
+    /** Margem da tela no retrato. */
+    val PORTRAIT_PADDING = 16.dp
 
-    /** Abaixo desta altura, com o painel científico aberto no retrato, a fita começa recolhida (spec 06, R2.3). */
-    val TAPE_COLLAPSE_BELOW_HEIGHT = 600.dp
+    /**
+     * Abaixo desta altura, com o painel científico aberto no retrato, a fita começa recolhida (spec 06, R2.3): é a altura
+     * em que a fita expandida, o visor mínimo e as linhas de 48 dp dos dois teclados cabem juntos (888,5 dp). Era 600 dp, o
+     * que deixava a fita aberta em qualquer celular e as teclas com uns 36 dp.
+     */
+    val TAPE_COLLAPSE_BELOW_HEIGHT = PORTRAIT_PADDING * 2 + SessionTapeMaxHeight + PortraitKeyLayout.MIN_HEIGHT_WITH_PANEL
 }
 
 @Composable
@@ -188,22 +194,28 @@ private fun PortraitLayout(
     onToggleTheme: (Offset) -> Unit,
     isTapeCollapsible: Boolean,
 ) {
-    Column(modifier = Modifier.padding(16.dp)) {
+    Column(modifier = Modifier.padding(ScreenLayout.PORTRAIT_PADDING)) {
         Tape(state, onEvent, isCollapsible = isTapeCollapsible)
-        CalculatorDisplay(state = state, modifier = Modifier.weight(1f).fillMaxWidth())
-        Toolbar(state, onEvent, onToggleTheme, isPanelToggleable = true)
-        Divider()
-        AnimatedVisibility(visible = state.isScientificPanelVisible, enter = expandVertically(), exit = shrinkVertically()) {
-            ScientificPanel(
-                state,
-                onEvent,
-                modifier = Modifier
-                    .padding(bottom = 16.dp)
-                    .fillMaxWidth()
-                    .height(ScreenLayout.PORTRAIT_PANEL_HEIGHT),
-            )
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val sizes = PortraitKeyLayout.sizes(maxHeight, state.isScientificPanelVisible)
+            val keyboardHeight by animateDpAsState(sizes.keyboard, label = "keyboardHeight")
+            Column(modifier = Modifier.fillMaxSize()) {
+                CalculatorDisplay(state = state, modifier = Modifier.weight(1f).fillMaxWidth())
+                Toolbar(state, onEvent, onToggleTheme, isPanelToggleable = true)
+                Divider()
+                AnimatedVisibility(visible = state.isScientificPanelVisible, enter = expandVertically(), exit = shrinkVertically()) {
+                    ScientificPanel(
+                        state,
+                        onEvent,
+                        modifier = Modifier
+                            .padding(bottom = PortraitKeyLayout.PANEL_BOTTOM_MARGIN)
+                            .fillMaxWidth()
+                            .height(sizes.panel),
+                    )
+                }
+                BasicCalculatorKeyboard(onEvent = onEvent, modifier = Modifier.height(keyboardHeight).fillMaxWidth())
+            }
         }
-        BasicCalculatorKeyboard(onEvent = onEvent, modifier = Modifier.weight(ScreenLayout.PORTRAIT_KEYBOARD_WEIGHT).fillMaxWidth())
     }
 }
 
