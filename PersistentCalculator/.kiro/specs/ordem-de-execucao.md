@@ -4,7 +4,7 @@
 
 ## 0. Antes do passo 1: estado de partida
 
-O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, `data/repository/`, `InfixToPostfixConverter`, `OperationKeyValueStorage`, `feature/splashscreen/`, a remoção de `domain/Operation.kt` e `docs/algoritmos-calculadora.md`). **Antes da spec 00**, o autor decide: commitar esse trabalho na `main` (recomendado, num commit `chore: wip da estrutura inicial`) ou guardar com `git stash`. A spec 00 parte de uma `main` limpa; a spec 01 apaga ou substitui os stubs (decisão registrada no design dela).
+Resolvido antes da spec 00: o trabalho sem commit da estrutura inicial foi decidido pelo autor e a spec 01 apagou ou substituiu os stubs. As specs 00 a 13 foram mergeadas na `epic/calculadora-final`, que entrou na `main` pelos PRs #16 e #21. As specs 14 e 15 partem da `main` e abrem PR contra ela, com CI.
 
 ## 1. Passo a passo (um desenvolvedor, em sequência)
 
@@ -24,6 +24,8 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
 | 12 | `11-plotagem-interativa` | 10, 01 | Tela, animação e gestos | Gráficos animados e interativos |
 | 13 | `13-tema-claro-escuro` | 11, 04 (e todas as telas: 03–09) | Pedido do autor (2026-12-06). Migra as cores fixas de todas as telas para tokens; antes da 12 para a análise já nascer com os tokens. Usa o `core.datastore` da 04 | Tema claro/escuro com revelação circular, escolha persistida |
 | 14 | `12-analise-funcoes` | 11, 05, 04, 13 | Marca raízes/extremos/interseções e persiste as funções num banco próprio da feature (usa a convention Room da 05) | Análise completa |
+| 15 | `14-modularizacao` | 00–13 | A 15 precisa medir no aparelho com o Microbenchmark, que exige módulos de biblioteca; refatoração pura, isolada num PR próprio | Três módulos; 909 testes iguais |
+| 16 | `15-benchmarks-desempenho` | 14 | Mede tudo o que as specs anteriores construíram; precisa de aparelho físico para as tasks 13 e 14 | Linha de base, metas, Baseline Profile e achados em `docs/tecnico/05-desempenho.md` |
 
 **Critérios usados, em ordem de peso:** (1) dependência de código; (2) risco técnico cedo (motor de expressões e combinação AGP 9 + KSP + Room); (3) feedback vertical rápido; (4) conflito de arquivos (specs que editam o mesmo ViewModel ficam em sequência).
 
@@ -43,6 +45,8 @@ O working tree tem trabalho em andamento sem commit (`MainActivity`, `domain/`, 
                 │       │       └──────────────────┐
                 │       └─► 09 (depois da 06)      │
                 └─► 10 ─► 11 ─► 13 ─► 12 ◄─────────┘
+                                       │
+                         (00–13) ─► 14 ─► 15
 ```
 
 A 13 também depende de todas as telas existentes (03–09), que ela migra para os tokens de cor, e do `core.datastore` (04).
@@ -96,6 +100,8 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | G | 08 ∥ 09 | 06 e 07 (08); 06 (09) |
 | H | 13 (sozinha) | 11 mergeada e nenhuma outra spec de UI aberta (migra todas as telas) |
 | I | 12 | 13 mergeada |
+| J | 14 (sozinha) | 00–13 mergeadas na `main`; move arquivos de quase todos os pacotes de domínio, então nenhuma outra spec aberta |
+| K | 15 | 14 mergeada; aparelho físico disponível para as tasks 13 e 14 |
 
 **Nunca em paralelo:** specs da mesma corrente (§2). Os pontos de agregação (`AppNavHost`, `SemanticsTags`, os dois `strings.xml`, `libs.versions.toml`, `CalculatorDatabase`) dão conflito trivial: manter os dois lados. Mudança de schema no `CalculatorDatabase` (07/08 só acrescentam consultas, não tabelas) exige migração numerada e teste com `MigrationTestHelper`; se duas specs paralelas criarem migração, a segunda a entrar renumera.
 
@@ -110,6 +116,8 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | 05 | Consulta recursiva (CTE) no Room | `WITH RECURSIVE` é suportado pelo SQLite do Android desde a API 21; testar em Robolectric |
 | 11 | Desempenho dos gestos e da amostragem | Amostragem fora da main (dispatcher `named(DEFAULT)`), `conflate`, limite de pontos; medir com o marco M4 |
 | 13 | Foto da tela (`GraphicsLayer.toImageBitmap`) em Robolectric e no aparelho; migração de ~170 usos de cor sem mudar a aparência escura | Semântica de progresso para testar sem pixels e troca sem animação se a foto falhar; paleta escura com os hex atuais e testes de tela intocados; M5 com capturas |
+| 14 | AGP 9 (Kotlin embutido) + `org.jetbrains.kotlin.jvm` em módulo JVM; schema do Room ao mudar de módulo | Módulo vazio validado antes de mover código; `identityHash` conferido e teste de atualização por cima no emulador |
+| 15 | Benchmark 1.5 × AGP 9.5; números ruidosos sem root; seções assíncronas no `TraceSectionMetric` | Módulos vazios validados na task 1; critérios de validade V1–V6 e duas rodadas; `--dry-run` no emulador antes do aparelho (design §11) |
 | 12 | Custo da análise numérica e dois bancos Room no app | Análise só com o viewport parado (300 ms) e teto de 50 pontos; banco da feature isolado (`graph.db`) com schema exportado |
 
 ## 6. Status de execução (atualizar ao concluir cada spec)
@@ -130,6 +138,8 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | 11 | mergeada | 2026-12-06 | `feat/11-plotagem-interativa` / PR #12 | `ExpressionErrorMessages` sobe para `core.ui.error` (feature não importa feature). `GraphFunctions`/`GraphViewport` fora do VM (detekt); amostragem com `conflate` + `collectLatest`, uma `async` por função no `DEFAULT`, 25% de margem a 1,5× os pixels. Chips inserem no cursor pela UI (sem `InsertSnippet`). Detector de arraste/pinça próprio (velocidade, sem inércia após pinça); inércia como `Transformed`. Traçado por `clipRect` chaveado por `revision`, revisões reveladas no `rememberSaveable`. **Papel quadriculado em níveis de 10ᵏ com opacidade pelo espaço na tela e zoom pela roda** (pedido do autor). `PlotPalette` Okabe-Ito por luminância do fundo (ΔE ≥ 16 nas três simulações de daltonismo). Lint `PluralsCandidate` em "função %d igual a": número como texto. M4 no AVD com GPU do host e 3 funções: 1,15% de jank, p99 25 ms (zoom pela roda; pinça não injetável por `adb`); SwiftShader dava p50 85 ms. Robolectric não entra na cobertura do JaCoCo (como nas outras telas) |
 | 12 | mergeada | 2026-12-07 | `feat/12-analise-funcoes` / PR #14 | **Banco `graph.db` da feature** (D1) com schema exportado; preferências do gráfico no DataStore único (`graph_`). `collectLatest` + `delay` no lugar de `debounce` (sem `FlowPreview`; o cancelamento descarta a análise obsoleta). `GraphAnalysis`/`GraphStorage`/`GraphValueTable`/`GraphPlots` fora do VM (detekt). `GraphUiState.Loading` até ler o armazenamento (sem "pulo" do gráfico vazio); `SavedStateHandle` vence. Tabela com todas as funções visíveis (a tela não tem seleção de função). **`x` dos pontos limpo** (`ShortestDecimal`): no AVD o mínimo de `x^2-4` saía `−4,37E−11` (seção áurea a 1e-10 e `f` plana em `Double`); vale o decimal mais curto que é solução tão boa, a até 1e-6 da largura. Folhas com `keySurface` (o `overlaySurface` translúcido deixava o fundo aparecer). Ponta a ponta com o `graph.db` em arquivo e o looper avançado por `idleFor`. AVD (API 33, 360 dp com fonte 200% e paisagem): marcadores, cartão, lista centralizando, tabela e reabertura conferidos; TalkBack real não verificado. Depois de aberto o PR, a pedido do autor: item da lista também abre o cartão, e o cartão acompanha o ponto recalculado na reanálise (`AnalysisUi.pointMatching`, 1e-4 da largura) |
 | 13 | mergeada | 2026-12-06 | `feat/13-tema-claro-escuro` / PR #13 | `CalculatorColors` por papel em `CalculatorTheme.colors` (CompositionLocal liberado no `.editorconfig`), `colorScheme` derivado, sem cor dinâmica; `Color.kt` apagado e busca de cor fixa vazia. Paleta escura com os hex de antes, mas o rótulo do `=` passa a preto (`onAccent`: branco no roxo dava 2,3:1). Revelação por **foto do tema antigo** recortada fora do círculo (`GraphicsLayer` + `ClipOp.Difference`), sem compor o app duas vezes; no Robolectric a foto exige `@GraphicsMode(NATIVE)` e captura falsa (a real falha e o app troca sem animação). Escolha da sessão no `SavedStateHandle`, gravações em fila. Barra com 7 botões em 360 dp: grupo da esquerda sem espaço e a barra avança 8 dp sobre o padding da tela de cada lado. `PreviewLightDark` nas listas de ignorados do detekt. M5 no AVD com GPU do host: 3,8% de jank, p99 25 ms (2 quadros lentos por troca, no início); capturas em `docs/tema-claro-escuro.md`. Gráfico sem botão de tema (R3.1): conferido nos dois temas |
+| 14 | pendente | — | `refactor/14-modularizacao` | — |
+| 15 | pendente | — | `feat/15-benchmarks-desempenho` | — |
 
 ### Como manter este documento
 1. Ao final de cada spec, atualizar a linha em §6: status (`pendente` → `em andamento` → `concluída` → `mergeada`), data, branch/PR e desvios.
@@ -140,6 +150,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-07 | Specs 14 (modularização) e 15 (benchmarks) criadas, passos 15 e 16, ondas J e K; PRs contra a `main`. §0 atualizado (estado de partida resolvido) | Pedido do autor: medir o desempenho e achar gargalos. Decisões: aparelho físico, módulos extraídos numa spec separada, Baseline Profile embarcado, CI só compila, linha de base com metas sem gate |
 | 2026-12-07 | Branch `fix/problemas-encontrados` (PR na epic): build com o Compose BOM 2026.12 (`compileSdkMinor` 1, `rememberFullSheetState`, regras de teste `v2`); teclas no retrato com o painel aberto (`PortraitKeyLayout`, fita recolhida abaixo de 888,5 dp em vez de 600 dp, rótulos com `autoSize`); degrau menor que a tela sem reta vertical e orçamento de pontos por coluna no `FunctionSampler`; seção áurea com `NaN` à direita; análise obsoleta para no próximo buscador; comentários corrigidos | O PR #18 do Dependabot entrou na epic sem CI e quebrou o build. Os outros achados vieram das capturas do README (teclas cortadas no AVD de 411 × 891 dp) e da documentação técnica (`docs/tecnico`, PR #17) |
 | 2026-12-06 | Spec 13 (tema claro e escuro) criada e posta antes da 12 (passo 13; a 12 vira o passo 14, ondas H e I) | Pedido do autor: escolha persistida em DataStore e revelação circular; antes da 12 para a análise já nascer com os tokens de cor |
 | 2026-12-04 | *Core library desugaring* no `persistentcalculator.android.application` (spec 07) | `java.time` (agrupamento por dia, datas localizadas) com `minSdk` 24 |
