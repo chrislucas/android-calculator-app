@@ -15,7 +15,8 @@ internal data class GridLevel(val step: Double, val alpha: Float)
  *
  * Os níveis grossos também se apagam, entre metade e todo o tamanho do eixo ([extentPx]): sem isso, o nível mais grosso
  * sumiria de uma vez ao deixar de caber, e as linhas dele passariam de escuras a claras num quadro. Assim, a intensidade
- * de qualquer linha (a soma dos níveis a que ela pertence) varia de forma contínua com o zoom.
+ * de qualquer linha varia de forma contínua com o zoom. Uma linha que pertence a vários níveis é desenhada uma vez por
+ * nível, uma sobre a outra: a opacidade final é `1 − Π(1 − αᵢ)` (composição "over", não soma), contínua em cada `αᵢ`.
  */
 internal fun gridLevels(pxPerUnit: Double, extentPx: Float, fadeStartPx: Float, fadeEndPx: Float): List<GridLevel> {
     if (!pxPerUnit.isFinite() || pxPerUnit <= 0.0 || extentPx <= 0f) return emptyList()

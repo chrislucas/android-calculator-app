@@ -53,8 +53,10 @@ class RootFinder {
 
     /**
      * Newton com salvaguarda em `[a, b]`, com `f(a)·f(b) < 0`: o passo de Newton (derivada numérica) só é aceito se ficar
-     * dentro do intervalo e reduzir |f|; senão, bissecção. O intervalo encolhe a cada passo mantendo a troca de sinal, então
-     * converge sempre (ao menos linearmente), e quadraticamente perto de uma raiz simples.
+     * dentro do intervalo e reduzir |f|; senão, bissecção. O intervalo sempre guarda a troca de sinal e nunca cresce, e perto
+     * de uma raiz simples a convergência é quadrática. Não há garantia de que ele caia à metade a cada passo: um passo de
+     * Newton aceito pode encolhê-lo pouco (o `rtsafe` do Numerical Recipes exige isso). O término vem do teto de
+     * [MAX_ITERATIONS] iterações.
      */
     private fun refine(function: RealFunction, start: Double, end: Double): Double {
         var a = start
