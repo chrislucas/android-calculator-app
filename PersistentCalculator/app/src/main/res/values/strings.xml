@@ -200,6 +200,44 @@
     <string name="cd_pan_right">Move right</string>
     <string name="cd_pan_up">Move up</string>
     <string name="cd_pan_down">Move down</string>
+    <!-- Análise de funções (spec 12) -->
+    <string name="graph_analyze">Analyze</string>
+    <string name="graph_more_options">More graph options</string>
+    <string name="graph_points">Points</string>
+    <plurals name="cd_graph_points">
+        <item quantity="one">%1$d notable point. Show the list</item>
+        <item quantity="other">%1$d notable points. Show the list</item>
+    </plurals>
+    <string name="graph_points_title">Notable points</string>
+    <string name="graph_points_empty">No notable points in the visible range</string>
+    <string name="graph_points_truncated">Too many points; zoom in to see all</string>
+    <string name="graph_points_intersections">Intersections</string>
+    <string name="graph_point_root">Root</string>
+    <string name="graph_point_maximum">Maximum</string>
+    <string name="graph_point_minimum">Minimum</string>
+    <string name="graph_point_intersection">Intersection</string>
+    <string name="graph_point_intersection_label" translatable="false">%1$s ∩ %2$s</string>
+    <string name="graph_point_coordinates">(%1$s, %2$s)</string>
+    <string name="graph_point_and">%1$s and %2$s</string>
+    <string name="cd_graph_point">%1$s of %2$s: x equals %3$s, y equals %4$s</string>
+    <string name="graph_point_copy">Copy</string>
+    <string name="graph_point_copied">Point copied</string>
+    <string name="cd_close_point">Close point details</string>
+    <string name="graph_value_table">Table of values</string>
+    <string name="graph_table_start">Start</string>
+    <string name="graph_table_step">Step</string>
+    <string name="graph_table_invalid_start">Enter a number</string>
+    <string name="graph_table_invalid_step">Step must be a number greater than 0</string>
+    <string name="graph_table_no_functions">Plot a function to see its values</string>
+    <plurals name="graph_table_truncated">
+        <item quantity="one">Showing the first %1$d row</item>
+        <item quantity="other">Showing the first %1$d rows</item>
+    </plurals>
+    <string name="cd_table_row">x equals %1$s: %2$s</string>
+    <string name="graph_clear">Clear graphs</string>
+    <string name="graph_clear_dialog_title">Clear graphs?</string>
+    <string name="graph_clear_dialog_text">All functions will be removed, including the saved ones. This can\'t be undone.</string>
+    <string name="graph_clear_confirm">Clear</string>
     <!-- Tema claro e escuro (spec 13): o alternador fala "Dark theme, on". -->
     <string name="theme_dark">Dark theme</string>
     <string name="theme_on">On</string>

@@ -167,6 +167,45 @@
     <string name="cd_pan_right">Mover para a direita</string>
     <string name="cd_pan_up">Mover para cima</string>
     <string name="cd_pan_down">Mover para baixo</string>
+    <!-- Análise de funções (spec 12) -->
+    <string name="graph_analyze">Analisar</string>
+    <string name="graph_more_options">Mais opções do gráfico</string>
+    <string name="graph_points">Pontos</string>
+    <plurals name="cd_graph_points">
+        <item quantity="one">%1$d ponto notável. Mostrar a lista</item>
+        <item quantity="many">%1$d pontos notáveis. Mostrar a lista</item>
+        <item quantity="other">%1$d pontos notáveis. Mostrar a lista</item>
+    </plurals>
+    <string name="graph_points_title">Pontos notáveis</string>
+    <string name="graph_points_empty">Nenhum ponto notável no intervalo visível</string>
+    <string name="graph_points_truncated">Muitos pontos; aproxime para ver todos</string>
+    <string name="graph_points_intersections">Interseções</string>
+    <string name="graph_point_root">Raiz</string>
+    <string name="graph_point_maximum">Máximo</string>
+    <string name="graph_point_minimum">Mínimo</string>
+    <string name="graph_point_intersection">Interseção</string>
+    <string name="graph_point_coordinates">(%1$s; %2$s)</string>
+    <string name="graph_point_and">%1$s e %2$s</string>
+    <string name="cd_graph_point">%1$s de %2$s: x igual a %3$s, y igual a %4$s</string>
+    <string name="graph_point_copy">Copiar</string>
+    <string name="graph_point_copied">Ponto copiado</string>
+    <string name="cd_close_point">Fechar os detalhes do ponto</string>
+    <string name="graph_value_table">Tabela de valores</string>
+    <string name="graph_table_start">Início</string>
+    <string name="graph_table_step">Passo</string>
+    <string name="graph_table_invalid_start">Digite um número</string>
+    <string name="graph_table_invalid_step">O passo deve ser um número maior que 0</string>
+    <string name="graph_table_no_functions">Desenhe uma função para ver os valores</string>
+    <plurals name="graph_table_truncated">
+        <item quantity="one">Mostrando a primeira %1$d linha</item>
+        <item quantity="many">Mostrando as primeiras %1$d linhas</item>
+        <item quantity="other">Mostrando as primeiras %1$d linhas</item>
+    </plurals>
+    <string name="cd_table_row">x igual a %1$s: %2$s</string>
+    <string name="graph_clear">Limpar gráficos</string>
+    <string name="graph_clear_dialog_title">Limpar gráficos?</string>
+    <string name="graph_clear_dialog_text">Todas as funções serão apagadas, inclusive as gravadas. Não há como desfazer.</string>
+    <string name="graph_clear_confirm">Limpar</string>
     <!-- Tema claro e escuro (spec 13): o alternador fala "Tema escuro, ativado". -->
     <string name="theme_dark">Tema escuro</string>
     <string name="theme_on">Ativado</string>
