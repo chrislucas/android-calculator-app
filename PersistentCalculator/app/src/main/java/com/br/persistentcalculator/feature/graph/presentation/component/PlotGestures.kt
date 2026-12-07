@@ -25,13 +25,13 @@ import kotlin.math.pow
  * Gestos do gráfico (R4), em três `pointerInput` com chaves estáveis. A ordem importa: o último da cadeia recebe o evento
  * primeiro, então o cursor de leitura (pressionar e arrastar) vence o arraste simples quando o toque longo acontece.
  * - Arrastar e pinça mudam o viewport no mesmo quadro (`Transformed`); ao soltar um arraste com velocidade, inércia.
- * - Toque duplo aproxima no ponto tocado.
+ * - Toque duplo aproxima no ponto tocado; toque simples vai para [onTap] (marcadores da análise, spec 12).
  * - Roda do mouse (ou rolagem do touchpad) aproxima e afasta no ponteiro, como nos quadros infinitos.
  */
-internal fun Modifier.plotGestures(motion: ViewportMotion, onEvent: (GraphUiEvent) -> Unit): Modifier = this
+internal fun Modifier.plotGestures(motion: ViewportMotion, onEvent: (GraphUiEvent) -> Unit, onTap: (Offset) -> Unit = {}): Modifier = this
     .pointerInput(motion) { detectTransformWithVelocity(motion, onEvent) }
     .pointerInput(motion) { detectScrollZoom(motion, onEvent) }
-    .pointerInput(Unit) { detectTapGestures(onDoubleTap = { onEvent(ViewportEvent.DoubleTapped(it)) }) }
+    .pointerInput(Unit) { detectTapGestures(onTap = onTap, onDoubleTap = { onEvent(ViewportEvent.DoubleTapped(it)) }) }
     .pointerInput(Unit) {
         detectDragGesturesAfterLongPress(
             onDragStart = { onEvent(TraceEvent.Started(it)) },

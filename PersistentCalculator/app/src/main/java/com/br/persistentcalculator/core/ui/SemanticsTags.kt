@@ -96,6 +96,7 @@ object SemanticsTags {
 
     // Gráficos (spec 11): itens da lista = prefixo + id da função; chip = GRAPH_CHIP_PREFIX + trecho inserido
     const val GRAPH_SCREEN = "graph_screen"
+    const val GRAPH_LOADING = "graph_loading"
     const val GRAPH_CANVAS = "graph_canvas"
     const val GRAPH_TRACE_LABEL = "graph_trace_label"
     const val GRAPH_BACK = "graph_back"
@@ -111,6 +112,29 @@ object SemanticsTags {
     const val GRAPH_FUNCTION_REMOVE_PREFIX = "graph_function_remove_"
     const val GRAPH_CHIPS = "graph_chips"
     const val GRAPH_CHIP_PREFIX = "graph_chip_"
+
+    // Análise de funções (spec 12): item da lista de pontos = prefixo + índice; linha da tabela = prefixo + índice
+    const val GRAPH_ANALYZE = "graph_analyze"
+    const val GRAPH_MENU = "graph_menu"
+    const val GRAPH_MENU_TABLE = "graph_menu_table"
+    const val GRAPH_MENU_CLEAR = "graph_menu_clear"
+    const val GRAPH_POINTS_BUTTON = "graph_points_button"
+    const val GRAPH_POINT_LIST = "graph_point_list"
+    const val GRAPH_POINT_ITEM_PREFIX = "graph_point_item_"
+    const val GRAPH_POINTS_TRUNCATED = "graph_points_truncated"
+    const val GRAPH_POINTS_EMPTY = "graph_points_empty"
+    const val GRAPH_POINT_CARD = "graph_point_card"
+    const val GRAPH_POINT_COPY = "graph_point_copy"
+    const val GRAPH_POINT_CLOSE = "graph_point_close"
+    const val GRAPH_TABLE_SHEET = "graph_table_sheet"
+    const val GRAPH_TABLE_START = "graph_table_start"
+    const val GRAPH_TABLE_STEP = "graph_table_step"
+    const val GRAPH_TABLE_ERROR = "graph_table_error"
+    const val GRAPH_TABLE_ROW_PREFIX = "graph_table_row_"
+    const val GRAPH_TABLE_TRUNCATED = "graph_table_truncated"
+    const val GRAPH_CLEAR_DIALOG = "graph_clear_dialog"
+    const val GRAPH_CLEAR_CONFIRM = "graph_clear_confirm"
+    const val GRAPH_CLEAR_CANCEL = "graph_clear_cancel"
 
     // Tema claro e escuro (spec 13)
     const val THEME_REVEAL_HOST = "theme_reveal_host"

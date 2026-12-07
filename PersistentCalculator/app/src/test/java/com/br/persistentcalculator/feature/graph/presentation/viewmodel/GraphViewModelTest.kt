@@ -3,13 +3,10 @@ package com.br.persistentcalculator.feature.graph.presentation.viewmodel
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.SavedStateHandle
 import com.br.persistentcalculator.R
-import com.br.persistentcalculator.core.expression.ExpressionEngine
 import com.br.persistentcalculator.core.expression.model.AngleMode
 import com.br.persistentcalculator.core.expression.model.SyntaxError
-import com.br.persistentcalculator.core.testing.FakeIdProvider
 import com.br.persistentcalculator.core.testing.MainDispatcherRule
 import com.br.persistentcalculator.feature.graph.domain.model.Viewport
-import com.br.persistentcalculator.feature.graph.domain.parser.FunctionDefinitionParser
 import com.br.persistentcalculator.feature.graph.domain.sampling.DiscontinuityDetector
 import com.br.persistentcalculator.feature.graph.domain.sampling.FunctionSampler
 import com.br.persistentcalculator.feature.graph.domain.viewport.ScreenMapper
@@ -47,19 +44,15 @@ class GraphViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val parser = FunctionDefinitionParser(ExpressionEngine())
-
     private fun createViewModel(
         savedStateHandle: SavedStateHandle = SavedStateHandle(),
         sampler: FunctionSampler = FunctionSampler(DiscontinuityDetector()),
         defaultDispatcher: CoroutineDispatcher = mainDispatcherRule.testDispatcher,
-    ) = GraphViewModel(
-        savedStateHandle = savedStateHandle,
-        parser = parser,
-        sampler = sampler,
-        idProvider = FakeIdProvider(),
-        defaultDispatcher = defaultDispatcher,
+    ) = graphViewModel(
         mainDispatcher = mainDispatcherRule.testDispatcher,
+        savedStateHandle = savedStateHandle,
+        sampler = sampler,
+        defaultDispatcher = defaultDispatcher,
     )
 
     private fun runViewModelTest(block: suspend TestScope.() -> Unit) = runTest(mainDispatcherRule.testDispatcher) { block() }
@@ -373,6 +366,7 @@ class GraphViewModelTest {
             val sampler = spyk(FunctionSampler(DiscontinuityDetector()))
             val samplingScheduler = TestCoroutineScheduler()
             val viewModel = createViewModel(sampler = sampler, defaultDispatcher = StandardTestDispatcher(samplingScheduler))
+            runCurrent() // lê o armazenamento (vazio): a tela sai do Loading
             viewModel.onEvent(FunctionEvent.TextChanged(viewModel.functionId(), "x"))
             advanceTimeBy(GraphFunctions.VALIDATION_DELAY_MILLIS + 1)
             samplingScheduler.advanceUntilIdle()
