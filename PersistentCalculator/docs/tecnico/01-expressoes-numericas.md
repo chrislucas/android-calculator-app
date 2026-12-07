@@ -163,7 +163,7 @@ Detalhes que valem discussão:
   É a regra de *maximal munch* aplicada dentro do identificador. Exemplos de [LexerTest.kt][t-lexer]: `πpie` → `π`, `π`, `e`; `2πx` (com `x` permitido) → `2`, `π`, `x`; `exp(` → `exp` (não `e` seguido de `xp`); `2+sinh(1)` → `UnknownIdentifier("h", 5)`, porque `sin` casa e sobra `h`.
 - **Variáveis são opt-in.** `x` só é reconhecido se estiver em `allowedVariables`. A calculadora não passa nenhuma, então `2x` dá `UnknownIdentifier("x", 1)`; o gráfico passa `setOf("x")`.
 
-Uma consequência que decorre do código (não há teste específico para ela): como `e` minúsculo é a constante de Euler e só `E` maiúsculo é expoente, `2e3` é tokenizado como `2`, `e`, `3` e vira `2·e·3` pela multiplicação implícita, não `2000`.
+Uma consequência que decorre do código, fixada pelo teste `given 2e3 when evaluated then e is the constant times 2 and 3, not scientific notation` do [ExpressionEngineTest.kt](../../app/src/test/java/com/br/persistentcalculator/core/expression/ExpressionEngineTest.kt): como `e` minúsculo é a constante de Euler e só `E` maiúsculo é expoente, `2e3` é tokenizado como `2`, `e`, `3` e vira `2·e·3` pela multiplicação implícita, não `2000`.
 
 **Complexidade.** Cada caractere é consumido uma vez por um casamento ancorado, então o laço é O(n). A resolução de identificadores testa, para cada fatia, as K grafias conhecidas (18 fixas: 11 funções, 4 sinônimos e 3 grafias de constante, mais as variáveis permitidas), o que dá O(n·K) no pior caso. Com K pequeno e constante, na prática é linear. Espaço: O(n) para a lista de tokens.
 

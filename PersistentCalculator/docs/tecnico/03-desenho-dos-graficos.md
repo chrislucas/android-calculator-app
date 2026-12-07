@@ -99,12 +99,14 @@ flowchart TD
     E1 -- não --> BR["fecha o segmento antes de x1"]
     E -- não --> F{"salto vertical maior que 2 px e pode refinar?"}
     F -- sim --> BI
-    F -- não --> G{"salto maior que a altura do viewport?"}
+    F -- não --> S{"no último nível, salto > 2 px com metade do salto da coluna, e as sondagens dizem degrau?"}
+    S -- sim --> BR
+    S -- não --> G{"salto maior que a altura do viewport?"}
     G -- sim --> BR
     G -- não --> L
 ```
 
-"Pode refinar" é `depth < 6 && refinementBudget > 0`. O código correspondente é curto o bastante para ler inteiro:
+"Pode refinar" é `depth < 6 && budget.isAvailable()` (orçamento na seção 3.4). O código correspondente é curto o bastante para ler inteiro:
 
 ```kotlin
 when {
@@ -114,10 +116,13 @@ when {
     discontinuityDetector.isBreak(x0, y0, x1, y1, function, viewport) ->
         if (canRefine(depth)) bisect(x0, y0, x1, y1, depth) else breakBefore(x1, y1)
     abs(y1 - y0) > REFINE_ABOVE_PX * worldPerPixelY && canRefine(depth) -> bisect(x0, y0, x1, y1, depth)
+    isLeftoverStep(x0, y0, x1, y1, depth) -> breakBefore(x1, y1)
     abs(y1 - y0) > viewport.height -> breakBefore(x1, y1)
     else -> current.add(x1, clamp(y1))
 }
 ```
+
+`isLeftoverStep` é o teste de degrau da seção 4.4.
 
 A invariante que mantém tudo coerente está no comentário de `connect`: *se $y_0$ é finito, o segmento atual termina em $(x_0, y_0)$; senão, está fechado*. A bissecção chama `connect` na metade esquerda e depois na direita, então os pontos entram no segmento em ordem crescente de $x$ (busca em profundidade, da esquerda para a direita).
 
@@ -145,11 +150,17 @@ Consequências diretas da escolha:
 | `CLAMP_SCREENS` | 10,0 | $y$ limitado a 10 alturas do viewport acima e abaixo. |
 | `INITIAL_CAPACITY` | 256 | Capacidade inicial dos arrays do segmento em construção. |
 
-O orçamento de bissecções é $B = 8W - (W + 1)$: a grade inicial já gastou $W+1$ avaliações. Cada `bisect` decrementa o contador antes de recursar, e `canRefine` exige `refinementBudget > 0`. Como cada bissecção acrescenta no máximo um ponto, o total de pontos fica $\le 8W$ (teste `given wildly oscillating function ... the point budget is respected`, com `sin(1/x)`).
+O orçamento de bissecções é $B = 8W - (W + 1)$: a grade inicial já gastou $W+1$ avaliações. Ele é dividido pela classe `RefinementBudget`:
+
+- cada coluna recebe uma **cota** de `COLUMN_SHARE` = 6 bissecções, renovada quando a coluna começa;
+- o que a coluna não usa vai para um **fundo comum**, que começa com $B - 6W = W - 1$;
+- uma bissecção gasta primeiro a cota da coluna e, esgotada ela, o fundo; `canRefine` exige uma das duas.
+
+Como cada bissecção acrescenta no máximo um ponto, o total de pontos fica $\le 8W$ (teste `given wildly oscillating function ... the point budget is respected`, com `sin(1/x)`). As sondagens do teste de degrau (seção 4.4) saem do mesmo orçamento sem acrescentar pontos.
 
 Todas as tolerâncias da amostragem estão na escala do **viewport**: 2 px de $\delta_y$, a altura do viewport, 10 alturas no *clamp*. A linha 10 da tabela §6 de [ordem-de-execucao.md](../../.kiro/specs/ordem-de-execucao.md) registra "escala das tolerâncias = mediana de $|f|$", mas isso vale para a **análise** (raízes e extremos, `SampleGrid.scale` em [SampleGrid.kt](../../app/src/main/java/com/br/persistentcalculator/feature/graph/domain/analysis/SampleGrid.kt)), cuja assinatura não recebe o viewport. O desenho não usa a mediana. Ver [Análise de funções](04-analise-de-funcoes.md).
 
-Um detalhe do orçamento que a leitura do código revela: ele é **global e consumido da esquerda para a direita**. Numa função que esgota o teto, a metade esquerda do gráfico recebe todo o refinamento e a direita fica com a grade crua. A tabela da seção 3.9 mostra isso com `sin(1/x)`.
+Por que cota e fundo, e não um contador só? Até o PR #20, o orçamento era um contador **global e consumido da esquerda para a direita**: numa função que esgotava o teto, a metade esquerda recebia todo o refinamento e a direita ficava com a grade crua (`sin(1/x)` em $[-1, 1]$ com 300 px: 2 207 pontos à esquerda de 0 e 192 à direita). Com a cota, nenhuma coluna fica sem refinamento. O fundo atende as colunas que precisam de mais que 6 bissecções, como as vizinhas de uma assíntota, que descem até a profundidade 6 dos dois lados. Ainda sobra assimetria: o fundo é gasto por ordem de chegada, então as colunas da esquerda o usam primeiro. O teste `given oscillation on both sides of the middle ... the right side is not starved by the left` exige que a direita tenha pelo menos um terço dos pontos da esquerda.
 
 ### 3.5 `NaN`, infinito e bordas do domínio
 
@@ -202,12 +213,12 @@ O segmento em construção é um `SegmentBuilder` privado: dois `DoubleArray` co
 
 Seja $k$ o número de *opcodes* da expressão compilada.
 
-- **Avaliações de $f$**: $W + 1$ na grade, mais uma por bissecção (no máximo $B$), mais uma em cada consulta ao detector. Pontos $\le 8W$.
+- **Avaliações de $f$**: $W + 1$ na grade, mais uma por bissecção ou sondagem de degrau (juntas, no máximo $B$), mais uma em cada consulta ao detector. Pontos $\le 8W$.
 - **Tempo**: $O(W \cdot k)$ no pior caso, com constante ~8 (refinamento máximo) a ~1 (função suave).
 - **Memória**: $O(\text{pontos})$, 16 bytes por ponto no resultado.
 - **Pilha de recursão**: profundidade 6, constante.
 
-Uma observação de implementação: o detector avalia $f$ no ponto médio e, se acusar quebra, `bisect` avalia o **mesmo** ponto médio de novo. O valor não é reaproveitado e as avaliações do detector não entram no orçamento. Como o detector só avalia quando o salto passa da altura do viewport, isso é raro: no caso de `tan(x)` da seção 3.9, avaliações e pontos diferem em só 70 (8 605 contra 8 535), somando as avaliações do detector e as amostras indefinidas.
+Uma observação de implementação: o detector avalia $f$ no ponto médio e, se acusar quebra, `bisect` avalia o **mesmo** ponto médio de novo. O valor não é reaproveitado e as avaliações do detector não entram no orçamento. Como o detector só avalia quando o salto passa da altura do viewport, isso é raro: no caso de `tan(x)` da seção 3.9, avaliações e pontos diferem em só 94 (8 629 contra 8 535), somando as avaliações do detector e as sondagens de degrau.
 
 ### 3.9 Contagens em casos reais
 
@@ -217,14 +228,15 @@ As contagens abaixo **não são medições de tempo**: são números determinís
 |---|---:|---:|---:|---|
 | `sin(x)` | 1 | 1 501 | 1 501 | Nenhum refinamento: o salto por coluna nunca passa de 2 px. |
 | `x^2-4` | 1 | 2 207 | 2 207 | Refina onde $\lvert f'(x)\rvert \cdot \Delta x > 2\delta_y$, isto é, $\lvert x\rvert > 1$ nesta escala. |
-| `tan(x)` | 11 | 8 535 | 8 605 | 10 assíntotas em $[-15, 15]$; usa ~71% do teto. |
+| `tan(x)` | 11 | 8 535 | 8 629 | 10 assíntotas em $[-15, 15]$; usa ~71% do teto. |
 | `1/x` | 2 | 2 186 | 2 187 | A grade cai exatamente em $x = 0$ ($+\infty$). |
 | `sqrt(x)` | 1 | 758 | 1 514 | Metade esquerda avaliada e descartada (`NaN`). |
 | `ln(x)` | 1 | 900 | 1 651 | Termina em $x \approx 3{,}1 \cdot 10^{-4}$ (seção 3.5). |
-| `abs(x)/x` | 2 | 1 512 | 1 513 | Quebra porque uma amostra cai exatamente em $x = 0$ (`NaN`); ver 4.4. |
-| `sin(1/x)` | 2 | 2 412 | 2 413 | Perto de 0 a polilinha vira um zigue-zague que preenche a faixa $[-1, 1]$. |
+| `abs(x)/x` | 2 | 1 512 | 1 513 | Quebra porque uma amostra cai exatamente em $x = 0$ (`NaN`). |
+| `abs(x)/x`, deslocado 0,317 | 2 | 1 507 | 1 519 | Nenhuma amostra cai em 0; a quebra vem do teste de degrau (4.4), com 12 sondagens. |
+| `sin(1/x)` | 2 | 2 412 | 3 733 | Perto de 0 a polilinha vira um zigue-zague que preenche a faixa $[-1, 1]$; as avaliações a mais são sondagens de degrau. |
 
-E na configuração do teste de orçamento (`sin(1/x)` em $[-1, 1] \times [-1{,}5; 1{,}5]$, $W = 300$, $H = 1080$): 2 segmentos, 2 399 pontos, **2 400 avaliações = teto**; 2 207 pontos à esquerda de 0 e só 192 à direita. É o orçamento consumido da esquerda para a direita (seção 3.4).
+Na configuração do teste de orçamento (`sin(1/x)` em $[-1, 1] \times [-1{,}5; 1{,}5]$, $W = 300$, $H = 1080$): 8 segmentos, 1 923 pontos, 1 930 avaliações (teto de 2 400); 1 346 pontos à esquerda de 0 e 577 à direita. Com o contador global de antes do PR #20, eram 2 segmentos e 2 400 avaliações, com 2 207 pontos à esquerda e 192 à direita (seção 3.4). Os segmentos a mais vêm das sondagens: na oscilação perto de 0, algumas folhas são tomadas por degraus e o segmento é fechado, o que nessa faixa não muda o desenho.
 
 ## 4. Detecção de descontinuidades
 
@@ -272,15 +284,37 @@ Quem resolve é o amostrador, pela última regra do `when`:
 
 1. O salto de 12 é maior que 2 px, então o par é bissectado até a profundidade 6.
 2. No último nível o par tem largura $\Delta x / 64$ e o salto continua 12 (é um degrau: não diminui com a bissecção).
-3. `canRefine` é falso; como $12 > h = 10$, `breakBefore` fecha o segmento.
+3. `canRefine` é falso. O teste de degrau da seção 4.4 fecha o segmento; antes dele existir, quem fechava era a regra da altura ($12 > h = 10$).
 
 É o desvio registrado na spec 10 e na linha 10 da tabela §6: *"Degrau não resolvido no último nível de bissecção fecha o segmento (o detector não vê `abs(x)/x`)"*. O teste `given step function when sampled then the jump is never drawn as a vertical line` confere 2 segmentos e nenhum par atravessando 0 para 1080, 1000 e 333 px.
 
 ### 4.4 O que acontece com degraus menores que a altura
 
-A regra final compara o salto com a **altura do viewport**, não com um limiar em pixels. Pela leitura do código, um degrau **menor** que a altura do viewport que sobra após 6 níveis cai em `else -> current.add(...)` e é ligado: vira um trecho de $\Delta x / 64$ de largura e altura igual ao salto, visualmente uma linha vertical. No app isso se aplica a `abs(x)/x` (salto 2) em qualquer viewport com mais de 2 unidades de altura.
+O detector só olha saltos maiores que a altura do viewport, e a regra final do `when` também. Um degrau **menor** que a altura, como `abs(x)/x` (salto 2) num viewport de altura 16, passa pelos dois. Até o PR #20, ele era ligado no último nível: virava um trecho de $\Delta x / 64$ de largura e altura igual ao salto, visualmente uma linha vertical. No viewport padrão, simétrico, isso não aparecia, porque uma amostra cai **exatamente** em $x = 0$, onde `abs(0)/0` é `NaN`, e a quebra vinha pelo caminho de "indefinido". Com o viewport deslocado 0,317 para a esquerda ($[-10{,}317;\ 9{,}683]$), nenhuma amostra cai em 0, e o resultado era **1 segmento** com um trecho vertical de 100 px (2 unidades × 50 px por unidade).
 
-Por que então a tabela da seção 3.9 mostra 2 segmentos para `abs(x)/x`? Porque no viewport padrão, simétrico, uma amostra cai **exatamente** em $x = 0$, onde `abs(0)/0` é `NaN`, e a quebra vem pelo caminho de "indefinido". Executando o mesmo código com o viewport deslocado 0,317 para a esquerda ($[-10{,}317;\ 9{,}683]$), nenhuma amostra cai em 0 e o resultado é **1 segmento**, com um trecho vertical de 100 px (2 unidades × 50 px por unidade). Deslocamentos de 0,3 ou 0 ainda acertam o zero; 0,317, 0,0123456 e 1/3 não. A spec cobre esse caso só com o degrau maior que a altura (`6*abs(x)/x` em altura 10). Ver seção 9.
+Hoje o caso é tratado por `isLeftoverStep`, que vale para um par no último nível com:
+
+1. salto maior que 2 px (ainda não resolvido);
+2. pelo menos metade do salto da **coluna** inteira. É um filtro barato: num degrau, o salto todo fica numa folha só, enquanto num trecho íngreme contínuo (o lado de uma assíntota de `tan`) ele se espalha pelas folhas e quase nenhuma passa;
+3. confirmação por `isUnresolvedStep`: até 12 bissecções a mais, sempre na metade de maior salto.
+
+A confirmação se apoia em como o salto restante encolhe a cada sondagem:
+
+| Função perto do ponto | Fração do salto que sobra por sondagem | Depois de 12 sondagens |
+|---|---|---|
+| degrau (`abs(x)/x`) | 1 (o salto fica inteiro numa metade) | 1 |
+| reta íngreme (`10000x`) | 1/2 | $2^{-12} \approx 0{,}0002$ |
+| perto de uma assíntota de `tan` | ~2/3 | ~0,008 |
+| tangente vertical (`x^(1/3)` em 0) | $2^{-1/3}$ | ~0,06 |
+
+Se sobrar mais que metade do salto, é degrau e o segmento é fechado. Uma sondagem que cai em `NaN` também conta como quebra. As sondagens saem do orçamento (3.4); sem orçamento, o teste não decide e vale a regra da altura.
+
+O filtro do item 2 é o que mantém o custo baixo: sem ele, na medição da seção 3.9, `tan(x)` passava de 8 605 para 11 957 avaliações e perdia pontos do lado direito, porque as sondagens consumiam o orçamento. Com ele, fica em 8 629.
+
+Os testes de [FunctionSamplerTest.kt](../../app/src/test/java/com/br/persistentcalculator/feature/graph/domain/sampling/FunctionSamplerTest.kt) cobrem três situações:
+- `given step smaller than the viewport and no sample on the jump ...`: deslocamentos de 0,317, 0,0123456 e 1/3, com 2 segmentos e nenhum par atravessando 0;
+- `given steep but continuous sigmoid ...`: `atan(1000000x)` continua sendo um segmento só;
+- `given steep but continuous line ...`: `10000x`, idem.
 
 ## 5. Alternativas consideradas
 
@@ -476,12 +510,14 @@ A pinça real não pôde ser injetada com `adb input`; a roda do mouse manda o m
 
 Pontos que decorrem do código, para quem for evoluir o algoritmo:
 
-1. **Degrau menor que a altura do viewport vira linha quase vertical** (4.4). Exemplo: `abs(x)/x` com o viewport deslocado de forma que nenhuma amostra caia em 0. Um caminho possível seria comparar o salto residual no último nível com um limiar em pixels em vez da altura do viewport, com o cuidado de não quebrar funções contínuas muito íngremes.
-2. **Orçamento consumido da esquerda para a direita** (3.4 e 3.9). Uma distribuição por coluna, ou uma fila de prioridade pelo maior salto (refinar primeiro onde o erro é maior), deixaria o gráfico simétrico quando o teto se esgota.
+1. **Fundo comum gasto por ordem de chegada** (3.4 e 3.9). A cota por coluna acabou com a fome do lado direito, mas o fundo ainda vai primeiro para a esquerda (`sin(1/x)`: 1 346 × 577 pontos). Uma fila de prioridade pelo maior salto (refinar primeiro onde o erro é maior) deixaria o gráfico simétrico.
+2. **Teste de degrau por amostragem** (4.4): uma função contínua com tangente vertical muito forte (`x^(1/20)` em 0: fração $2^{-1/20}$ por sondagem, e 12 sondagens deixam ~0,66 do salto) pode ser tomada por degrau. O limite é $2^{-1/12}$ por sondagem; `x^(1/10)` já fica abaixo (~0,44). O efeito é uma lacuna sem a subida, de menos de $\Delta x/64$ de largura.
 3. **Critério só por salto vertical** (3.3): não detecta picos entre duas amostras de valor parecido. Um critério de curvatura ou de desvio do ponto médio custa uma avaliação a mais por par.
 4. **Ponto médio avaliado duas vezes** quando o detector acusa quebra (3.8).
 5. **Borda de domínio com $f \to \pm\infty$** (`ln`) para em $\Delta x/64$ (3.5).
 6. **`Path` reconstruído a cada desenho** (7.1). Não pesou no M4, mas é o primeiro lugar a olhar se mais funções ou telas maiores pesarem.
+
+Corrigidas no PR #20: o degrau menor que a altura do viewport desenhado como linha vertical, e o orçamento consumido da esquerda para a direita.
 
 ## 10. Referências
 

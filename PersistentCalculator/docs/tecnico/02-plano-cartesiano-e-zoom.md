@@ -228,7 +228,7 @@ Exemplos do [`GridLevelTest`](../../app/src/test/java/com/br/persistentcalculato
 
 $\alpha_k$ é uma função contínua de $p$ (composição de funções lineares por partes com `clamp`), e um nível entra ou sai do conjunto exatamente quando seu $\alpha$ vale 0. Logo a opacidade de cada família de linhas varia continuamente com o zoom. O teste `given any zoom from 1e-9 to 1e9 units on screen when zoomed a little then every level changes only a little` percorre as 18 décadas com passos de 1% e exige que nenhum nível salte 0,05 ou mais, e que sempre exista pelo menos um nível inteiro.
 
-As linhas de um nível grosso coincidem com linhas dos mais finos (todo múltiplo de $10^{k+1}$ é múltiplo de $10^k$). Elas são desenhadas do mais fino para o mais grosso, uma por cima da outra. O KDoc fala na "soma dos níveis"; na verdade, linhas sobrepostas se combinam pelo operador *over* da composição alfa, $\alpha_{tot} = 1 - \prod_i (1 - \alpha_i\,\alpha_{cor})$. Não é soma, mas também é contínuo e monotônico em cada $\alpha_i$, então a conclusão do KDoc vale.
+As linhas de um nível grosso coincidem com linhas dos mais finos (todo múltiplo de $10^{k+1}$ é múltiplo de $10^k$). Elas são desenhadas do mais fino para o mais grosso, uma por cima da outra. Linhas sobrepostas se combinam pelo operador *over* da composição alfa, $\alpha_{tot} = 1 - \prod_i (1 - \alpha_i\,\alpha_{cor})$. Não é soma (o KDoc dizia "soma dos níveis" até o PR #20), mas é contínuo e monotônico em cada $\alpha_i$, então a intensidade de cada linha varia continuamente com o zoom.
 
 ### 4.3 Por que 10ᵏ e não 1–2–5
 
