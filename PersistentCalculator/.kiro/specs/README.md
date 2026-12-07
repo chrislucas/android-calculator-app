@@ -26,8 +26,9 @@ Cada pasta contém `requirements.md` (o quê), `design.md` (como), `tasks.md` (c
 | 13 | [`13-tema-claro-escuro`](./13-tema-claro-escuro/) | Tema claro e escuro por tokens em todas as telas, botão na barra da calculadora, escolha num booleano no DataStore (sem escolha: segue o sistema), troca com revelação circular a partir do botão | 11, 04 (`core.datastore`), telas 03–09 |
 | 14 | [`14-modularizacao`](./14-modularizacao/) | Módulos `:core:expression` e `:feature:graph:domain` (Kotlin/JVM) e `:core:database` (Room); tarefas `unitTests`/`coverageVerification`; refatoração sem mudança de comportamento | 00–13 |
 | 15 | [`15-benchmarks-desempenho`](./15-benchmarks-desempenho/) | Microbenchmark (motor, amostragem, análise, eixos, banco), Macrobenchmark (inicialização, calculadora, gráfico, histórico), Baseline Profile, protocolo de medição com metas, diagnóstico de gargalos e `docs/tecnico/05-desempenho.md` | 14 |
+| 16 | [`16-autocompletar-graficos`](./16-autocompletar-graficos/) | Sugestões de funções e constantes ao digitar no campo do gráfico, no idioma da tela (`sen(`, `tg(` em pt-BR), no lugar dos chips; regra pura no domínio com TDD | 14, PR #26 |
 
-Ordem linear resumida: **00 → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 13 → 12 → 14 → 15** (a 13 entrou antes da 12 por decisão do autor; a 14 e a 15 vieram depois da epic, para medir o desempenho, e miram a `main` direto). A corrente de gráficos (10 → 11 → 12) pode rodar em paralelo à de histórico (05 → 07 → 08) assim que a 02 estiver mergeada (ver ondas em `ordem-de-execucao.md` §4).
+Ordem linear resumida: **00 → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 13 → 12 → 14 → 15 → 16** (a 13 entrou antes da 12 por decisão do autor; a 14 e a 15 vieram depois da epic, para medir o desempenho, e miram a `main` direto; a 16 pode rodar em paralelo à 15). A corrente de gráficos (10 → 11 → 12) pode rodar em paralelo à de histórico (05 → 07 → 08) assim que a 02 estiver mergeada (ver ondas em `ordem-de-execucao.md` §4).
 
 ## Convenções comuns (valem para TODAS as specs; não repetidas nas tasks)
 
