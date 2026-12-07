@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -191,6 +192,8 @@ private fun ResultText(preview: ResultPreview, isResultShown: Boolean, formatter
     }
     val isFinalError = preview is ResultPreview.Error && preview.isFinal
     val isMain = isResultShown || isFinalError
+    // Distingue para o leitor de tela (e para os testes) o resultado do `=` da prévia ao vivo, que mostra o mesmo número.
+    val finalDescription = stringResource(R.string.cd_result_final)
     Text(
         text = text,
         style = TextStyle(
@@ -205,7 +208,10 @@ private fun ResultText(preview: ResultPreview, isResultShown: Boolean, formatter
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (isMain) 1f else DisplaySizes.SECONDARY_ALPHA)
-            .semantics { liveRegion = LiveRegionMode.Polite }
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                if (isResultShown) stateDescription = finalDescription
+            }
             .testTag(SemanticsTags.DISPLAY_RESULT),
     )
 }

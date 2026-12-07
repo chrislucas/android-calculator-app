@@ -147,6 +147,21 @@ class CalculatorContentRobolectricTest {
     }
 
     @Test
+    fun `given result shown when displayed then it is marked as final and the same value as preview is not`() {
+        var state by mutableStateOf<CalculatorUiState>(
+            CalculatorUiState.Ready("2+3", ResultPreview.Value(BigDecimal("5")), isResultShown = false),
+        )
+        composeRule.setContent { PersistentCalculatorTheme { CalculatorContent(uiState = state, onEvent = {}) } }
+        composeRule.onNodeWithTag(SemanticsTags.DISPLAY_RESULT).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+
+        state = CalculatorUiState.Ready("2+3", ResultPreview.Value(BigDecimal("5")), isResultShown = true)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(SemanticsTags.DISPLAY_RESULT)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "final result"))
+    }
+
+    @Test
     fun `given empty expression when shown then the display shows zero`() {
         setContent()
 
