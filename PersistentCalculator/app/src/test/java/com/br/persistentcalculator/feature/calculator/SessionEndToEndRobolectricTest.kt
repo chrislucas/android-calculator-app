@@ -15,6 +15,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.br.persistentcalculator.MainActivity
 import com.br.persistentcalculator.core.database.CalculatorDatabase
+import com.br.persistentcalculator.core.testing.waitForShownResult
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -83,10 +84,13 @@ class SessionEndToEndRobolectricTest {
 
             press(digit(2), SemanticsTags.KEY_PLUS, digit(3), SemanticsTags.KEY_EQUALS)
             waitForNewestTapeEntry(1, "2+3 = 5")
+            composeRule.waitForShownResult("5")
             press(digit(4), SemanticsTags.KEY_MULTIPLY, digit(5), SemanticsTags.KEY_EQUALS)
             waitForNewestTapeEntry(2, "4×5 = 20")
+            composeRule.waitForShownResult("20")
             press(digit(1), SemanticsTags.KEY_PLUS, digit(1), SemanticsTags.KEY_EQUALS)
             waitForNewestTapeEntry(3, "1+1 = 2")
+            composeRule.waitForShownResult("2")
 
             press(SemanticsTags.TOOLBAR_UNDO)
             composeRule.waitForIdle()

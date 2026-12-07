@@ -17,6 +17,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.br.persistentcalculator.MainActivity
 import com.br.persistentcalculator.core.database.CalculatorDatabase
+import com.br.persistentcalculator.core.testing.waitForShownResult
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -73,6 +74,7 @@ class HistoryEndToEndRobolectricTest {
         waitFor { exists(digit(2)) }
         press(digit(2), SemanticsTags.KEY_PLUS, digit(3), SemanticsTags.KEY_EQUALS)
         waitFor { storedIds().size == 1 }
+        composeRule.waitForShownResult("5")
         return storedIds().single()
     }
 

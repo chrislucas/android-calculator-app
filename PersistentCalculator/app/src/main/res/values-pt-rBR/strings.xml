@@ -38,6 +38,7 @@
     <string name="cd_equals">igual</string>
     <string name="cd_second">segunda função</string>
     <string name="cd_angle_mode">modo de ângulo: %1$s</string>
+    <string name="cd_result_final">resultado final</string>
     <string name="cd_degrees">graus</string>
     <string name="cd_radians">radianos</string>
     <string name="cd_sqrt">raiz quadrada</string>

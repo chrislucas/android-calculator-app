@@ -71,6 +71,7 @@
     <string name="cd_equals">equals</string>
     <string name="cd_second">second function</string>
     <string name="cd_angle_mode">angle mode: %1$s</string>
+    <string name="cd_result_final">final result</string>
     <string name="cd_degrees">degrees</string>
     <string name="cd_radians">radians</string>
     <string name="cd_sqrt">square root</string>
