@@ -1,42 +1,246 @@
 <resources>
     <string name="app_name">PersistentCalculator</string>
-    <string name="rad">Rad</string>
-    <string name="sqrt">√</string>
-    <string name="abs">|x|</string>
+
+    <!-- Barra de ferramentas -->
+    <string name="history">History</string>
+    <string name="graph">Graphs</string>
+    <string name="scientific">Scientific Mode</string>
+    <string name="backspace">Backspace</string>
+
+    <!-- Rótulos das teclas: símbolos não se traduzem -->
+    <string name="clear" translatable="false">C</string>
+    <string name="parentheses" translatable="false">( )</string>
+    <string name="percent" translatable="false">%</string>
+    <string name="divide" translatable="false">÷</string>
+    <string name="multiply" translatable="false">×</string>
+    <string name="subtract" translatable="false">−</string>
+    <string name="add" translatable="false">+</string>
+    <string name="plus_minus" translatable="false">+/−</string>
+    <string name="equals" translatable="false">=</string>
+    <string name="num0" translatable="false">0</string>
+    <string name="num1" translatable="false">1</string>
+    <string name="num2" translatable="false">2</string>
+    <string name="num3" translatable="false">3</string>
+    <string name="num4" translatable="false">4</string>
+    <string name="num5" translatable="false">5</string>
+    <string name="num6" translatable="false">6</string>
+    <string name="num7" translatable="false">7</string>
+    <string name="num8" translatable="false">8</string>
+    <string name="num9" translatable="false">9</string>
+    <string name="second" translatable="false">2nd</string>
+    <string name="deg" translatable="false">DEG</string>
+    <string name="rad" translatable="false">RAD</string>
+    <string name="sqrt" translatable="false">√</string>
+    <string name="abs" translatable="false">|x|</string>
     <string name="sin">sin</string>
     <string name="cos">cos</string>
     <string name="tan">tan</string>
-    <string name="pi">π</string>
-    <string name="ln">ln</string>
-    <string name="log">log</string>
-    <string name="inv">1/x</string>
-    <string name="e">e</string>
-    <string name="exp">eˣ</string>
-    <string name="pow2">x²</string>
-    <string name="powy">xʸ</string>
-    <string name="clear">C</string>
-    <string name="parentheses">( )</string>
-    <string name="percent">%</string>
-    <string name="divide">÷</string>
-    <string name="multiply">×</string>
-    <string name="subtract">-</string>
-    <string name="add">+</string>
-    <string name="plus_minus">+/-</string>
-    <string name="equals">=</string>
-    <string name="comma">,</string>
-    <string name="num0">0</string>
-    <string name="num1">1</string>
-    <string name="num2">2</string>
-    <string name="num3">3</string>
-    <string name="num4">4</string>
-    <string name="num5">5</string>
-    <string name="num6">6</string>
-    <string name="num7">7</string>
-    <string name="num8">8</string>
-    <string name="num9">9</string>
-    <string name="arrows">↔</string>
-    <string name="history">History</string>
-    <string name="ruler">Ruler</string>
-    <string name="scientific">Scientific Mode</string>
-    <string name="backspace">Backspace</string>
+    <string name="asin">sin⁻¹</string>
+    <string name="acos">cos⁻¹</string>
+    <string name="atan">tan⁻¹</string>
+    <string name="pi" translatable="false">π</string>
+    <string name="ln" translatable="false">ln</string>
+    <string name="log" translatable="false">log</string>
+    <string name="inv" translatable="false">1/x</string>
+    <string name="e" translatable="false">e</string>
+    <string name="exp" translatable="false">eˣ</string>
+    <string name="pow2" translatable="false">x²</string>
+    <string name="powy" translatable="false">xʸ</string>
+    <string name="ten_pow" translatable="false">10ˣ</string>
+    <string name="factorial" translatable="false">n!</string>
+
+    <!-- Descrições faladas (TalkBack) das teclas de símbolo -->
+    <string name="cd_clear">clear</string>
+    <string name="cd_parentheses">parentheses</string>
+    <!-- Agrupadores (spec 09) -->
+    <string name="cd_grouping_options">choose bracket</string>
+    <string name="grouping_open_parenthesis">Open parenthesis</string>
+    <string name="grouping_open_bracket">Open square bracket</string>
+    <string name="grouping_open_brace">Open curly brace</string>
+    <plurals name="cd_missing_closings">
+        <item quantity="one">%d bracket left to close</item>
+        <item quantity="other">%d brackets left to close</item>
+    </plurals>
+    <string name="cd_percent">percent</string>
+    <string name="cd_divide">divide</string>
+    <string name="cd_multiply">multiply</string>
+    <string name="cd_subtract">minus</string>
+    <string name="cd_add">plus</string>
+    <string name="cd_plus_minus">change sign</string>
+    <string name="cd_decimal">decimal point</string>
+    <string name="cd_equals">equals</string>
+    <string name="cd_second">second function</string>
+    <string name="cd_angle_mode">angle mode: %1$s</string>
+    <string name="cd_degrees">degrees</string>
+    <string name="cd_radians">radians</string>
+    <string name="cd_sqrt">square root</string>
+    <string name="cd_abs">absolute value</string>
+    <string name="cd_sin">sine</string>
+    <string name="cd_cos">cosine</string>
+    <string name="cd_tan">tangent</string>
+    <string name="cd_asin">inverse sine</string>
+    <string name="cd_acos">inverse cosine</string>
+    <string name="cd_atan">inverse tangent</string>
+    <string name="cd_pi">pi</string>
+    <string name="cd_ln">natural logarithm</string>
+    <string name="cd_log">base 10 logarithm</string>
+    <string name="cd_inv">reciprocal</string>
+    <string name="cd_e">Euler\'s number</string>
+    <string name="cd_exp">e to the power of x</string>
+    <string name="cd_pow2">square</string>
+    <string name="cd_powy">x to the power of y</string>
+    <string name="cd_ten_pow">ten to the power of x</string>
+    <string name="cd_factorial">factorial</string>
+
+    <!-- Desfazer/refazer e fita da sessão (spec 06) -->
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="session_tape_show">Show session tape</string>
+    <string name="session_tape_hide">Hide session tape</string>
+    <string name="session_tape_entry">%1$s = %2$s</string>
+    <plurals name="session_tape_count">
+        <item quantity="one">%d calculation</item>
+        <item quantity="other">%d calculations</item>
+    </plurals>
+
+    <!-- Avisos da calculadora (Snackbar) -->
+    <string name="operation_save_error">Couldn\'t save this calculation to history</string>
+
+    <!-- Mensagens de erro do motor de expressões (ExpressionErrorMessages) -->
+    <string name="error_incomplete_expression">Incomplete expression</string>
+    <string name="error_unexpected_character">Invalid character</string>
+    <string name="error_malformed_number">Invalid number</string>
+    <string name="error_unknown_identifier">Unknown name: %1$s</string>
+    <string name="error_missing_operand">Missing number</string>
+    <string name="error_unbalanced_parentheses">Parentheses don\'t match</string>
+    <string name="error_empty_parentheses">Empty parentheses</string>
+    <string name="error_mismatched_grouping">Expected %1$s but found %2$s</string>
+    <string name="error_function_without_parenthesis">%1$s needs parentheses</string>
+    <string name="error_division_by_zero">Can\'t divide by zero</string>
+    <string name="error_domain_function">Outside the domain of %1$s</string>
+    <string name="error_domain_power_factorial">Invalid power or factorial</string>
+    <string name="error_overflow">Number too large</string>
+    <string name="error_undefined_variable">No value for %1$s</string>
+
+    <!-- Histórico (spec 07) -->
+    <string name="history_clear_error">Couldn\'t clear the history</string>
+    <string name="history_delete_error">Couldn\'t delete this calculation</string>
+    <string name="navigate_back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="history_more_options">More options</string>
+    <string name="history_clear">Clear history</string>
+    <string name="history_clear_dialog_title">Clear history?</string>
+    <string name="history_clear_dialog_text">All calculations will be deleted, including this session\'s tape. This can\'t be undone.</string>
+    <string name="history_clear_confirm">Clear</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_empty_title">No calculations yet</string>
+    <string name="history_empty_text">Calculations you finish with = show up here.</string>
+    <string name="history_continuation">Continues a previous calculation</string>
+    <string name="history_open_detail">Show details</string>
+    <string name="history_result">= %1$s</string>
+    <string name="history_deleted">Calculation deleted</string>
+    <string name="history_copy_result">Copy result</string>
+    <string name="history_result_copied">Result copied</string>
+    <string name="history_delete">Delete</string>
+    <string name="history_detail_expression">Expression</string>
+    <string name="history_detail_result">Result</string>
+    <string name="history_detail_rpn">Postfix notation (RPN)</string>
+    <string name="history_detail_angle_mode">Angle mode</string>
+    <string name="history_detail_date">Date and time</string>
+    <string name="history_angle_degrees">Degrees</string>
+    <string name="history_angle_radians">Radians</string>
+    <!-- Continuação (spec 08) -->
+    <string name="operation_not_found">Calculation not found</string>
+    <string name="continuation_banner">Continuing from %1$s = %2$s</string>
+    <string name="continuation_discard">Stop continuing</string>
+    <string name="history_continue_from_result">Continue from result</string>
+    <string name="history_edit_expression">Edit expression</string>
+    <string name="history_view_lineage">View chain</string>
+    <plurals name="history_child_count">
+        <item quantity="one">%d continuation</item>
+        <item quantity="other">%d continuations</item>
+    </plurals>
+    <!-- Tela da cadeia (spec 08) -->
+    <string name="lineage_title">Chain</string>
+    <string name="lineage_current">Current calculation</string>
+    <string name="lineage_open">Open its chain</string>
+    <string name="lineage_children">Continuations</string>
+    <string name="lineage_no_children">No continuations yet</string>
+    <string name="lineage_branch_position">Branch %1$d of %2$d</string>
+    <string name="lineage_previous_branch">Previous branch</string>
+    <string name="lineage_next_branch">Next branch</string>
+    <string name="lineage_not_found">This calculation no longer exists</string>
+    <!-- Gráficos (spec 11) -->
+    <string name="graph_function_limit">You can plot up to 6 functions</string>
+    <string name="graph_function_label" translatable="false">f%1$s</string>
+    <string name="graph_trace_x" translatable="false">x = %1$s</string>
+    <string name="graph_trace_value" translatable="false">%1$s = %2$s</string>
+    <string name="cd_function_equals">function %1$s equals %2$s</string>
+    <string name="graph_trace_undefined">undefined</string>
+    <string name="graph_title">Graphs</string>
+    <string name="graph_add_function">Add function</string>
+    <string name="graph_function_hint">e.g. x^2</string>
+    <string name="graph_function_name">function %1$d</string>
+    <string name="graph_no_functions">Add a function to see its graph</string>
+    <string name="cd_show_function">Show function %1$d</string>
+    <string name="cd_hide_function">Hide function %1$d</string>
+    <string name="cd_remove_function">Remove function %1$d</string>
+    <string name="cd_zoom_in">Zoom in</string>
+    <string name="cd_zoom_out">Zoom out</string>
+    <string name="cd_fit">Back to the standard view</string>
+    <string name="cd_power">power</string>
+    <string name="cd_close_parenthesis">close parenthesis</string>
+    <plurals name="cd_graph_summary">
+        <item quantity="one">Graph with %1$d function: %2$s. x from %3$s to %4$s, y from %5$s to %6$s</item>
+        <item quantity="other">Graph with %1$d functions: %2$s. x from %3$s to %4$s, y from %5$s to %6$s</item>
+    </plurals>
+    <string name="cd_graph_empty">Graph with no functions. x from %1$s to %2$s, y from %3$s to %4$s</string>
+    <string name="cd_pan_left">Move left</string>
+    <string name="cd_pan_right">Move right</string>
+    <string name="cd_pan_up">Move up</string>
+    <string name="cd_pan_down">Move down</string>
+    <!-- Análise de funções (spec 12) -->
+    <string name="graph_analyze">Analyze</string>
+    <string name="graph_more_options">More graph options</string>
+    <string name="graph_points">Points</string>
+    <plurals name="cd_graph_points">
+        <item quantity="one">%1$d notable point. Show the list</item>
+        <item quantity="other">%1$d notable points. Show the list</item>
+    </plurals>
+    <string name="graph_points_title">Notable points</string>
+    <string name="graph_points_empty">No notable points in the visible range</string>
+    <string name="graph_points_truncated">Too many points; zoom in to see all</string>
+    <string name="graph_points_intersections">Intersections</string>
+    <string name="graph_point_root">Root</string>
+    <string name="graph_point_maximum">Maximum</string>
+    <string name="graph_point_minimum">Minimum</string>
+    <string name="graph_point_intersection">Intersection</string>
+    <string name="graph_point_intersection_label" translatable="false">%1$s ∩ %2$s</string>
+    <string name="graph_point_coordinates">(%1$s, %2$s)</string>
+    <string name="graph_point_and">%1$s and %2$s</string>
+    <string name="cd_graph_point">%1$s of %2$s: x equals %3$s, y equals %4$s</string>
+    <string name="graph_point_copy">Copy</string>
+    <string name="graph_point_copied">Point copied</string>
+    <string name="cd_close_point">Close point details</string>
+    <string name="graph_value_table">Table of values</string>
+    <string name="graph_table_start">Start</string>
+    <string name="graph_table_step">Step</string>
+    <string name="graph_table_invalid_start">Enter a number</string>
+    <string name="graph_table_invalid_step">Step must be a number greater than 0</string>
+    <string name="graph_table_no_functions">Plot a function to see its values</string>
+    <plurals name="graph_table_truncated">
+        <item quantity="one">Showing the first %1$d row</item>
+        <item quantity="other">Showing the first %1$d rows</item>
+    </plurals>
+    <string name="cd_table_row">x equals %1$s: %2$s</string>
+    <string name="graph_clear">Clear graphs</string>
+    <string name="graph_clear_dialog_title">Clear graphs?</string>
+    <string name="graph_clear_dialog_text">All functions will be removed, including the saved ones. This can\'t be undone.</string>
+    <string name="graph_clear_confirm">Clear</string>
+    <!-- Tema claro e escuro (spec 13): o alternador fala "Dark theme, on". -->
+    <string name="theme_dark">Dark theme</string>
+    <string name="theme_on">On</string>
+    <string name="theme_off">Off</string>
+    <string name="theme_toggle_action">switch theme</string>
 </resources>

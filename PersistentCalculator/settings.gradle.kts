@@ -1,4 +1,6 @@
 pluginManagement {
+    // Convention plugins de qualidade (detekt, ktlint, lint, cobertura). Ver docs/build-logic.md.
+    includeBuild("build-logic")
     repositories {
         google {
             content {

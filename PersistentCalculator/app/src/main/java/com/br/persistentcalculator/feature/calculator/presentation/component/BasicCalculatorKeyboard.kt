@@ -1,0 +1,196 @@
+package com.br.persistentcalculator.feature.calculator.presentation.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.br.persistentcalculator.R
+import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
+import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
+import com.br.persistentcalculator.core.expression.model.BinaryOperator
+import com.br.persistentcalculator.core.ui.SemanticsTags
+import com.br.persistentcalculator.core.ui.format.NumberFormatter
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.EditEvent
+import com.br.persistentcalculator.feature.calculator.presentation.event.CalculatorUiEvent.InputEvent
+
+private val DigitFont = 28.sp
+private val OperatorFont = 32.sp
+private val SignFont = 24.sp
+
+/** Teclado básico 4 × 5. Cada tecla vira um [CalculatorUiEvent]; as linhas dividem a altura disponível. */
+@Composable
+fun BasicCalculatorKeyboard(onEvent: (CalculatorUiEvent) -> Unit, modifier: Modifier = Modifier, buttonSpacing: Dp = 16.dp) {
+    val locale = LocalConfiguration.current.locales[0]
+    val decimalSeparator = remember(locale) { NumberFormatter(locale).decimalSeparator.toString() }
+    val operator = { value: BinaryOperator -> InputEvent.OperatorPressed(value) }
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(buttonSpacing)) {
+        KeyRow(buttonSpacing) {
+            Key(
+                stringResource(R.string.clear),
+                SemanticsTags.KEY_CLEAR,
+                EditEvent.ClearPressed,
+                onEvent,
+                stringResource(R.string.cd_clear),
+                CalculatorTheme.colors.error,
+            )
+            GroupingKey(onEvent, Modifier.fillMaxHeight())
+            Key(
+                stringResource(R.string.percent),
+                SemanticsTags.KEY_PERCENT,
+                InputEvent.PercentPressed,
+                onEvent,
+                stringResource(R.string.cd_percent),
+                CalculatorTheme.colors.accent,
+            )
+            Key(
+                stringResource(R.string.divide),
+                SemanticsTags.KEY_DIVIDE,
+                operator(BinaryOperator.DIVIDE),
+                onEvent,
+                stringResource(R.string.cd_divide),
+                CalculatorTheme.colors.accent,
+                OperatorFont,
+            )
+        }
+        KeyRow(buttonSpacing) {
+            DigitKey(7, onEvent)
+            DigitKey(8, onEvent)
+            DigitKey(9, onEvent)
+            Key(
+                stringResource(R.string.multiply),
+                SemanticsTags.KEY_MULTIPLY,
+                operator(BinaryOperator.MULTIPLY),
+                onEvent,
+                stringResource(R.string.cd_multiply),
+                CalculatorTheme.colors.accent,
+                OperatorFont,
+            )
+        }
+        KeyRow(buttonSpacing) {
+            DigitKey(4, onEvent)
+            DigitKey(5, onEvent)
+            DigitKey(6, onEvent)
+            Key(
+                stringResource(R.string.subtract),
+                SemanticsTags.KEY_MINUS,
+                operator(BinaryOperator.SUBTRACT),
+                onEvent,
+                stringResource(R.string.cd_subtract),
+                CalculatorTheme.colors.accent,
+                OperatorFont,
+            )
+        }
+        KeyRow(buttonSpacing) {
+            DigitKey(1, onEvent)
+            DigitKey(2, onEvent)
+            DigitKey(3, onEvent)
+            Key(
+                stringResource(R.string.add),
+                SemanticsTags.KEY_PLUS,
+                operator(BinaryOperator.ADD),
+                onEvent,
+                stringResource(R.string.cd_add),
+                CalculatorTheme.colors.accent,
+                OperatorFont,
+            )
+        }
+        KeyRow(buttonSpacing) {
+            Key(
+                stringResource(R.string.plus_minus),
+                SemanticsTags.KEY_TOGGLE_SIGN,
+                InputEvent.ToggleSignPressed,
+                onEvent,
+                stringResource(R.string.cd_plus_minus),
+                fontSize = SignFont,
+            )
+            DigitKey(0, onEvent)
+            Key(decimalSeparator, SemanticsTags.KEY_DECIMAL, InputEvent.DecimalPointPressed, onEvent, stringResource(R.string.cd_decimal))
+            Key(
+                stringResource(R.string.equals),
+                SemanticsTags.KEY_EQUALS,
+                CalculatorUiEvent.EqualsPressed,
+                onEvent,
+                stringResource(R.string.cd_equals),
+                textColor = CalculatorTheme.colors.onAccent,
+                fontSize = OperatorFont,
+                background = CalculatorTheme.colors.accent,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.DigitKey(value: Int, onEvent: (CalculatorUiEvent) -> Unit) {
+    val labels = listOf(
+        R.string.num0, R.string.num1, R.string.num2, R.string.num3, R.string.num4,
+        R.string.num5, R.string.num6, R.string.num7, R.string.num8, R.string.num9,
+    )
+    Key(stringResource(labels[value]), SemanticsTags.KEY_DIGIT_PREFIX + value, InputEvent.DigitPressed(value), onEvent)
+}
+
+@Composable
+private fun RowScope.Key(
+    text: String,
+    testTag: String,
+    event: CalculatorUiEvent,
+    onEvent: (CalculatorUiEvent) -> Unit,
+    contentDescription: String? = null,
+    textColor: Color = CalculatorTheme.colors.content,
+    fontSize: TextUnit = DigitFont,
+    background: Color = CalculatorTheme.colors.keySurface,
+) {
+    KeyboardKey(
+        text = text,
+        testTag = testTag,
+        onClick = { onEvent(event) },
+        contentDescription = contentDescription,
+        textColor = textColor,
+        fontSize = fontSize,
+        background = background,
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun BasicCalculatorKeyboardPreview() {
+    PersistentCalculatorTheme {
+        BasicCalculatorKeyboard(
+            onEvent = {},
+            modifier = Modifier
+                .background(CalculatorTheme.colors.background)
+                .padding(16.dp)
+                .height(480.dp),
+        )
+    }
+}
+
+@Preview(locale = "pt-rBR")
+@Composable
+private fun BasicCalculatorKeyboardPortuguesePreview() {
+    PersistentCalculatorTheme {
+        BasicCalculatorKeyboard(
+            onEvent = {},
+            modifier = Modifier
+                .background(CalculatorTheme.colors.background)
+                .padding(16.dp)
+                .height(480.dp),
+        )
+    }
+}

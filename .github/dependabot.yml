@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    # Cobre gradle/libs.versions.toml (também lido pelo build-logic) e o wrapper.
+    directory: /PersistentCalculator
+    # PRs na epic (não disparam CI); verificar localmente com o pre-push antes do merge.
+    target-branch: epic/calculadora-final
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      kotlin:
+        patterns: ["org.jetbrains.kotlin*", "org.jetbrains.kotlinx*", "com.google.devtools.ksp*"]
+      androidx:
+        patterns: ["androidx.*", "com.android.*"]
+      quality:
+        patterns: ["dev.detekt*", "com.pinterest*", "org.jlleitschuh*", "io.nlopez*", "org.jacoco*"]
+      test:
+        patterns: ["junit*", "io.mockk*", "org.robolectric*", "io.insert-koin*test*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: epic/calculadora-final
+    schedule:
+      interval: weekly

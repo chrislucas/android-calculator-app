@@ -1,62 +1,64 @@
-# https://detekt.dev/docs/1.23.8/rules/formatting
+# Configuração do detekt 2.x (dev.detekt). Só as diferenças em relação ao padrão
+# (buildUponDefaultConfig = true no convention plugin). Ver docs/build-logic.md.
+# Regras de estilo/formatação ficam com o ktlint (.editorconfig): aqui ficam desligadas.
+
 config:
   validation: true
   warningsAsErrors: false
-  excludes: ''
-
-# how to configure detekt to autofix
-formatting:
-  active: true
-  autoCorrect: true # This property is deprecated in newer versions and should be set via Gradle/CLI
-  MaximumLineLength:
-    active: true
-    autoCorrect: true
-  FinalNewline:
-    active: true
-    autoCorrect: true
-
-style:
-  MagicNumber:
-    # Allows numbers in property declarations, useful for colors/dimensions
-    ignorePropertyDeclaration: true
-    active: false # Disable a specific rule
-  UnusedPrivateMember:
-    # Ignores unused private members annotated with @Preview
-    ignoreAnnotated: ['Preview']
-
-# configure ktlint and detekt android compose project
-build:
-  maxIssues: 100 # Fail the build if any issues are found
-  weights:
-  # complexity: 2
-  # LongParameterList: 1
-  # style: 1
-  # comments: 1
-  # ...
-
-complexity:
-  TooManyFunctions:
-    thresholdInFiles: 20
-    ignoreAnnotatedFunctions: ['Preview']
-  LongParameterList:
-    # Increase the threshold for parameter count, common in Composable functions
-    functionThreshold: 15
-  CyclomaticComplexMethod:
-    threshold: 1
-    ignoreNestingFunctions: true
-
-naming:
-  FunctionNaming:
-    # Allows PascalCase for functions annotated with @Composable
-    ignoreAnnotated: [ 'Composable' ]
 
 console-reports:
   active: true
   exclude:
-    #  - 'ProjectStatisticsReport'
-    #  - 'ComplexityReport'
-    #  - 'NotificationReport'
-    #  - 'FindingsReport'
-    #  - 'FileBasedFindingsReport'
     - 'LiteFindingsReport'
 
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 15
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    active: true
+    allowedLines: 80
+    ignoreAnnotated: ['Composable', 'Preview', 'PreviewLightDark']
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 10
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: true
+    ignoreAnnotatedFunctions: ['Preview', 'PreviewLightDark']
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: true
+    # Só em fronteiras, com o nome deixando a intenção explícita.
+    allowedExceptionNameRegex: '_|(ignore|expected|boundary).*'
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    active: true
+    # Cores e dimensões do design system em PascalCase (ex.: ButtonBackground).
+    constantPattern: '[A-Z][A-Za-z0-9]*'
+
+style:
+  # Num app de matemática, número solto em regra é sinal de constante sem nome.
+  MagicNumber:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/designsystem/**', '**/*.kts']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotated: ['Preview', 'PreviewLightDark', 'Composable']
+  UnusedPrivateFunction:
+    active: true
+    ignoreAnnotated: ['Preview', 'PreviewLightDark']
+  # Cobertas pelo ktlint.
+  WildcardImport:
+    active: false
+  NewLineAtEndOfFile:
+    active: false
+  MaxLineLength:
+    active: false

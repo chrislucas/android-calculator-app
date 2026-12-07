@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Pre-push do PersistentCalculator: roda LOCALMENTE a mesma verificação da CI, que só roda no PR para a main.
+#   1. ktlintFormat corrige o estilo; se mudou algum arquivo, o push para e pede o commit da correção.
+#   2. qualityCheck (ktlint, detekt, lintDebug) + testDebugUnitTest + jacocoDebugCoverageVerification (relatório +
+#      mínimos de cobertura) + :app:assembleDebug.
+# Sai na hora se os commits enviados não mexem em código/build (só .md, .kiro/, docs/).
+# Ativar: PersistentCalculator/scripts/setup-git-hooks.sh. Não use --no-verify: a CI não roda nos PRs das specs.
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+project_dir="$repo_root/PersistentCalculator"
+zero="0000000000000000000000000000000000000000"
+
+# Arquivos de PersistentCalculator/ alterados pelos commits que este push envia.
+changed=""
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # remoção de branch
+  if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    files="$(git diff --name-only "$remote_sha" "$local_sha" -- PersistentCalculator)"
+  else
+    # Branch nova (ou histórico reescrito): commits que nenhum remoto conhece ainda.
+    files="$(git log --name-only --format= "$local_sha" --not --remotes -- PersistentCalculator)"
+  fi
+  changed+="$files"$'\n'
+done
+
+relevant="$(printf '%s' "$changed" | grep -v '^$' | grep -vE '\.md$|^PersistentCalculator/(\.kiro|docs)/' | sort -u || true)"
+if [ -z "$relevant" ]; then
+  echo "pre-push: nenhum código/build alterado; verificação pulada."
+  exit 0
+fi
+
+if [ -n "$(git -C "$repo_root" status --porcelain -- PersistentCalculator)" ]; then
+  echo "pre-push: há mudanças não commitadas em PersistentCalculator/; a verificação rodaria em código" >&2
+  echo "diferente do que vai ser enviado. Faça commit ou stash e rode o push de novo." >&2
+  git -C "$repo_root" status --short -- PersistentCalculator >&2
+  exit 1
+fi
+
+cd "$project_dir"
+
+echo "pre-push: ktlintFormat..."
+./gradlew --quiet ktlintFormat
+if [ -n "$(git status --porcelain -- .)" ]; then
+  echo "pre-push: o ktlintFormat corrigiu estes arquivos:" >&2
+  git status --short -- . >&2
+  echo "Revise, faça commit (ex.: git commit -am 'style: ktlintFormat') e rode o push de novo." >&2
+  exit 1
+fi
+
+echo "pre-push: qualityCheck, testes, cobertura e build (o mesmo que a CI)..."
+if ! ./gradlew --quiet qualityCheck testDebugUnitTest jacocoDebugCoverageVerification :app:assembleDebug; then
+  echo "pre-push: verificação falhou (veja acima). Corrija antes de enviar; relatórios em app/build/reports/." >&2
+  exit 1
+fi
+echo "pre-push: verificação verde."
