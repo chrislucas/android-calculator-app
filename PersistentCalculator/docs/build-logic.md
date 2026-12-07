@@ -62,7 +62,7 @@ Não há baseline: a spec 01 apagou os stubs que o motivavam e removeu `config/d
 PersistentCalculator/scripts/setup-git-hooks.sh   # git config core.hooksPath PersistentCalculator/.githooks
 ```
 
-Como a CI só roda no PR da `epic/calculadora-final` para a `main` (ver abaixo), **os hooks são a verificação dos PRs das specs**. Não use `--no-verify`.
+Como a CI só roda em PR para a `main` (ver abaixo), **os hooks são a verificação de todo PR que mira outra branch**, como foram os das specs. Não use `--no-verify`.
 
 **`.githooks/pre-commit`**: verificação rápida a cada commit.
 - Se nenhum `.kt`/`.kts` de `PersistentCalculator/` estiver staged, sai na hora, sem chamar o Gradle.
@@ -78,12 +78,12 @@ Como a CI só roda no PR da `epic/calculadora-final` para a `main` (ver abaixo),
 
 ## Branches, CI e Dependabot
 
-- **Branches:** cada spec sai de `epic/calculadora-final` e abre PR **contra ela**. A `main` recebe só o PR final da epic.
+- **Branches:** na construção do app, cada spec saiu de `epic/calculadora-final` e abriu PR **contra ela**; a epic entrou na `main` pelos PRs #16 e #21.
 - **CI:** `.github/workflows/ci-validation.yml`, na raiz do repositório git, roda **só** em PR para a `main` e manualmente (`workflow_dispatch`). É um projeto de estudo, então a ideia é economizar CI.
   - Job `quality`: `qualityCheck`.
   - Job `build`: `testDebugUnitTest jacocoDebugCoverageVerification :app:assembleDebug`.
   - Os dois usam JDK 21 e `gradle/actions/setup-gradle`, e publicam os relatórios como artefato mesmo em falha.
-- **Dependabot:** `.github/dependabot.yml` faz atualização semanal do catálogo, do wrapper e das actions, com grupos `kotlin`, `androidx`, `quality` e `test`. Os PRs vão para a epic (`target-branch`), então não disparam CI: verifique localmente antes do merge. O Dependabot só lê esse arquivo quando ele estiver na branch padrão (`main`).
+- **Dependabot:** `.github/dependabot.yml` faz atualização semanal do catálogo, do wrapper e das actions, com grupos `kotlin`, `androidx`, `quality` e `test`. Sem `target-branch`, os PRs vão para a branch padrão (`main`) e passam pela CI. Até o PR #18 eles iam para a epic e entravam sem CI; foi assim que o Compose BOM 2026.12 quebrou o build da epic (corrigido no PR #20). O Dependabot só lê esse arquivo quando ele estiver na branch padrão.
 
 ## Adicionar um módulo novo
 
