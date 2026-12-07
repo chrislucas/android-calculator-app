@@ -26,6 +26,7 @@ Resolvido antes da spec 00: o trabalho sem commit da estrutura inicial foi decid
 | 14 | `12-analise-funcoes` | 11, 05, 04, 13 | Marca raízes/extremos/interseções e persiste as funções num banco próprio da feature (usa a convention Room da 05) | Análise completa |
 | 15 | `14-modularizacao` | 00–13 | A 15 precisa medir no aparelho com o Microbenchmark, que exige módulos de biblioteca; refatoração pura, isolada num PR próprio | Três módulos; 909 testes iguais |
 | 16 | `15-benchmarks-desempenho` | 14 | Mede tudo o que as specs anteriores construíram; precisa de aparelho físico para as tasks 13 e 14 | Linha de base, metas, Baseline Profile e achados em `docs/tecnico/05-desempenho.md` |
+| 17 | `16-autocompletar-graficos` | 14, PR #26 | A regra nova nasce no módulo `:feature:graph:domain` da 14; usa as grafias `sen`/`tg` e os textos dos chips do PR #26. Pode rodar em paralelo à 15 | Sugestões de funções e constantes ao digitar no campo do gráfico |
 
 **Critérios usados, em ordem de peso:** (1) dependência de código; (2) risco técnico cedo (motor de expressões e combinação AGP 9 + KSP + Room); (3) feedback vertical rápido; (4) conflito de arquivos (specs que editam o mesmo ViewModel ficam em sequência).
 
@@ -46,7 +47,8 @@ Resolvido antes da spec 00: o trabalho sem commit da estrutura inicial foi decid
                 │       └─► 09 (depois da 06)      │
                 └─► 10 ─► 11 ─► 13 ─► 12 ◄─────────┘
                                        │
-                         (00–13) ─► 14 ─► 15
+                         (00–13) ─► 14 ─┬─► 15
+                                        └─► 16 (com o PR #26)
 ```
 
 A 13 também depende de todas as telas existentes (03–09), que ela migra para os tokens de cor, e do `core.datastore` (04).
@@ -101,7 +103,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | H | 13 (sozinha) | 11 mergeada e nenhuma outra spec de UI aberta (migra todas as telas) |
 | I | 12 | 13 mergeada |
 | J | 14 (sozinha) | 00–13 mergeadas na `main`; move arquivos de quase todos os pacotes de domínio, então nenhuma outra spec aberta |
-| K | 15 | 14 mergeada; aparelho físico disponível para as tasks 13 e 14 |
+| K | 15 ∥ 16 | 14 mergeada; aparelho físico disponível para as tasks 13 e 14 (15); PR #26 mergeado (16). Arquivos disjuntos: a 15 mexe em `benchmark/` e no `build-logic`, a 16 no campo de função do gráfico |
 
 **Nunca em paralelo:** specs da mesma corrente (§2). Os pontos de agregação (`AppNavHost`, `SemanticsTags`, os dois `strings.xml`, `libs.versions.toml`, `CalculatorDatabase`) dão conflito trivial: manter os dois lados. Mudança de schema no `CalculatorDatabase` (07/08 só acrescentam consultas, não tabelas) exige migração numerada e teste com `MigrationTestHelper`; se duas specs paralelas criarem migração, a segunda a entrar renumera.
 
@@ -118,6 +120,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | 13 | Foto da tela (`GraphicsLayer.toImageBitmap`) em Robolectric e no aparelho; migração de ~170 usos de cor sem mudar a aparência escura | Semântica de progresso para testar sem pixels e troca sem animação se a foto falhar; paleta escura com os hex atuais e testes de tela intocados; M5 com capturas |
 | 14 | AGP 9 (Kotlin embutido) + `org.jetbrains.kotlin.jvm` em módulo JVM; schema do Room ao mudar de módulo | Módulo vazio validado antes de mover código; `identityHash` conferido e teste de atualização por cima no emulador |
 | 15 | Benchmark 1.5 × AGP 9.5; números ruidosos sem root; seções assíncronas no `TraceSectionMetric` | Módulos vazios validados na task 1; critérios de validade V1–V6 e duas rodadas; `--dry-run` no emulador antes do aparelho (design §11) |
+| 16 | Sugestões disputando a altura com o teclado do sistema em telas baixas | Sugestões no lugar dos chips, sem popup (design D1, D4); conferido com fonte 200% e em paisagem |
 | 12 | Custo da análise numérica e dois bancos Room no app | Análise só com o viewport parado (300 ms) e teto de 50 pontos; banco da feature isolado (`graph.db`) com schema exportado |
 
 ## 6. Status de execução (atualizar ao concluir cada spec)
@@ -140,6 +143,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | 13 | mergeada | 2026-12-06 | `feat/13-tema-claro-escuro` / PR #13 | `CalculatorColors` por papel em `CalculatorTheme.colors` (CompositionLocal liberado no `.editorconfig`), `colorScheme` derivado, sem cor dinâmica; `Color.kt` apagado e busca de cor fixa vazia. Paleta escura com os hex de antes, mas o rótulo do `=` passa a preto (`onAccent`: branco no roxo dava 2,3:1). Revelação por **foto do tema antigo** recortada fora do círculo (`GraphicsLayer` + `ClipOp.Difference`), sem compor o app duas vezes; no Robolectric a foto exige `@GraphicsMode(NATIVE)` e captura falsa (a real falha e o app troca sem animação). Escolha da sessão no `SavedStateHandle`, gravações em fila. Barra com 7 botões em 360 dp: grupo da esquerda sem espaço e a barra avança 8 dp sobre o padding da tela de cada lado. `PreviewLightDark` nas listas de ignorados do detekt. M5 no AVD com GPU do host: 3,8% de jank, p99 25 ms (2 quadros lentos por troca, no início); capturas em `docs/tema-claro-escuro.md`. Gráfico sem botão de tema (R3.1): conferido nos dois temas |
 | 14 | pendente | — | `refactor/14-modularizacao` | — |
 | 15 | pendente | — | `feat/15-benchmarks-desempenho` | — |
+| 16 | pendente | — | `feat/16-autocompletar-graficos` | — |
 
 ### Como manter este documento
 1. Ao final de cada spec, atualizar a linha em §6: status (`pendente` → `em andamento` → `concluída` → `mergeada`), data, branch/PR e desvios.
@@ -150,6 +154,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-07 | Spec 16 (autocompletar no campo do gráfico) criada, passo 17, onda K junto da 15 | Pedido do autor. Decisões: spec enxuta; a notação `sen`/`tg` e os textos fixos da UI foram resolvidos antes num PR de fix (#26), sem spec |
 | 2026-12-07 | Specs 14 (modularização) e 15 (benchmarks) criadas, passos 15 e 16, ondas J e K; PRs contra a `main`. §0 atualizado (estado de partida resolvido) | Pedido do autor: medir o desempenho e achar gargalos. Decisões: aparelho físico, módulos extraídos numa spec separada, Baseline Profile embarcado, CI só compila, linha de base com metas sem gate |
 | 2026-12-07 | Branch `fix/problemas-encontrados` (PR na epic): build com o Compose BOM 2026.12 (`compileSdkMinor` 1, `rememberFullSheetState`, regras de teste `v2`); teclas no retrato com o painel aberto (`PortraitKeyLayout`, fita recolhida abaixo de 888,5 dp em vez de 600 dp, rótulos com `autoSize`); degrau menor que a tela sem reta vertical e orçamento de pontos por coluna no `FunctionSampler`; seção áurea com `NaN` à direita; análise obsoleta para no próximo buscador; comentários corrigidos | O PR #18 do Dependabot entrou na epic sem CI e quebrou o build. Os outros achados vieram das capturas do README (teclas cortadas no AVD de 411 × 891 dp) e da documentação técnica (`docs/tecnico`, PR #17) |
 | 2026-12-06 | Spec 13 (tema claro e escuro) criada e posta antes da 12 (passo 13; a 12 vira o passo 14, ondas H e I) | Pedido do autor: escolha persistida em DataStore e revelação circular; antes da 12 para a análise já nascer com os tokens de cor |
