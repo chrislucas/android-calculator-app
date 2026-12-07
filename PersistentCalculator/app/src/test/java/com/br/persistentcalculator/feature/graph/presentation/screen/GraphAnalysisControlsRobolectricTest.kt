@@ -151,4 +151,29 @@ class GraphAnalysisControlsRobolectricTest {
 
         composeRule.onNodeWithTag(SemanticsTags.GRAPH_TABLE_TRUNCATED).assertTextEquals("Showing the first 200 rows")
     }
+
+    private fun assertBarAndTableAreShown() {
+        listOf(SemanticsTags.GRAPH_ANALYZE, SemanticsTags.GRAPH_ANGLE_MODE, SemanticsTags.GRAPH_MENU).forEach {
+            composeRule.onNodeWithTag(it).assertIsDisplayed()
+        }
+        listOf(SemanticsTags.GRAPH_TABLE_START, SemanticsTags.GRAPH_TABLE_STEP, SemanticsTags.GRAPH_TABLE_ROW_PREFIX + 0).forEach {
+            composeRule.onNodeWithTag(it).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp", fontScale = 2.0f)
+    fun `given font at 200 percent on a narrow phone when the table is open then the bar and the table fit`() {
+        setContent(state(isAnalysisEnabled = true, table = table()))
+
+        assertBarAndTableAreShown()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `given landscape when the table is open then the bar and the table fit`() {
+        setContent(state(isAnalysisEnabled = true, table = table()))
+
+        assertBarAndTableAreShown()
+    }
 }

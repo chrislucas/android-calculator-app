@@ -223,6 +223,32 @@ class CriticalPointMarkersRobolectricTest {
         composeRule.onNodeWithTag(SemanticsTags.GRAPH_POINTS_EMPTY).assertIsDisplayed()
     }
 
+    private fun assertPointsButtonAndCardAreShown() {
+        listOf(
+            SemanticsTags.GRAPH_POINTS_BUTTON,
+            SemanticsTags.GRAPH_POINT_CARD,
+            SemanticsTags.GRAPH_POINT_COPY,
+            SemanticsTags.GRAPH_POINT_CLOSE,
+        )
+            .forEach { composeRule.onNodeWithTag(it).assertIsDisplayed() }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h780dp", fontScale = 2.0f)
+    fun `given font at 200 percent on a narrow phone when a point is selected then the points button and the card fit`() {
+        setContent(state(selected = intersection))
+
+        assertPointsButtonAndCardAreShown()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `given landscape when a point is selected then the points button and the card fit`() {
+        setContent(state(selected = intersection))
+
+        assertPointsButtonAndCardAreShown()
+    }
+
     private companion object {
         const val DOUBLE_TAP_WAIT_MILLIS = 500L
         const val MARKER_ANIMATION_MILLIS = 400L
