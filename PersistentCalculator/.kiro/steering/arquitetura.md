@@ -27,8 +27,8 @@ inclusion: always
 |---|---|---|
 | UI | Jetpack Compose + Material 3 | Tema próprio (`PersistentCalculatorTheme`) claro e escuro, cores por papel em `CalculatorTheme.colors` (spec 13), edge-to-edge |
 | DI | **Koin** (BOM `koin-bom`: `koin-android`, `koin-androidx-compose`, `koin-test`, `koin-test-junit4`) | Decisão do autor. Sem KSP para DI. **Nunca** Hilt/Dagger |
-| Banco | **Room** (+ KSP), schema exportado, sem migração destrutiva | Spec 05 |
-| Preferências | **DataStore Preferences** | Modo de ângulo, painel científico (spec 04) |
+| Banco | **Room** (+ KSP), schema exportado, sem migração destrutiva | Spec 05. **Um banco por dono**: `CalculatorDatabase` (`core.database`) para dados compartilhados entre features; dados de uma feature só ficam num banco **da própria feature** (`graph.db` em `feature.graph.data.local`, spec 12), porque `core` não importa `feature` e a feature continua extraível para um módulo sem migração no banco das operações |
+| Preferências | **DataStore Preferences** | Um só arquivo (`core.datastore`); chaves com o prefixo do dono: `calculator_` (spec 04), `theme_` (spec 13), `graph_` (viewport, modo de ângulo e **Analisar**, spec 12) |
 | Assíncrono | Kotlin Coroutines + Flow | Dispatchers injetados por qualificador |
 | Navegação | **Navigation Compose** com rotas tipadas (`@Serializable`) | Como na imagem |
 | Números | `java.math.BigDecimal` (calculadora) e `Double` (gráficos) | Ver §6 |
@@ -253,7 +253,7 @@ Todo `@Composable` que emite UI tem `@Preview` **privada** no mesmo arquivo, cha
 - Tabelas de casos no motor de expressões: testes parametrizados (`@RunWith(Parameterized::class)`) ou listas de pares entrada → saída esperada.
 - Room: banco em memória sob Robolectric; `Flow` do Room coletado em `backgroundScope` com `Channel` (a invalidação roda em thread do Room).
 - Telas: Compose UI Test + Robolectric (`isIncludeAndroidResources = true`), asserções por `testTag`; tela alta: `@Config(qualifiers = "w411dp-h891dp")`. Testes com Activity real **esperam** (`waitUntil`) antes da primeira asserção.
-- Koin em teste: `KoinModulesVerificationTest` verifica **todo** módulo (`module.verify(extraTypes = …)`; `checkModules` está deprecado no Koin 4). O Robolectric cria uma `Application` nova por teste e o `GlobalContext` do Koin é estático (`startKoin` duas vezes lança `KoinApplicationAlreadyStartedException`): os testes usam `TestPersistentCalculatorApp` (via `robolectric.properties`), que faz `stopKoin()` antes de `startKoin`, para que `single`s com Room/DataStore apontem para o `Context` do teste atual (lição do AndroidEventScheduler). Trocar dependência em teste: `loadKoinModules(module { … })` com o override, ou `koinApplication { }` isolado; banco em memória por um módulo de teste que sobrescreve o `single<CalculatorDatabase>`.
+- Koin em teste: `KoinModulesVerificationTest` verifica **todo** módulo (`module.verify(extraTypes = …)`; `checkModules` está deprecado no Koin 4). O Robolectric cria uma `Application` nova por teste e o `GlobalContext` do Koin é estático (`startKoin` duas vezes lança `KoinApplicationAlreadyStartedException`): os testes usam `TestPersistentCalculatorApp` (via `robolectric.properties`), que faz `stopKoin()` antes de `startKoin`, para que `single`s com Room/DataStore apontem para o `Context` do teste atual (lição do AndroidEventScheduler). Trocar dependência em teste: `loadKoinModules(module { … })` com o override, ou `koinApplication { }` isolado; banco em memória por um módulo de teste que sobrescreve o `single<CalculatorDatabase>`. Ponta a ponta que precisa do banco **em arquivo** (reabrir o app) usa o `Room.databaseBuilder` do próprio app: o diretório de dados do Robolectric é temporário e novo a cada teste. Esperas com `delay` na main (validação, análise, gravação) só andam com o relógio do looper: avance com `shadowOf(Looper.getMainLooper()).idleFor(…)` dentro do `waitUntil` (spec 12).
 
 ## 8. Erros simples proibidos
 
