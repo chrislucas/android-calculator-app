@@ -106,7 +106,7 @@ O [design](./design.md) explica em detalhe como cada benchmark funciona, o que m
 4. O efeito do R8 (`release` hoje sem minificação) SHALL ser medido como **experimento**. Ligar o R8 no `release` fica como proposta, não como mudança desta spec.
 
 ### R6 — Protocolo de medição (design §3)
-1. O aparelho de referência SHALL ser físico, com Android 13 ou mais novo (API 33+). Abaixo disso, o Baseline Profile exige root, e o atraso de quadro (`frameOverrunMs`) exige API 31+. Modelo, SoC, RAM, versão do Android e taxa de atualização da tela SHALL ser registrados.
+1. O aparelho de referência SHALL ser físico, com Android 13 ou mais novo (API 33+). Abaixo disso, o Baseline Profile exige root, e o atraso de quadro (`frameOverrunMs`) exige API 31+. Modelo, SoC, RAM, versão do Android e taxa de atualização da tela SHALL ser registrados. **Aparelho escolhido pelo autor: Samsung Galaxy Tab S9** (design §3.1).
 2. Um script SHALL:
    - conferir o aparelho, recusando emulador fora do modo de verificação;
    - registrar o ambiente;

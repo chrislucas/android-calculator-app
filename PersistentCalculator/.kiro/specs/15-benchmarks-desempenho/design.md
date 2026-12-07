@@ -214,9 +214,17 @@ class GraphGestureBenchmark {
 
 ### 3.1 Aparelho de referência
 
-O aparelho de referência é um celular físico com **Android 13+ (API 33+)**:
+O aparelho de referência é físico, com **Android 13+ (API 33+)**:
 - a API 31+ é exigida pelo `frameOverrunMs`;
 - a API 33+ permite gerar o Baseline Profile sem root.
+
+**Aparelho escolhido pelo autor: Samsung Galaxy Tab S9**, um tablet:
+- **Hardware:** Snapdragon 8 Gen 2 e tela de 11" com 2560 × 1600 a até 120 Hz. Saiu de fábrica com Android 13.
+- **Ficha:** a ficha abaixo confirma o modelo exato, a RAM e a versão atual do Android.
+- **Root:** sem root, o `lockClocks` não existe, e o ruído é tratado pelos critérios de validade (§3.4).
+- **Taxa de atualização:** fixa em **60 Hz** durante as medições, em Configurações › Tela › Suavidade de movimento › **Padrão**. Com a taxa adaptativa (até 120 Hz), o intervalo de quadro muda durante o gesto, e a taxa de *jank* não seria comparável entre rodadas nem com o M4 (60 Hz). Uma rodada extra a 120 Hz pode ser feita como diagnóstico, registrada à parte.
+- **Orientação:** a natural do tablet é paisagem, como o AVD do M4 (2560 × 1600); as medições rodam em paisagem travada. A largura W = 2560 dos micro de amostragem (§5.2) é a deste aparelho.
+- **Limitação:** é um aparelho topo de linha. Um custo que passa folgado nele pode não passar num celular intermediário. Por isso os micro também medem a largura de 1080 px, e o documento de resultados registra essa limitação. Um segundo aparelho, mais modesto, pode ser acrescentado depois com o mesmo protocolo.
 
 Antes da primeira medição, o documento de resultados registra a ficha:
 
@@ -226,7 +234,7 @@ Antes da primeira medição, o documento de resultados registra a ficha:
 | SoC | `getprop ro.soc.model` (ou `ro.hardware`) |
 | RAM | `cat /proc/meminfo` (MemTotal) |
 | Android e patch | `getprop ro.build.version.release`, `ro.build.version.security_patch` |
-| Taxa de atualização | `dumpsys display` (modo ativo; fixar em 60 Hz se o aparelho permitir, ou registrar a taxa usada) |
+| Taxa de atualização | `dumpsys display` (modo ativo); no Tab S9, fixada em 60 Hz pela "Suavidade de movimento: Padrão" |
 | Resolução e densidade | `wm size`, `wm density` |
 
 Todos os critérios de quadro são expressos em **intervalos de quadro** (1000 / taxa de atualização: 16,7 ms em 60 Hz, 8,3 ms em 120 Hz). Assim, a mesma meta vale em telas diferentes.
@@ -235,10 +243,11 @@ Todos os critérios de quadro são expressos em **intervalos de quadro** (1000 /
 
 1. **Modo avião** e **Não perturbe**, sem outros apps abertos (o app não usa rede).
 2. Bateria **≥ 50%**, fora do modo de economia de energia, carregando ou não, **igual em todas as rodadas**.
-3. Brilho fixo, rotação travada em retrato e tela sem bloqueio durante a medição.
-4. Temperatura: `dumpsys thermalservice` com status 0 (sem limitação) antes de cada suíte, e 5 minutos de pausa entre suítes.
-5. **Animações do sistema ligadas** (escala 1×): os Macrobenchmarks de quadros medem animações reais. "Remover animações" invalida o MC-2 e o MC-3.
-6. Com root: `./gradlew :benchmark:micro:lockClocks`, para travar os clocks e tirar o ruído da variação de frequência. Sem root, isso não existe; a validade (§3.4) cobre o ruído.
+3. Brilho fixo, rotação travada em paisagem (a orientação natural do Tab S9) e tela sem bloqueio durante a medição.
+4. Samsung: sem "Otimização automática"/"Modo de jogo" durante a medição e com "Proteção da bateria" registrada no `environment.txt`, porque ela muda o carregamento e a temperatura.
+5. Temperatura: `dumpsys thermalservice` com status 0 (sem limitação) antes de cada suíte, e 5 minutos de pausa entre suítes.
+6. **Animações do sistema ligadas** (escala 1×): os Macrobenchmarks de quadros medem animações reais. "Remover animações" invalida o MC-2 e o MC-3.
+7. Com root: `./gradlew :benchmark:micro:lockClocks`, para travar os clocks e tirar o ruído da variação de frequência. Sem root, isso não existe; a validade (§3.4) cobre o ruído.
 
 ### 3.3 Execução
 
