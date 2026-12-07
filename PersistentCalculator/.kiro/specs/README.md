@@ -24,8 +24,10 @@ Cada pasta contém `requirements.md` (o quê), `design.md` (como), `tasks.md` (c
 | 11 | [`11-plotagem-interativa`](./11-plotagem-interativa/) | Tela de gráficos: várias funções, desenho animado, arrastar, pinça, toque duplo, cursor de leitura, enquadrar | 10, 01 |
 | 12 | [`12-analise-funcoes`](./12-analise-funcoes/) | Raízes, extremos e interseções marcados no gráfico, tabela de valores, funções persistidas (banco próprio da feature) | 11, 05 (convention Room), 04 (`core.datastore`), 13 (tokens de cor) |
 | 13 | [`13-tema-claro-escuro`](./13-tema-claro-escuro/) | Tema claro e escuro por tokens em todas as telas, botão na barra da calculadora, escolha num booleano no DataStore (sem escolha: segue o sistema), troca com revelação circular a partir do botão | 11, 04 (`core.datastore`), telas 03–09 |
+| 14 | [`14-modularizacao`](./14-modularizacao/) | Módulos `:core:expression` e `:feature:graph:domain` (Kotlin/JVM) e `:core:database` (Room); tarefas `unitTests`/`coverageVerification`; refatoração sem mudança de comportamento | 00–13 |
+| 15 | [`15-benchmarks-desempenho`](./15-benchmarks-desempenho/) | Microbenchmark (motor, amostragem, análise, eixos, banco), Macrobenchmark (inicialização, calculadora, gráfico, histórico), Baseline Profile, protocolo de medição com metas, diagnóstico de gargalos e `docs/tecnico/05-desempenho.md` | 14 |
 
-Ordem linear resumida: **00 → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 13 → 12** (a 13 entrou antes da 12 por decisão do autor). A corrente de gráficos (10 → 11 → 12) pode rodar em paralelo à de histórico (05 → 07 → 08) assim que a 02 estiver mergeada (ver ondas em `ordem-de-execucao.md` §4).
+Ordem linear resumida: **00 → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 13 → 12 → 14 → 15** (a 13 entrou antes da 12 por decisão do autor; a 14 e a 15 vieram depois da epic, para medir o desempenho, e miram a `main` direto). A corrente de gráficos (10 → 11 → 12) pode rodar em paralelo à de histórico (05 → 07 → 08) assim que a 02 estiver mergeada (ver ondas em `ordem-de-execucao.md` §4).
 
 ## Convenções comuns (valem para TODAS as specs; não repetidas nas tasks)
 
