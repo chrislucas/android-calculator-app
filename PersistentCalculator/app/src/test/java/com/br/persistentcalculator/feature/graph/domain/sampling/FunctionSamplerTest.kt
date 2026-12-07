@@ -75,6 +75,24 @@ class FunctionSamplerTest {
     }
 
     @Test
+    fun `given step smaller than the viewport and no sample on the jump when sampled then it is not drawn as a vertical line`() {
+        // O salto de 2 é menor que a altura (16): o detector não o vê, e nenhuma amostra cai em x = 0, onde abs(x)/x é NaN.
+        listOf(0.317, 0.0123456, 1.0 / 3).forEach { shift ->
+            val viewport = Viewport(-10.0 - shift, 10.0 - shift, -8.0, 8.0)
+
+            val segments = sample("abs(x)/x", viewport = viewport, widthPx = 1500, heightPx = 1200)
+
+            assertEquals("deslocado $shift", 2, segments.size)
+            assertNoPairCrosses(segments, listOf(0.0))
+        }
+    }
+
+    @Test
+    fun `given steep but continuous sigmoid when sampled then it stays one segment`() {
+        assertEquals(1, sample("atan(1000000x)").size)
+    }
+
+    @Test
     fun `given steep but continuous line when sampled then it stays one segment`() {
         assertEquals(1, sample("10000x").size)
     }
@@ -102,6 +120,16 @@ class FunctionSamplerTest {
         val total = sample("sin(1/x)", viewport = Viewport(-1.0, 1.0, -1.5, 1.5), widthPx = width).sumOf { it.size }
 
         assertTrue("$total pontos", total <= 8 * width)
+    }
+
+    @Test
+    fun `given oscillation on both sides of the middle when sampled then the right side is not starved by the left`() {
+        val segments = sample("sin(1/x)", viewport = Viewport(-1.0, 1.0, -1.5, 1.5), widthPx = 300)
+
+        val left = segments.sumOf { segment -> segment.xs.count { it < 0.0 } }
+        val right = segments.sumOf { segment -> segment.xs.count { it > 0.0 } }
+        // A função é ímpar: um orçamento justo daria o mesmo aos dois lados. Gasto da esquerda para a direita, eram 2207 × 192.
+        assertTrue("esquerda $left, direita $right", right * 3 >= left)
     }
 
     @Test
