@@ -99,6 +99,20 @@ class LexerTest {
     }
 
     @Test
+    fun `given pt-BR spellings when tokenized then they become the same functions`() {
+        val functions = tokens("sen(tg(sen⁻¹(tg⁻¹(")
+            .filterIsInstance<Token.Function>()
+            .map { it.function }
+
+        assertEquals(listOf(MathFunction.SIN, MathFunction.TAN, MathFunction.ASIN, MathFunction.ATAN), functions)
+    }
+
+    @Test
+    fun `given sen glued to x when tokenized then the function wins over the constant e`() {
+        assertEquals(listOf(Token.Function(MathFunction.SIN, 0), Token.Variable("x", 3)), tokens("senx", setOf("x")))
+    }
+
+    @Test
     fun `given glued identifiers when tokenized then the longest known prefix is taken each time`() {
         assertEquals(
             listOf(number("2", 0), Token.Constant(MathConstant.PI, 1), Token.Variable("x", 2)),
