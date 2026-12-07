@@ -12,6 +12,7 @@ import com.br.persistentcalculator.feature.graph.presentation.state.FunctionPoin
 import kotlin.math.max
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +33,8 @@ internal data class AnalyzedState(val request: AnalysisRequest, val analysis: Fu
  * - Liga e desliga com **Analisar** (guardado no [SavedStateHandle]).
  * - Roda só depois de [ANALYSIS_DELAY_MILLIS] sem mudança de funções, viewport ou modo de ângulo (D3: nada durante o
  *   gesto), no [defaultDispatcher]. `collectLatest` faz a espera e descarta o resultado obsoleto: um pedido novo cancela a
- *   espera ou a análise em curso, e o resultado dela nunca chega ao estado.
+ *   espera ou a análise em curso, e o resultado dela nunca chega ao estado. A análise é síncrona: `ensureActive` entre os
+ *   buscadores faz o cancelamento parar o trabalho, não só descartar o resultado.
  * - [selected] é o ponto do cartão. Uma análise nova o troca pelo mesmo ponto recalculado ([AnalysisUi.pointMatching]: os
  *   últimos algarismos mudam com o viewport), ou o tira se o ponto deixou de existir.
  */
@@ -77,7 +79,8 @@ internal class GraphAnalysis(
             ?.pointMatching(point, SELECTION_MATCH_FRACTION * max(previousWidth, analyzed.request.viewport.width))
 
     private suspend fun analyze(request: AnalysisRequest): AnalyzedState = withContext(defaultDispatcher) {
-        AnalyzedState(request, analyzer.analyze(request.inputs.map { it.toPlotFunction() }, request.viewport, request.angleMode))
+        val functions = request.inputs.map { it.toPlotFunction() }
+        AnalyzedState(request, analyzer.analyze(functions, request.viewport, request.angleMode, checkCancelled = ::ensureActive))
     }
 
     companion object {

@@ -1,7 +1,7 @@
 [versions]
 # SDKs (lidos pelo persistentcalculator.android.application)
 compileSdk = "37"
-compileSdkMinor = "0"
+compileSdkMinor = "1"
 minSdk = "24"
 targetSdk = "36"
 
@@ -15,7 +15,7 @@ coreKtx = "1.18.0"
 activityCompose = "1.13.0"
 lifecycle = "2.11.1"
 navigation = "2.10.2"
-composeBom = "2026.02.01"
+composeBom = "2026.12.00"
 koin = "4.2.2"               # DI (nunca Hilt): BOM + koin-android + koin-androidx-compose
 datastore = "1.3.0"          # spec 04; declarado aqui
 room = "2.8.5"               # spec 05: plugin Gradle, runtime, compilador (KSP) e testing

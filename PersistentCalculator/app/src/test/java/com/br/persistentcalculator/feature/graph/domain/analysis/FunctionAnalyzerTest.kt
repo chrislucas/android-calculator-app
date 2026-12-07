@@ -10,9 +10,11 @@ import com.br.persistentcalculator.feature.graph.domain.model.PlotFunction
 import com.br.persistentcalculator.feature.graph.domain.model.Viewport
 import com.br.persistentcalculator.feature.graph.domain.parser.FunctionDefinitionParser
 import java.math.BigDecimal
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.PI
 import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -28,6 +30,32 @@ class FunctionAnalyzerTest {
     }
 
     private fun List<CriticalPoint>.ofType(type: CriticalPointType) = filter { it.type == type }
+
+    @Test
+    fun `given a cancellation check when analyzed then it runs before each finder`() {
+        var checks = 0
+
+        analyzer.analyze(listOf(function("p", "x^2-4"), function("l", "x")), standard, AngleMode.RAD) { checks++ }
+
+        // Raízes e extremos de cada uma das 2 funções e as interseções do par.
+        assertEquals(5, checks)
+    }
+
+    @Test
+    fun `given the check reports cancellation when analyzed then the analysis stops there`() {
+        var checks = 0
+        val cancelled = CancellationException("pedido novo")
+
+        val thrown = runCatching {
+            analyzer.analyze(listOf(function("p", "x^2-4"), function("l", "x")), standard, AngleMode.RAD) {
+                checks++
+                if (checks == 2) throw cancelled
+            }
+        }.exceptionOrNull()
+
+        assertSame(cancelled, thrown)
+        assertEquals(2, checks)
+    }
 
     @Test
     fun `given parabola and line when analyzed then roots and minimum belong to each function`() {

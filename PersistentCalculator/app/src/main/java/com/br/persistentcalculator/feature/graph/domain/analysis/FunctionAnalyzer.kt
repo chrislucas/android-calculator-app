@@ -20,20 +20,29 @@ import kotlin.math.abs
  * - Por função, raízes e extremos juntos ordenados por `x`, no máximo [MAX_POINTS_PER_FUNCTION]. Os buscadores param em 50
  *   resultados cada, então um buscador que devolve 50 também marca a função como truncada (pode haver mais à direita).
  * - Interseções de um par também param em 50; o par que chega lá marca as duas funções.
+ * - [analyze] chama `checkCancelled` antes de cada buscador: quem chama a partir de uma corrotina passa `ensureActive`, e
+ *   uma análise que ficou obsoleta (o gráfico andou) para no próximo buscador em vez de rodar até o fim.
  */
 class FunctionAnalyzer(
     private val rootFinder: RootFinder,
     private val extremaFinder: ExtremaFinder,
     private val intersectionFinder: IntersectionFinder,
 ) {
-    fun analyze(functions: List<PlotFunction>, viewport: Viewport, angleMode: AngleMode): FunctionAnalysis {
+    fun analyze(
+        functions: List<PlotFunction>,
+        viewport: Viewport,
+        angleMode: AngleMode,
+        checkCancelled: () -> Unit = {},
+    ): FunctionAnalysis {
         val visible = functions.filter { it.isVisible }
         if (visible.isEmpty()) return FunctionAnalysis.EMPTY
         val reals = visible.associate { it.id to it.asRealFunction(angleMode) }
         val maxShift = (viewport.xMax - viewport.xMin) * MAX_SHIFT_FRACTION
         val truncated = mutableSetOf<String>()
         val pointsByFunction = reals.mapValues { (id, f) ->
+            checkCancelled()
             val roots = rootFinder.find(f, viewport.xMin, viewport.xMax, SAMPLES)
+            checkCancelled()
             val extrema = extremaFinder.find(f, viewport.xMin, viewport.xMax, SAMPLES)
             if (roots.size >= MAX_POINTS_PER_FUNCTION || extrema.size >= MAX_POINTS_PER_FUNCTION) truncated += id
             val all = (roots.map { cleanRoot(it, f, maxShift) } + extrema.map { cleanExtremum(it, f, maxShift) })
@@ -45,6 +54,7 @@ class FunctionAnalyzer(
         val intersections = visible.indices.flatMap { i ->
             (i + 1 until visible.size).flatMap { j ->
                 val (a, b) = visible[i].id to visible[j].id
+                checkCancelled()
                 val found = intersectionFinder.find(reals.getValue(a), reals.getValue(b), viewport.xMin, viewport.xMax, SAMPLES)
                 if (found.size >= MAX_POINTS_PER_FUNCTION) truncated += setOf(a, b)
                 found.take(MAX_POINTS_PER_FUNCTION).map {

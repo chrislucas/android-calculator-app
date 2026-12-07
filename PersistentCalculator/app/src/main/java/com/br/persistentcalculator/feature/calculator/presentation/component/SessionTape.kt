@@ -43,9 +43,11 @@ import com.br.persistentcalculator.core.ui.format.NumberFormatter
 import com.br.persistentcalculator.feature.calculator.presentation.state.TapeEntryUi
 import java.math.BigDecimal
 
+/** Altura máxima da lista da fita: até ~2,5 linhas visíveis, o visor continua sendo o principal. */
+internal val SessionTapeMaxHeight = 120.dp
+
 private object TapeLayout {
-    /** Até ~2,5 linhas visíveis: o visor continua sendo o principal. */
-    val MAX_HEIGHT = 120.dp
+    val MAX_HEIGHT = SessionTapeMaxHeight
     val ROW_MIN_HEIGHT = 48.dp
     const val TEXT_SIZE_SP = 18
     const val EXPAND_ARROW = "▾"

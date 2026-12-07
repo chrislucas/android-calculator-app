@@ -1,7 +1,8 @@
 package com.br.persistentcalculator.core.designsystem.reveal
 
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -20,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CircularThemeRevealAnimationsOffRobolectricTest {
     @get:Rule
-    val composeRule = createComposeRule(effectContext = NoAnimations)
+    val composeRule = createComposeRule(ComposeUiTestConfig(effectContext = NoAnimations))
 
     private object NoAnimations : MotionDurationScale {
         override val scaleFactor = 0f
