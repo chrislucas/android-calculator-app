@@ -248,7 +248,7 @@ private fun PointsButton(analysis: AnalysisUi, onClick: () -> Unit, modifier: Mo
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = "${stringResource(R.string.graph_points)} ($count)",
+            text = stringResource(R.string.graph_points_count, count),
             color = CalculatorTheme.colors.content,
             modifier = Modifier.padding(start = 6.dp),
         )

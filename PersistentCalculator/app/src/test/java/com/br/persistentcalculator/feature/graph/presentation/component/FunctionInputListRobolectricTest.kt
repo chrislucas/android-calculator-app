@@ -10,6 +10,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -79,6 +80,19 @@ class FunctionInputListRobolectricTest {
             listOf(FunctionEvent.TextChanged("a", "sin(x+1"), FunctionEvent.TextChanged("a", "sin(πx+1")),
             events.filterIsInstance<FunctionEvent.TextChanged>(),
         )
+    }
+
+    @Test
+    @Config(qualifiers = "+pt-rBR")
+    fun `given portuguese locale when the sine and tangent chips are clicked then they insert sen and tg`() {
+        setStatefulContent(function("a", "x"))
+        field("a").performClick()
+        field("a").performTextInputSelection(TextRange(0))
+
+        composeRule.onNodeWithTag(SemanticsTags.GRAPH_CHIP_PREFIX + "sin(").performScrollTo().assertTextEquals("sen(").performClick()
+        composeRule.onNodeWithTag(SemanticsTags.GRAPH_CHIP_PREFIX + "tan(").performScrollTo().assertTextEquals("tg(").performClick()
+
+        field("a").assertTextEquals("sen(tg(x", includeEditableText = true)
     }
 
     @Test

@@ -40,6 +40,14 @@ private object GroupingKeySizes {
     const val SYMBOL_FONT_SP = 24
 }
 
+/** Símbolo de abertura mostrado ao lado de cada opção do menu. */
+@StringRes
+private fun GroupingKind.openSymbol(): Int = when (this) {
+    GroupingKind.PARENTHESIS -> R.string.grouping_symbol_parenthesis
+    GroupingKind.BRACKET -> R.string.grouping_symbol_bracket
+    GroupingKind.BRACE -> R.string.grouping_symbol_brace
+}
+
 /** Rótulo falado de cada opção do menu. */
 @StringRes
 private fun GroupingKind.openLabel(): Int = when (this) {
@@ -79,7 +87,7 @@ internal fun RowScope.GroupingKey(onEvent: (CalculatorUiEvent) -> Unit, modifier
                     leadingIcon = {
                         // O rótulo já diz o símbolo; o leitor de tela não lê "abre colchete" duas vezes.
                         Text(
-                            text = kind.open.toString(),
+                            text = stringResource(kind.openSymbol()),
                             style = TextStyle(color = CalculatorTheme.colors.accent, fontSize = GroupingKeySizes.SYMBOL_FONT_SP.sp),
                             modifier = Modifier.clearAndSetSemantics { },
                         )

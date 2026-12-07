@@ -94,7 +94,7 @@ internal fun LineageTimelineNode(
                 ),
         ) {
             Text(
-                text = formats.numbers.formatExpression(node.expression),
+                text = formats.expressions.format(node.expression),
                 color = if (isCurrent) CalculatorTheme.colors.content else CalculatorTheme.colors.contentMuted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

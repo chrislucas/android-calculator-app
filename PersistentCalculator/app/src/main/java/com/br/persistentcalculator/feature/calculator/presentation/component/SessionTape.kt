@@ -40,6 +40,7 @@ import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
+import com.br.persistentcalculator.core.ui.format.rememberExpressionFormatter
 import com.br.persistentcalculator.feature.calculator.presentation.state.TapeEntryUi
 import java.math.BigDecimal
 
@@ -50,8 +51,6 @@ private object TapeLayout {
     val MAX_HEIGHT = SessionTapeMaxHeight
     val ROW_MIN_HEIGHT = 48.dp
     const val TEXT_SIZE_SP = 18
-    const val EXPAND_ARROW = "▾"
-    const val COLLAPSE_ARROW = "▴"
 }
 
 /**
@@ -91,7 +90,10 @@ private fun TapeToggle(count: Int, isExpanded: Boolean, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "$countText ${if (isExpanded) TapeLayout.COLLAPSE_ARROW else TapeLayout.EXPAND_ARROW}",
+            text = stringResource(
+                if (isExpanded) R.string.session_tape_toggle_expanded else R.string.session_tape_toggle_collapsed,
+                countText,
+            ),
             color = CalculatorTheme.colors.accentSecondary,
         )
     }
@@ -101,6 +103,7 @@ private fun TapeToggle(count: Int, isExpanded: Boolean, onClick: () -> Unit) {
 private fun TapeList(entries: List<TapeEntryUi>, onEntryClick: (Long) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) { NumberFormatter(locale) }
+    val expressionFormatter = rememberExpressionFormatter()
     val listState = rememberLazyListState()
     // R2.1: a conta nova aparece embaixo e a lista desce até ela.
     LaunchedEffect(entries.size) { listState.animateScrollToItem(entries.lastIndex) }
@@ -111,7 +114,7 @@ private fun TapeList(entries: List<TapeEntryUi>, onEntryClick: (Long) -> Unit) {
         items(entries, key = { it.timestamp }) { entry ->
             val text = stringResource(
                 R.string.session_tape_entry,
-                formatter.formatExpression(entry.expression),
+                expressionFormatter.format(entry.expression),
                 formatter.formatResult(entry.result),
             )
             Text(

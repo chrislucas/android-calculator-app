@@ -57,6 +57,10 @@
     <string name="grouping_open_parenthesis">Open parenthesis</string>
     <string name="grouping_open_bracket">Open square bracket</string>
     <string name="grouping_open_brace">Open curly brace</string>
+    <string name="grouping_symbol_parenthesis" translatable="false">(</string>
+    <string name="grouping_symbol_bracket" translatable="false">[</string>
+    <string name="grouping_symbol_brace" translatable="false">{</string>
+    <string name="cd_expression_with_missing_closings" translatable="false">%1$s, %2$s</string>
     <plurals name="cd_missing_closings">
         <item quantity="one">%d bracket left to close</item>
         <item quantity="other">%d brackets left to close</item>
@@ -98,7 +102,9 @@
     <string name="redo">Redo</string>
     <string name="session_tape_show">Show session tape</string>
     <string name="session_tape_hide">Hide session tape</string>
-    <string name="session_tape_entry">%1$s = %2$s</string>
+    <string name="session_tape_entry" translatable="false">%1$s = %2$s</string>
+    <string name="session_tape_toggle_expanded" translatable="false">%1$s ▴</string>
+    <string name="session_tape_toggle_collapsed" translatable="false">%1$s ▾</string>
     <plurals name="session_tape_count">
         <item quantity="one">%d calculation</item>
         <item quantity="other">%d calculations</item>
@@ -139,7 +145,7 @@
     <string name="history_empty_text">Calculations you finish with = show up here.</string>
     <string name="history_continuation">Continues a previous calculation</string>
     <string name="history_open_detail">Show details</string>
-    <string name="history_result">= %1$s</string>
+    <string name="history_result" translatable="false">= %1$s</string>
     <string name="history_deleted">Calculation deleted</string>
     <string name="history_copy_result">Copy result</string>
     <string name="history_result_copied">Result copied</string>
@@ -177,6 +183,7 @@
     <string name="graph_function_label" translatable="false">f%1$s</string>
     <string name="graph_trace_x" translatable="false">x = %1$s</string>
     <string name="graph_trace_value" translatable="false">%1$s = %2$s</string>
+    <string name="graph_trace_y" translatable="false">y = %1$s</string>
     <string name="cd_function_equals">function %1$s equals %2$s</string>
     <string name="graph_trace_undefined">undefined</string>
     <string name="graph_title">Graphs</string>
@@ -192,6 +199,19 @@
     <string name="cd_fit">Back to the standard view</string>
     <string name="cd_power">power</string>
     <string name="cd_close_parenthesis">close parenthesis</string>
+    <!-- Atalhos do campo de função: o texto mostrado é o inserido. sin/tan seguem o idioma (sen/tg em pt-BR). -->
+    <string name="graph_chip_sin">sin(</string>
+    <string name="graph_chip_tan">tan(</string>
+    <string name="graph_chip_x" translatable="false">x</string>
+    <string name="graph_chip_power" translatable="false">^</string>
+    <string name="graph_chip_open_parenthesis" translatable="false">(</string>
+    <string name="graph_chip_close_parenthesis" translatable="false">)</string>
+    <string name="graph_chip_pi" translatable="false">π</string>
+    <string name="graph_chip_e" translatable="false">e</string>
+    <string name="graph_chip_cos" translatable="false">cos(</string>
+    <string name="graph_chip_sqrt" translatable="false">√(</string>
+    <string name="graph_chip_ln" translatable="false">ln(</string>
+    <string name="graph_chip_abs" translatable="false">abs(</string>
     <plurals name="cd_graph_summary">
         <item quantity="one">Graph with %1$d function: %2$s. x from %3$s to %4$s, y from %5$s to %6$s</item>
         <item quantity="other">Graph with %1$d functions: %2$s. x from %3$s to %4$s, y from %5$s to %6$s</item>
@@ -204,7 +224,7 @@
     <!-- Análise de funções (spec 12) -->
     <string name="graph_analyze">Analyze</string>
     <string name="graph_more_options">More graph options</string>
-    <string name="graph_points">Points</string>
+    <string name="graph_points_count">Points (%1$d)</string>
     <plurals name="cd_graph_points">
         <item quantity="one">%1$d notable point. Show the list</item>
         <item quantity="other">%1$d notable points. Show the list</item>
@@ -218,6 +238,8 @@
     <string name="graph_point_minimum">Minimum</string>
     <string name="graph_point_intersection">Intersection</string>
     <string name="graph_point_intersection_label" translatable="false">%1$s ∩ %2$s</string>
+    <string name="graph_point_title" translatable="false">%1$s · %2$s</string>
+    <string name="list_separator" translatable="false">", "</string>
     <string name="graph_point_coordinates">(%1$s, %2$s)</string>
     <string name="graph_point_and">%1$s and %2$s</string>
     <string name="cd_graph_point">%1$s of %2$s: x equals %3$s, y equals %4$s</string>
@@ -225,6 +247,8 @@
     <string name="graph_point_copied">Point copied</string>
     <string name="cd_close_point">Close point details</string>
     <string name="graph_value_table">Table of values</string>
+    <string name="graph_table_x_header" translatable="false">x</string>
+    <string name="graph_table_function_header" translatable="false">%1$s(x)</string>
     <string name="graph_table_start">Start</string>
     <string name="graph_table_step">Step</string>
     <string name="graph_table_invalid_start">Enter a number</string>

@@ -49,7 +49,9 @@ import com.br.persistentcalculator.core.expression.model.MathFunction
 import com.br.persistentcalculator.core.expression.model.SyntaxError
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.core.ui.error.ExpressionErrorMessages
+import com.br.persistentcalculator.core.ui.error.errorMessageText
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
+import com.br.persistentcalculator.core.ui.format.rememberExpressionFormatter
 import com.br.persistentcalculator.feature.calculator.presentation.mapper.ScientificKeyLabels
 import com.br.persistentcalculator.feature.calculator.presentation.state.CalculatorUiState
 import com.br.persistentcalculator.feature.calculator.presentation.state.ResultPreview
@@ -80,9 +82,8 @@ internal fun expressionFontSize(length: Int): TextUnit {
 }
 
 /**
- * Expressão com o par de agrupadores realçado (spec 09, R3.2): fundo nos dois caracteres de [range]. A troca de separador
- * decimal do locale é de um caractere por um, então os índices da expressão canônica valem no texto exibido. O realce
- * aparece e some sem animação.
+ * Expressão com o par de agrupadores realçado (spec 09, R3.2): fundo nos dois caracteres de [range], já em índices do
+ * texto exibido (os nomes de função mudam de tamanho com o idioma: `tan` → `tg`). O realce aparece e some sem animação.
  */
 internal fun highlightedExpression(text: String, range: IntRange?, highlight: Color): AnnotatedString = buildAnnotatedString {
     append(text)
@@ -102,7 +103,9 @@ internal fun highlightedExpression(text: String, range: IntRange?, highlight: Co
 fun CalculatorDisplay(state: CalculatorUiState.Ready, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) { NumberFormatter(locale) }
-    val expression = formatter.formatExpression(state.expression).ifEmpty { DisplaySizes.EMPTY_EXPRESSION }
+    val formatted = rememberExpressionFormatter().formatWithPositions(state.expression)
+    val expression = formatted.text.ifEmpty { DisplaySizes.EMPTY_EXPRESSION }
+    val highlighted = state.highlightedGroupingRange?.let { formatted.displayIndexOf(it.first)..formatted.displayIndexOf(it.last) }
     val shownLength = expression.length + state.ghostClosings.length
     val expressionSize = if (state.isResultShown) DisplaySizes.SMALL_EXPRESSION_SP.sp else expressionFontSize(shownLength)
 
@@ -115,7 +118,7 @@ fun CalculatorDisplay(state: CalculatorUiState.Ready, modifier: Modifier = Modif
         ExpressionText(
             text = highlightedExpression(
                 expression,
-                state.highlightedGroupingRange,
+                highlighted,
                 highlight = CalculatorTheme.colors.accent.copy(alpha = DisplaySizes.HIGHLIGHT_ALPHA),
             ),
             ghostClosings = state.ghostClosings,
@@ -155,6 +158,7 @@ private fun ExpressionText(text: AnnotatedString, ghostClosings: String, fontSiz
     }
     val style = TextStyle(color = CalculatorTheme.colors.accentSecondary, fontSize = fontSize, fontWeight = FontWeight.Light)
     val missingDescription = pluralStringResource(R.plurals.cd_missing_closings, ghostClosings.length, ghostClosings.length)
+    val spokenWithMissing = stringResource(R.string.cd_expression_with_missing_closings, text.text, missingDescription)
     Row(modifier = modifier.horizontalScroll(scrollState), horizontalArrangement = Arrangement.End) {
         Text(
             text = text,
@@ -162,7 +166,7 @@ private fun ExpressionText(text: AnnotatedString, ghostClosings: String, fontSiz
             maxLines = 1,
             softWrap = false,
             modifier = Modifier
-                .semantics { if (ghostClosings.isNotEmpty()) contentDescription = "${text.text}, $missingDescription" }
+                .semantics { if (ghostClosings.isNotEmpty()) contentDescription = spokenWithMissing }
                 .testTag(SemanticsTags.DISPLAY_EXPRESSION),
         )
         if (ghostClosings.isNotEmpty()) {
@@ -183,12 +187,8 @@ private fun ExpressionText(text: AnnotatedString, ghostClosings: String, fontSiz
 private fun ResultText(preview: ResultPreview, isResultShown: Boolean, formatter: NumberFormatter) {
     val text = when (preview) {
         ResultPreview.None -> ""
-
         is ResultPreview.Value -> formatter.formatResult(preview.value)
-
-        is ResultPreview.Error -> ExpressionErrorMessages.messageFor(preview.error).let { message ->
-            stringResource(message.resId, *message.formatArgs.toTypedArray())
-        }
+        is ResultPreview.Error -> errorMessageText(ExpressionErrorMessages.messageFor(preview.error))
     }
     val isFinalError = preview is ResultPreview.Error && preview.isFinal
     val isMain = isResultShown || isFinalError

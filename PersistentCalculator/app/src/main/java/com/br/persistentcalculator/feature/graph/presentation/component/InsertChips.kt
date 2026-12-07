@@ -32,15 +32,16 @@ internal fun InsertChips(onInsert: (String) -> Unit, modifier: Modifier = Modifi
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         InsertSnippets.forEach { snippet ->
+            val text = stringResource(snippet.textRes)
             val spoken = snippet.spokenRes?.let { stringResource(it) }
             SuggestionChip(
-                onClick = { onInsert(snippet.text) },
-                label = { Text(snippet.text) },
+                onClick = { onInsert(text) },
+                label = { Text(text) },
                 colors = SuggestionChipDefaults.suggestionChipColors(labelColor = CalculatorTheme.colors.content),
                 border = SuggestionChipDefaults.suggestionChipBorder(enabled = true, borderColor = CalculatorTheme.colors.outline),
                 modifier = Modifier
                     .semantics { if (spoken != null) contentDescription = spoken }
-                    .testTag(SemanticsTags.GRAPH_CHIP_PREFIX + snippet.text),
+                    .testTag(SemanticsTags.GRAPH_CHIP_PREFIX + snippet.id),
             )
         }
     }

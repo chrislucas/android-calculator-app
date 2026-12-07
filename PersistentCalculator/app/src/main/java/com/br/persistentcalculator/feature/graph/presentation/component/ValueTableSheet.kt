@@ -43,6 +43,7 @@ import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorT
 import com.br.persistentcalculator.core.designsystem.theme.PlotPalette
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
+import com.br.persistentcalculator.core.ui.format.listText
 import com.br.persistentcalculator.feature.graph.domain.model.ValueTableRow
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent.TableEvent
@@ -156,12 +157,12 @@ private fun TableMessage(table: ValueTableUi) {
 private fun TableHeader(colorIndexes: List<Int>) {
     val colors = PlotPalette.colorsFor(CalculatorTheme.colors.background)
     Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-        TableCell("x", TableLayout.X_WIDTH)
+        TableCell(stringResource(R.string.graph_table_x_header), TableLayout.X_WIDTH)
         colorIndexes.forEach { colorIndex ->
             Row(Modifier.width(TableLayout.VALUE_WIDTH), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).background(colors[colorIndex.mod(colors.size)], CircleShape))
                 Text(
-                    text = "${functionLabel(colorIndex + 1)}(x)",
+                    text = stringResource(R.string.graph_table_function_header, functionLabel(colorIndex + 1)),
                     color = CalculatorTheme.colors.contentMuted,
                     modifier = Modifier.padding(start = 6.dp),
                 )
@@ -179,7 +180,7 @@ private fun TableRow(row: ValueTableRow, index: Int, colorIndexes: List<Int>, fo
     val spoken = values.mapIndexed { column, value ->
         stringResource(R.string.cd_function_equals, (colorIndexes.getOrElse(column) { column } + 1).toString(), value)
     }
-    val description = stringResource(R.string.cd_table_row, x, spoken.joinToString())
+    val description = stringResource(R.string.cd_table_row, x, listText(spoken))
     Row(
         modifier = Modifier
             .heightIn(min = 36.dp)
