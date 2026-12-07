@@ -199,7 +199,7 @@ As versões ficam em [`gradle/libs.versions.toml`](PersistentCalculator/gradle/l
 
 ## Qualidade e testes
 
-- **909 testes** de unidade, Robolectric (telas sem ViewModel, com fonte 200% e paisagem) e ponta a ponta com a `MainActivity` real, banco em arquivo e recriação da Activity.
+- **925 testes** de unidade, Robolectric (telas sem ViewModel, com fonte 200% e paisagem) e ponta a ponta com a `MainActivity` real, banco em arquivo e recriação da Activity.
 - O motor de expressões e o domínio dos gráficos foram feitos com TDD; a cobertura mínima é verificada por pacote.
 - **Hooks de git**: o pre-commit roda ktlint e detekt; o pre-push roda a mesma verificação da CI (qualidade, testes, cobertura e build).
 - **CI** ([`ci-validation.yml`](.github/workflows/ci-validation.yml)): roda no PR para a `main`.

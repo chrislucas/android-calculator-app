@@ -228,6 +228,8 @@ Todo `@Composable` que emite UI tem `@Preview` **privada** no mesmo arquivo, cha
 - Texto fixo → `stringResource(R.string.x)`; texto com variável → resource formatado (`%1$s`, `%2$d`) ou `plurals`; nunca concatenação.
 - Símbolos matemáticos das teclas também vêm de resource (já é o padrão do projeto) e são marcados `translatable="false"` quando forem iguais em todas as línguas.
 - O `domain` não conhece `R`: devolve tipos e a apresentação mapeia para resource.
+- Separadores e montagens também são texto: lista na mesma frase por `listText` (`list_separator`), rótulo com símbolo por resource formatado (`%1$s · %2$s`).
+- Expressão gravada é **canônica** (`sin`, `tan`, ponto decimal). Toda expressão exibida passa pelo `core.ui.format.ExpressionFormatter` (`rememberExpressionFormatter()`), que aplica o separador decimal e os nomes de função do idioma (`sen`, `tg` em pt-BR); nome de função em mensagem de erro vai como `MessageArg.FunctionName`. O motor aceita as grafias de todos os idiomas (`MathFunction.localSpellings`).
 - Proibido em Composable: `context.getString(...)` e `LocalContext.current.resources` (use `stringResource`/`LocalResources`).
 
 ### 5.4 Cores (spec 13)

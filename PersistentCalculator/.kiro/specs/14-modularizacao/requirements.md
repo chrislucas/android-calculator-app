@@ -50,7 +50,7 @@ Esta spec é **só refatoração**: move código e testes para três módulos, s
 4. SHALL ser registrado o tempo de build antes e depois: limpo (`clean assembleDebug`) e incremental, depois de mudar uma linha do `ExpressionEngine`. É só informativo, não é meta.
 
 ### R5 — Comportamento intacto
-1. O total de testes SHALL continuar **909**, somado entre os módulos, com 0 falhas. Nenhum teste muda de conteúdo, só de lugar.
+1. O total de testes SHALL continuar **925**, somado entre os módulos, com 0 falhas. Nenhum teste muda de conteúdo, só de lugar.
 2. O `KoinModulesVerificationTest` SHALL continuar verde.
 3. Um banco gravado pela versão anterior SHALL abrir sem migração. Teste manual no emulador: instalar o APK da `main`, gravar operações, instalar o APK da branch por cima e conferir o histórico e a linhagem.
 4. Roteiro de fumaça no emulador: calcular, ver o histórico e a linhagem, e plotar 3 funções com a análise ligada.
