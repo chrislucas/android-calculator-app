@@ -9,6 +9,7 @@ import com.br.persistentcalculator.core.expression.model.GroupingKind
 import com.br.persistentcalculator.core.expression.model.MathError
 import com.br.persistentcalculator.core.expression.model.MathFunction
 import com.br.persistentcalculator.core.expression.model.SyntaxError
+import com.br.persistentcalculator.core.ui.format.FunctionNames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -40,7 +41,17 @@ class ExpressionErrorMessagesRobolectricTest {
 
     private val context: Context get() = ApplicationProvider.getApplicationContext()
 
-    private fun ErrorMessage.text(): String = context.getString(resId, *formatArgs.toTypedArray())
+    private fun ErrorMessage.text(): String {
+        val args = formatArgs.map { arg ->
+            when (arg) {
+                is MessageArg.Text -> arg.value
+
+                is MessageArg.FunctionName -> FunctionNames.resourceFor(arg.function)?.let(context::getString)
+                    ?: arg.function.preferredSpelling
+            }
+        }
+        return context.getString(resId, *args.toTypedArray())
+    }
 
     @Test
     fun `given sealed error hierarchy when listed then every concrete subtype has a sample`() {
@@ -76,6 +87,17 @@ class ExpressionErrorMessagesRobolectricTest {
             "Esperava ) e veio ]",
             ExpressionErrorMessages.messageFor(SyntaxError.MismatchedGrouping(4, GroupingKind.PARENTHESIS, GroupingKind.BRACKET)).text(),
         )
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR")
+    fun `given errors with function names when mapped in portuguese then the names follow the language`() {
+        assertEquals("Fora do domínio de sen⁻¹", ExpressionErrorMessages.messageFor(MathError.DomainError(MathFunction.ASIN)).text())
+        assertEquals(
+            "sen precisa de parênteses",
+            ExpressionErrorMessages.messageFor(SyntaxError.FunctionWithoutParenthesis(MathFunction.SIN, 0)).text(),
+        )
+        assertEquals("Fora do domínio de ln", ExpressionErrorMessages.messageFor(MathError.DomainError(MathFunction.LN)).text())
     }
 
     @Test

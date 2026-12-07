@@ -28,7 +28,7 @@ Execute a spec **Modularização para medição** do projeto PersistentCalculato
    Qualquer desvio vai para a seção "Desvios" do PR e para o `ordem-de-execucao.md` §6.
 5. **Verifique ao final:**
    - `./gradlew ktlintFormat`;
-   - depois, `./gradlew qualityCheck unitTests coverageVerification :app:assembleDebug --rerun-tasks`, duas vezes, com BUILD SUCCESSFUL e **909 testes**;
+   - depois, `./gradlew qualityCheck unitTests coverageVerification :app:assembleDebug --rerun-tasks`, duas vezes, com BUILD SUCCESSFUL e **925 testes**;
    - a checagem por commit, com `git rebase --exec "cd PersistentCalculator && ./gradlew compileDebugUnitTestKotlin compileTestKotlin -q" origin/main`;
    - os dois roteiros no emulador da task 6.
 6. **Atualize `.kiro/specs/ordem-de-execucao.md`:**

@@ -10,7 +10,7 @@ As tasks 1 a 12 rodam sem o aparelho de referência: o emulador serve no modo de
   - `src/benchmark/` com o `BenchmarkSeedReceiver` e os cenários do §4.3, com testes Robolectric que confirmam o conteúdo de cada cenário;
   - prova de que o `release` não contém nada de `benchmark` (`apkanalyzer dex packages`).
 
-  Os 909 testes continuam verdes (R2).
+  Os 925 testes continuam verdes (R2).
 - [ ] 3. MB-E: `ExpressionCorpus` e `ExpressionEngineBenchmark` (E-1 a E-6) (R3.1).
 - [ ] 4. MB-S: `PlotFixtures` (margem igual ao `GraphPlots`), `FunctionSamplerBenchmark` (S-1 a S-4) e passada de contagem de avaliações, conferida com o doc 03 §3.9 (R3.2).
 - [ ] 5. MB-A: `FunctionAnalyzerBenchmark` (A-1 a A-4) e `AxisTicksBenchmark` (A-5) (R3.3).
@@ -55,7 +55,7 @@ A spec só é considerada concluída, e o PR só é aberto, quando **todos** est
 - [ ] `:benchmark:micro` e `:benchmark:macro` compilam na CI; `--dry-run` completo verde no emulador.
 - [ ] Todos os benchmarks do design existem: E-1 a E-6, S-1 a S-4, A-1 a A-5, D-1 a D-6, MC-1 a MC-4. Cada um tem as métricas e os critérios listados, e cada meta do design está em `benchmark/metas.json`.
 - [ ] A semente não existe no APK `release` (saída do `apkanalyzer` no PR).
-- [ ] Os 909 testes anteriores verdes, mais os testes novos da semente e da conferência do `PerfTrace`.
+- [ ] Os 925 testes anteriores verdes, mais os testes novos da semente e da conferência do `PerfTrace`.
 - [ ] Duas rodadas válidas no aparelho físico (V1 a V6); números instáveis marcados, nunca usados em silêncio.
 - [ ] Baseline Profile gerado no aparelho, versionado e instalado pelo `profileinstaller`; ST-3 e o critério de quadros do §7 avaliados e registrados, e o perfil só fica no app se for aceito.
 - [ ] H1 a H8 decididas com número. Cada meta não atingida tem um achado com evidência do trace, causa, correção proposta e ganho esperado.

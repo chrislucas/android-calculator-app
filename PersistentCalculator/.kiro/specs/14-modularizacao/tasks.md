@@ -21,7 +21,7 @@
 A spec só é considerada concluída, e o PR só é aberto, quando **todos** estiverem `[x]`, cada um verificado de fato, somados aos critérios gerais de [`criterios-de-aceite.md`](../criterios-de-aceite.md).
 
 - [ ] Três módulos criados com os convention plugins novos; nenhum `build.gradle.kts` de módulo repete configuração que o plugin já faz.
-- [ ] **909 testes**, 0 falhas, somados entre os módulos. O diff dos testes movidos é só de caminho (`git diff -M --stat` sem mudança de conteúdo).
+- [ ] **925 testes**, 0 falhas, somados entre os módulos. O diff dos testes movidos é só de caminho (`git diff -M --stat` sem mudança de conteúdo).
 - [ ] `:core:expression` e `:feature:graph:domain` sem `android.*`, Room, Koin nem corrotinas (busca); `internal` preservado; cobertura ≥ 90% verificada **no módulo**.
 - [ ] `identityHash` do `CalculatorDatabase` igual ao da `main`; atualização por cima no emulador sem perda de histórico.
 - [ ] CI e pre-push rodam `unitTests` e `coverageVerification` em **todos** os módulos. Prova: o log mostra `:core:expression:test` e `:core:database:testDebugUnitTest`.

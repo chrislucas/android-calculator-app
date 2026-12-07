@@ -65,11 +65,15 @@ internal fun OperationDetailContent(detail: OperationDetailUi, onEvent: (History
     ) {
         DetailField(
             R.string.history_detail_expression,
-            formats.numbers.formatExpression(detail.expression),
+            formats.expressions.format(detail.expression),
             SemanticsTags.HISTORY_DETAIL_EXPRESSION,
         )
         DetailField(R.string.history_detail_result, formats.numbers.formatFullResult(detail.result), SemanticsTags.HISTORY_DETAIL_RESULT)
-        DetailField(R.string.history_detail_rpn, detail.postfixNotation, SemanticsTags.HISTORY_DETAIL_RPN)
+        DetailField(
+            R.string.history_detail_rpn,
+            formats.expressions.formatPostfix(detail.postfixNotation),
+            SemanticsTags.HISTORY_DETAIL_RPN,
+        )
         DetailField(R.string.history_detail_angle_mode, angleMode, SemanticsTags.HISTORY_DETAIL_ANGLE_MODE)
         DetailField(R.string.history_detail_date, formats.dateTime.format(detail.dateTime), SemanticsTags.HISTORY_DETAIL_DATE)
         DetailActions(operationId = detail.id, onEvent = onEvent)

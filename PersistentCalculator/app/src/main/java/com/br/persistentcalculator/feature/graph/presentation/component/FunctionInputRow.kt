@@ -36,6 +36,7 @@ import com.br.persistentcalculator.core.designsystem.theme.PlotPalette
 import com.br.persistentcalculator.core.expression.model.SyntaxError
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.core.ui.error.ExpressionErrorMessages
+import com.br.persistentcalculator.core.ui.error.errorMessageText
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent.FunctionEvent
 import com.br.persistentcalculator.feature.graph.presentation.state.FunctionInputUi
@@ -83,7 +84,7 @@ internal fun FunctionInputRow(
             supportingText = error?.let {
                 {
                     Text(
-                        text = stringResource(it.resId, *it.formatArgs.toTypedArray()),
+                        text = errorMessageText(it),
                         modifier = Modifier.testTag(SemanticsTags.GRAPH_FUNCTION_ERROR_PREFIX + function.id),
                     )
                 }

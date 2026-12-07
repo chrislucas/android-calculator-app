@@ -95,7 +95,7 @@ private fun ItemBody(item: OperationItemUi, formats: HistoryFormats, onClick: ()
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = formats.numbers.formatExpression(item.expression),
+                text = formats.expressions.format(item.expression),
                 color = CalculatorTheme.colors.contentMuted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,

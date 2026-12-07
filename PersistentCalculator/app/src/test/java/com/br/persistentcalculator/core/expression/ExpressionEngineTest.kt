@@ -25,6 +25,14 @@ class ExpressionEngineTest {
     private fun valueOf(expression: String) = (eval(expression) as ExpressionResult.Success).value
 
     @Test
+    fun `given pt-BR sen and tg in degrees when evaluated then they equal sin and tan`() {
+        assertEquals(deg("sin(30)"), deg("sen(30)"))
+        assertEquals(deg("2tan(45)"), deg("2tg(45)"))
+        assertEquals(deg("sin⁻¹(1)"), deg("sen⁻¹(1)"))
+        assertEquals(deg("tan⁻¹(1)"), deg("tg⁻¹(1)"))
+    }
+
+    @Test
     fun `given 2+3x4 when evaluated then multiplication comes first`() = assertValue("14", eval("2+3*4"))
 
     @Test

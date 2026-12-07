@@ -197,7 +197,7 @@ As `coverageRules` dos dois pacotes extraídos saem do `app/build.gradle.kts`. O
 
 ## 6. Verificação
 
-1. Antes de mover, a task 1 anota o total de testes por pacote: 139 + 133 + 10 vão para os módulos e os outros ficam no app. A soma depois tem que dar 909.
+1. Antes de mover, a task 1 anota o total de testes por pacote: 144 + 133 + 10 vão para os módulos e os outros ficam no app. A soma depois tem que dar 925.
 2. Cada task de módulo termina com:
    - `./gradlew qualityCheck unitTests coverageVerification :app:assembleDebug` verde;
    - `git log --follow` de um arquivo movido mostrando a história.

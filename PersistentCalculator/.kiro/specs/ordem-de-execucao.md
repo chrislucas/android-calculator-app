@@ -24,7 +24,7 @@ Resolvido antes da spec 00: o trabalho sem commit da estrutura inicial foi decid
 | 12 | `11-plotagem-interativa` | 10, 01 | Tela, animação e gestos | Gráficos animados e interativos |
 | 13 | `13-tema-claro-escuro` | 11, 04 (e todas as telas: 03–09) | Pedido do autor (2026-12-06). Migra as cores fixas de todas as telas para tokens; antes da 12 para a análise já nascer com os tokens. Usa o `core.datastore` da 04 | Tema claro/escuro com revelação circular, escolha persistida |
 | 14 | `12-analise-funcoes` | 11, 05, 04, 13 | Marca raízes/extremos/interseções e persiste as funções num banco próprio da feature (usa a convention Room da 05) | Análise completa |
-| 15 | `14-modularizacao` | 00–13 | A 15 precisa medir no aparelho com o Microbenchmark, que exige módulos de biblioteca; refatoração pura, isolada num PR próprio | Três módulos; 909 testes iguais |
+| 15 | `14-modularizacao` | 00–13 | A 15 precisa medir no aparelho com o Microbenchmark, que exige módulos de biblioteca; refatoração pura, isolada num PR próprio | Três módulos; 925 testes iguais |
 | 16 | `15-benchmarks-desempenho` | 14 | Mede tudo o que as specs anteriores construíram; precisa de aparelho físico para as tasks 13 e 14 | Linha de base, metas, Baseline Profile e achados em `docs/tecnico/05-desempenho.md` |
 
 **Critérios usados, em ordem de peso:** (1) dependência de código; (2) risco técnico cedo (motor de expressões e combinação AGP 9 + KSP + Room); (3) feedback vertical rápido; (4) conflito de arquivos (specs que editam o mesmo ViewModel ficam em sequência).

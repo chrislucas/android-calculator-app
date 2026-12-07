@@ -36,6 +36,7 @@ import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
+import com.br.persistentcalculator.core.ui.format.listText
 import com.br.persistentcalculator.feature.graph.domain.model.CriticalPointType
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent.AnalysisEvent
@@ -82,13 +83,13 @@ internal fun CriticalPointCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         MarkerIcon(point)
                         Text(
-                            text = "${pointTypeName(point.type)} · ${pointFunctionsLabel(point)}",
+                            text = stringResource(R.string.graph_point_title, pointTypeName(point.type), pointFunctionsLabel(point)),
                             fontSize = 15.sp,
                             modifier = Modifier.padding(start = 8.dp),
                         )
                     }
                     Text(stringResource(R.string.graph_trace_x, x), fontSize = 14.sp)
-                    Text(stringResource(R.string.graph_trace_value, "y", y), fontSize = 14.sp)
+                    Text(stringResource(R.string.graph_trace_y, y), fontSize = 14.sp)
                 }
                 IconButton(
                     onClick = { onEvent(AnalysisEvent.PointCardDismissed) },
@@ -144,14 +145,14 @@ internal fun pointTypeName(type: CriticalPointType): String = stringResource(
 @Composable
 internal fun pointFunctionsLabel(point: CriticalPointUi): String {
     val labels = point.labelNumbers.map { functionLabel(it) }
-    return if (labels.size == 2) stringResource(R.string.graph_point_intersection_label, labels[0], labels[1]) else labels.joinToString()
+    return if (labels.size == 2) stringResource(R.string.graph_point_intersection_label, labels[0], labels[1]) else listText(labels)
 }
 
 /** O que o TalkBack lê: "Mínimo de função 1: x igual a 0, y igual a −4". */
 @Composable
 internal fun pointDescription(point: CriticalPointUi, x: String, y: String): String {
     val names = point.labelNumbers.map { stringResource(R.string.graph_function_name, it) }
-    val functions = if (names.size == 2) stringResource(R.string.graph_point_and, names[0], names[1]) else names.joinToString()
+    val functions = if (names.size == 2) stringResource(R.string.graph_point_and, names[0], names[1]) else listText(names)
     return stringResource(R.string.cd_graph_point, pointTypeName(point.type), functions, x, y)
 }
 

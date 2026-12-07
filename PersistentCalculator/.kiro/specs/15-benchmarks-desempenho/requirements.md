@@ -62,7 +62,7 @@ O [design](./design.md) explica em detalhe como cada benchmark funciona, o que m
    - cria cenários determinísticos: histórico com N operações, cadeias profundas e conjuntos de funções no gráfico;
    - limpa o estado;
    - existe **só** nos tipos de build de benchmark. A busca nas classes do APK `release` SHALL provar que ele não existe lá.
-5. Nada do R2 SHALL mudar o comportamento visível do app. Os 909 testes continuam verdes, e os testes novos cobrem a semente.
+5. Nada do R2 SHALL mudar o comportamento visível do app. Os 925 testes continuam verdes, e os testes novos cobrem a semente.
 
 ### R3 — Microbenchmark (design §5)
 1. **Motor de expressões (MB-E):**

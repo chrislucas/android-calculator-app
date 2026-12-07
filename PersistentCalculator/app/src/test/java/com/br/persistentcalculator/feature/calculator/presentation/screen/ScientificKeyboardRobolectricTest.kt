@@ -111,6 +111,21 @@ class ScientificKeyboardRobolectricTest {
     }
 
     @Test
+    @Config(qualifiers = "pt-rBR-w411dp-h891dp")
+    fun `given portuguese locale when an expression with functions is shown then the display uses sen and tg`() {
+        setContent(panelOpen.copy(expression = "sin(30)+tan⁻¹(0.5)"))
+
+        node(SemanticsTags.DISPLAY_EXPRESSION).assertTextEquals("sen(30)+tg⁻¹(0,5)")
+    }
+
+    @Test
+    fun `given english locale when an expression with functions is shown then the display keeps sin and tan`() {
+        setContent(panelOpen.copy(expression = "sin(30)+tan⁻¹(0.5)"))
+
+        node(SemanticsTags.DISPLAY_EXPRESSION).assertTextEquals("sin(30)+tan⁻¹(0.5)")
+    }
+
+    @Test
     fun `given angle mode when shown then display indicator and key show it`() {
         setContent(panelClosed.copy(angleMode = AngleMode.DEG))
 

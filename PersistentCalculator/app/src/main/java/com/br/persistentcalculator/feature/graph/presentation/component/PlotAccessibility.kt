@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import com.br.persistentcalculator.R
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
+import com.br.persistentcalculator.core.ui.format.listText
 import com.br.persistentcalculator.feature.graph.domain.model.Viewport
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent
 import com.br.persistentcalculator.feature.graph.presentation.event.GraphUiEvent.ViewportEvent
@@ -28,7 +29,7 @@ internal fun plotDescription(functions: List<FunctionInputUi>, plots: List<PlotU
         plotValueText(it, formatter).orEmpty()
     }
     if (drawn.isEmpty()) return stringResource(R.string.cd_graph_empty, xMin, xMax, yMin, yMax)
-    val names = drawn.map { stringResource(R.string.cd_function_equals, it.labelNumber.toString(), it.text) }.joinToString(separator = ", ")
+    val names = listText(drawn.map { stringResource(R.string.cd_function_equals, it.labelNumber.toString(), it.text) })
     return pluralStringResource(R.plurals.cd_graph_summary, drawn.size, drawn.size, names, xMin, xMax, yMin, yMax)
 }
 

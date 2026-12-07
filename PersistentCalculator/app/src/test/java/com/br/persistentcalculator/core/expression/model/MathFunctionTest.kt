@@ -14,4 +14,20 @@ class MathFunctionTest {
     fun `given function without other spellings when shown then its canonical name is used`() {
         assertEquals("ln", MathFunction.LN.preferredSpelling)
     }
+
+    @Test
+    fun `given function with a pt-BR spelling when shown then the international spelling is still preferred`() {
+        assertEquals("sin", MathFunction.SIN.preferredSpelling)
+        assertEquals("tan", MathFunction.TAN.preferredSpelling)
+        assertEquals("sin⁻¹", MathFunction.ASIN.preferredSpelling)
+        assertEquals("tan⁻¹", MathFunction.ATAN.preferredSpelling)
+    }
+
+    @Test
+    fun `given pt-BR trigonometric names when listing spellings then they are accepted`() {
+        assertEquals(listOf("sin", "sen"), MathFunction.SIN.spellings)
+        assertEquals(listOf("tan", "tg"), MathFunction.TAN.spellings)
+        assertEquals(listOf("asin", "sin⁻¹", "sen⁻¹"), MathFunction.ASIN.spellings)
+        assertEquals(listOf("atan", "tan⁻¹", "tg⁻¹"), MathFunction.ATAN.spellings)
+    }
 }

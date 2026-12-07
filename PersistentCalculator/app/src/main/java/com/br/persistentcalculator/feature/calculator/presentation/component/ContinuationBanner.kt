@@ -25,6 +25,7 @@ import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.ui.SemanticsTags
 import com.br.persistentcalculator.core.ui.format.NumberFormatter
+import com.br.persistentcalculator.core.ui.format.rememberExpressionFormatter
 import com.br.persistentcalculator.feature.calculator.presentation.state.ContinuationUi
 import java.math.BigDecimal
 
@@ -40,9 +41,10 @@ private object BannerLayout {
 fun ContinuationBanner(continuation: ContinuationUi, onDiscard: () -> Unit, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) { NumberFormatter(locale) }
+    val expressionFormatter = rememberExpressionFormatter()
     val text = stringResource(
         R.string.continuation_banner,
-        formatter.formatExpression(continuation.expression),
+        expressionFormatter.format(continuation.expression),
         formatter.formatResult(continuation.result),
     )
     Row(

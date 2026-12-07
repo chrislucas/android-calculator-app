@@ -65,7 +65,6 @@
     <string name="redo">Refazer</string>
     <string name="session_tape_show">Mostrar fita da sessão</string>
     <string name="session_tape_hide">Recolher fita da sessão</string>
-    <string name="session_tape_entry">%1$s = %2$s</string>
     <plurals name="session_tape_count">
         <item quantity="one">%d conta</item>
         <item quantity="many">%d contas</item>
@@ -107,7 +106,6 @@
     <string name="history_empty_text">As contas que você concluir com = aparecem aqui.</string>
     <string name="history_continuation">Continuação de outra conta</string>
     <string name="history_open_detail">Ver detalhes</string>
-    <string name="history_result">= %1$s</string>
     <string name="history_deleted">Conta excluída</string>
     <string name="history_copy_result">Copiar resultado</string>
     <string name="history_result_copied">Resultado copiado</string>
@@ -158,6 +156,8 @@
     <string name="cd_fit">Voltar à vista padrão</string>
     <string name="cd_power">elevado a</string>
     <string name="cd_close_parenthesis">fechar parêntese</string>
+    <string name="graph_chip_sin">sen(</string>
+    <string name="graph_chip_tan">tg(</string>
     <plurals name="cd_graph_summary">
         <item quantity="one">Gráfico com %1$d função: %2$s. x de %3$s a %4$s, y de %5$s a %6$s</item>
         <item quantity="many">Gráfico com %1$d funções: %2$s. x de %3$s a %4$s, y de %5$s a %6$s</item>
@@ -171,7 +171,7 @@
     <!-- Análise de funções (spec 12) -->
     <string name="graph_analyze">Analisar</string>
     <string name="graph_more_options">Mais opções do gráfico</string>
-    <string name="graph_points">Pontos</string>
+    <string name="graph_points_count">Pontos (%1$d)</string>
     <plurals name="cd_graph_points">
         <item quantity="one">%1$d ponto notável. Mostrar a lista</item>
         <item quantity="many">%1$d pontos notáveis. Mostrar a lista</item>
