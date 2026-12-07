@@ -9,6 +9,7 @@ import com.br.persistentcalculator.feature.graph.domain.model.FunctionAnalysis
 import com.br.persistentcalculator.feature.graph.domain.model.PlotFunction
 import com.br.persistentcalculator.feature.graph.domain.model.Viewport
 import com.br.persistentcalculator.feature.graph.domain.parser.FunctionDefinitionParser
+import java.math.BigDecimal
 import kotlin.math.PI
 import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
@@ -42,6 +43,45 @@ class FunctionAnalyzerTest {
         val line = analysis.pointsByFunction.getValue("l")
         assertEquals(0.0, line.single().x, 1e-12)
         assertEquals(CriticalPointType.ROOT, line.single().type)
+    }
+
+    @Test
+    fun `given extrema and double roots found by search when analyzed then x is the shortest decimal that is as good`() {
+        val analysis = analyzer.analyze(
+            listOf(function("p", "x^2-4"), function("s", "x^2"), function("t", "(x-1)^2")),
+            standard,
+            AngleMode.RAD,
+        )
+
+        val minimum = analysis.pointsByFunction.getValue("p").ofType(CriticalPointType.MINIMUM).single()
+        assertEquals(0.0, minimum.x, 0.0)
+        assertEquals(-4.0, minimum.y, 0.0)
+        val square = analysis.pointsByFunction.getValue("s")
+        assertEquals(listOf(0.0, 0.0), square.map { it.x })
+        assertEquals(1.0, analysis.pointsByFunction.getValue("t").ofType(CriticalPointType.MINIMUM).single().x, 0.0)
+    }
+
+    @Test
+    fun `given sine maximum when analyzed then x keeps only the digits double precision can tell apart`() {
+        val analysis = analyzer.analyze(listOf(function("s", "sin(x)")), Viewport(0.0, 3.0, -2.0, 2.0), AngleMode.RAD)
+
+        val maximum = analysis.pointsByFunction.getValue("s").ofType(CriticalPointType.MAXIMUM).single()
+        assertEquals(PI / 2, maximum.x, 1e-7)
+        val digits = BigDecimal(maximum.x.toString()).stripTrailingZeros().precision()
+        assertTrue("x = ${maximum.x} tem $digits algarismos", digits <= 10)
+        assertEquals(1.0, maximum.y, 1e-15)
+    }
+
+    @Test
+    fun `given simple roots and crossings when analyzed then they keep full precision`() {
+        val analysis = analyzer.analyze(
+            listOf(function("s", "sin(x)"), function("c", "cos(x)")),
+            Viewport(2.0, 4.0, -2.0, 2.0),
+            AngleMode.RAD,
+        )
+
+        assertEquals(PI, analysis.pointsByFunction.getValue("s").ofType(CriticalPointType.ROOT).single().x, 1e-13)
+        assertEquals(5 * PI / 4, analysis.intersections.single().x, 1e-13)
     }
 
     @Test
