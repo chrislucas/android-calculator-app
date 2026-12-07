@@ -4,6 +4,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,9 +20,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.br.persistentcalculator.core.designsystem.theme.CalculatorTheme
+import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
 import com.br.persistentcalculator.core.designsystem.theme.PlotPalette
 import com.br.persistentcalculator.feature.graph.domain.model.CriticalPointType
 import com.br.persistentcalculator.feature.graph.domain.viewport.ScreenMapper
@@ -167,5 +173,24 @@ internal fun MarkerIcon(point: CriticalPointUi, modifier: Modifier = Modifier, s
         val outline = point.colorIndexes.getOrNull(1)?.let { colors[it.mod(colors.size)] }
         val radius = this.size.minDimension / 2 / MarkerGeometry.POLYGON_SCALE
         drawMarker(point.type, center, radius, fill, halo, haloWidth = 0f, outline, outlineWidth = 2.dp.toPx())
+    }
+}
+
+/** As quatro formas lado a lado: raiz, máximo, mínimo e interseção (preenchida com f₁, contorno de f₂). */
+@PreviewLightDark
+@Composable
+private fun MarkerIconPreview() {
+    PersistentCalculatorTheme {
+        Row(
+            modifier = Modifier.background(CalculatorTheme.colors.background).padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            listOf(
+                CriticalPointUi(CriticalPointType.ROOT, 0.0, 0.0, listOf(0)),
+                CriticalPointUi(CriticalPointType.MAXIMUM, 0.0, 0.0, listOf(1)),
+                CriticalPointUi(CriticalPointType.MINIMUM, 0.0, 0.0, listOf(2)),
+                CriticalPointUi(CriticalPointType.INTERSECTION, 0.0, 0.0, listOf(0, 1)),
+            ).forEach { MarkerIcon(it, size = 24.dp) }
+        }
     }
 }

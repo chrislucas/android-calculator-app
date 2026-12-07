@@ -58,7 +58,7 @@ internal fun ValueTableSheet(table: ValueTableUi, onEvent: (GraphUiEvent) -> Uni
     ModalBottomSheet(
         onDismissRequest = { onEvent(TableEvent.Dismissed) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = CalculatorTheme.colors.overlaySurface,
+        containerColor = CalculatorTheme.colors.keySurface,
         modifier = Modifier.testTag(SemanticsTags.GRAPH_TABLE_SHEET),
     ) {
         ValueTableContent(table, onEvent)
@@ -213,7 +213,7 @@ private fun ValueTableContentPreview() {
         ValueTableRow(x, listOf(x.toDouble() * x.toDouble(), kotlin.math.sqrt(x.toDouble())))
     }
     PersistentCalculatorTheme {
-        Surface(color = CalculatorTheme.colors.overlaySurface) {
+        Surface(color = CalculatorTheme.colors.keySurface) {
             ValueTableContent(ValueTableUi("-1", "0.2", null, listOf(0, 1), rows, isTruncated = false), onEvent = {})
         }
     }
@@ -223,7 +223,7 @@ private fun ValueTableContentPreview() {
 @Composable
 private fun ValueTableContentErrorPreview() {
     PersistentCalculatorTheme {
-        Surface(color = CalculatorTheme.colors.overlaySurface) {
+        Surface(color = CalculatorTheme.colors.keySurface) {
             ValueTableContent(
                 ValueTableUi(
                     "-1",

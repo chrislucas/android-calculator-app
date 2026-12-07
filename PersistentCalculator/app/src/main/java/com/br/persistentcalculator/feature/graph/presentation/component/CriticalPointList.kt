@@ -48,7 +48,7 @@ internal fun CriticalPointListSheet(analysis: AnalysisUi, onPointClick: (Critica
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = CalculatorTheme.colors.overlaySurface,
+        containerColor = CalculatorTheme.colors.keySurface,
     ) {
         CriticalPointListContent(analysis, onPointClick)
     }
@@ -178,6 +178,6 @@ private fun CriticalPointListPreview() {
         ),
     )
     PersistentCalculatorTheme {
-        Surface(color = CalculatorTheme.colors.overlaySurface) { CriticalPointListContent(analysis, onPointClick = {}) }
+        Surface(color = CalculatorTheme.colors.keySurface) { CriticalPointListContent(analysis, onPointClick = {}) }
     }
 }
