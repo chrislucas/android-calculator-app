@@ -1,7 +1,8 @@
 package com.br.persistentcalculator.feature.graph.presentation.component
 
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.ComposeUiTestConfig
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.br.persistentcalculator.core.designsystem.theme.PersistentCalculatorTheme
@@ -26,7 +27,7 @@ import org.robolectric.annotation.Config
 @Config(qualifiers = "w411dp-h891dp")
 class AnimationScaleRobolectricTest {
     @get:Rule
-    val composeRule = createComposeRule(effectContext = NoAnimations)
+    val composeRule = createComposeRule(ComposeUiTestConfig(effectContext = NoAnimations))
 
     private object NoAnimations : MotionDurationScale {
         override val scaleFactor = 0f

@@ -23,7 +23,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,7 +56,7 @@ import java.math.BigDecimal
 internal fun ValueTableSheet(table: ValueTableUi, onEvent: (GraphUiEvent) -> Unit) {
     ModalBottomSheet(
         onDismissRequest = { onEvent(TableEvent.Dismissed) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberFullSheetState(),
         containerColor = CalculatorTheme.colors.keySurface,
         modifier = Modifier.testTag(SemanticsTags.GRAPH_TABLE_SHEET),
     ) {

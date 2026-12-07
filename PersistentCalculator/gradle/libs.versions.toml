@@ -1,7 +1,7 @@
 [versions]
 # SDKs (lidos pelo persistentcalculator.android.application)
 compileSdk = "37"
-compileSdkMinor = "0"
+compileSdkMinor = "1"
 minSdk = "24"
 targetSdk = "36"
 
