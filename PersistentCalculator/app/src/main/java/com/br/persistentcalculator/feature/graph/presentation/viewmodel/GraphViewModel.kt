@@ -214,9 +214,10 @@ class GraphViewModel(
 
             AnalysisEvent.PointCardDismissed -> analysis.select(null)
 
-            is AnalysisEvent.PointListItemClicked -> sendEffect(
-                GraphUiEffect.AnimateViewportTo(viewport.centeredOn(event.point.x, event.point.y)),
-            )
+            is AnalysisEvent.PointListItemClicked -> {
+                analysis.select(event.point)
+                sendEffect(GraphUiEffect.AnimateViewportTo(viewport.centeredOn(event.point.x, event.point.y)))
+            }
         }
     }
 
@@ -269,7 +270,7 @@ class GraphViewModel(
         const val MAX_Y_TICK_TARGET = 16
         const val KEY_ANGLE_MODE = "graph.angle_mode"
 
-        /** O cartão só fica aberto enquanto o ponto dele está na análise atual. */
+        /** O cartão só fica aberto enquanto o ponto dele (ou ele recalculado: [AnalysisUi.pointMatching]) está na análise atual. */
         fun toUiState(isLoaded: Boolean, screen: ScreenParts, parts: AnalysisParts): GraphUiState {
             if (!isLoaded) return GraphUiState.Loading
             return GraphUiState.Ready(
@@ -281,7 +282,9 @@ class GraphViewModel(
                 angleMode = screen.angleMode,
                 isAnalysisEnabled = parts.isAnalysisEnabled,
                 analysis = parts.analysis,
-                selectedPoint = parts.selected?.takeIf { point -> parts.analysis?.allPoints?.contains(point) == true },
+                selectedPoint = parts.selected?.let { point ->
+                    parts.analysis?.pointMatching(point, GraphAnalysis.SELECTION_MATCH_FRACTION * screen.viewport.viewport.width)
+                },
                 table = parts.table,
                 isClearConfirmationVisible = parts.isClearConfirmationVisible,
             )

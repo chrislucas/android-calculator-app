@@ -190,19 +190,41 @@ class GraphViewModelAnalysisTest {
     }
 
     @Test
-    fun `given list item clicked when handled then the viewport is animated to center on the point`() = runViewModelTest {
-        val viewModel = analyzing(plotted(createViewModel(), "x^2-4"))
-        val effects = effectsOf(viewModel)
-        val minimum = viewModel.ready.analysis!!.allPoints.single { it.type == CriticalPointType.MINIMUM }
+    fun `given another card open when a list item is clicked then its card opens and the viewport is animated to center on it`() =
+        runViewModelTest {
+            val viewModel = analyzing(plotted(createViewModel(), "x^2-4"))
+            val effects = effectsOf(viewModel)
+            val points = viewModel.ready.analysis!!.allPoints
+            val minimum = points.single { it.type == CriticalPointType.MINIMUM }
+            viewModel.onEvent(AnalysisEvent.PointTapped(points.first { it.type == CriticalPointType.ROOT }))
 
-        viewModel.onEvent(AnalysisEvent.PointListItemClicked(minimum))
-        runCurrent()
+            viewModel.onEvent(AnalysisEvent.PointListItemClicked(minimum))
+            runCurrent()
 
-        val target = (effects.single() as GraphUiEffect.AnimateViewportTo).target
-        assertEquals(minimum.x, (target.xMin + target.xMax) / 2, 1e-9)
-        assertEquals(minimum.y, (target.yMin + target.yMax) / 2, 1e-9)
-        assertEquals(viewModel.ready.viewport.width, target.width, 1e-9)
-        assertEquals(viewModel.ready.viewport.height, target.height, 1e-9)
+            assertEquals(minimum, viewModel.ready.selectedPoint)
+
+            val target = (effects.single() as GraphUiEffect.AnimateViewportTo).target
+            assertEquals(minimum.x, (target.xMin + target.xMax) / 2, 1e-9)
+            assertEquals(minimum.y, (target.yMin + target.yMax) / 2, 1e-9)
+            assertEquals(viewModel.ready.viewport.width, target.width, 1e-9)
+            assertEquals(viewModel.ready.viewport.height, target.height, 1e-9)
+        }
+
+    @Test
+    fun `given a selected point when the graph moves and is analyzed again then the card follows the same point`() = runViewModelTest {
+        val viewModel = analyzing(plotted(createViewModel(), "sin(x)+x/3"))
+        // Recalculado com o gráfico 0,37 à direita, este máximo passa de x = 8,1938186 para 8,1938185.
+        val maximum = viewModel.ready.analysis!!.allPoints.last { it.type == CriticalPointType.MAXIMUM }
+        viewModel.onEvent(AnalysisEvent.PointTapped(maximum))
+        val moved = viewModel.ready.viewport.let { Viewport(it.xMin + 0.37, it.xMax + 0.37, it.yMin, it.yMax) }
+
+        viewModel.onEvent(ViewportEvent.AnimationFrame(moved))
+        advanceUntilIdle()
+
+        val selected = viewModel.ready.selectedPoint!!
+        assertEquals(CriticalPointType.MAXIMUM, selected.type)
+        assertEquals(maximum.x, selected.x, 1e-6)
+        assertTrue(selected in viewModel.ready.analysis!!.allPoints)
     }
 
     @Test
