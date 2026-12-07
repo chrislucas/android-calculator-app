@@ -74,6 +74,7 @@ internal fun GraphScreen(onNavigateBack: () -> Unit, viewModel: GraphViewModel =
         when (effect) {
             is GraphUiEffect.AnimateViewportTo -> when (val state = viewModel.uiState.value) {
                 is GraphUiState.Ready -> motion.animateTo(state.viewport, effect.target, viewModel::onEvent)
+                GraphUiState.Loading -> Unit
             }
 
             is GraphUiEffect.ShowMessage -> snackbarHostState.showSnackbar(resources.getString(effect.messageRes))
@@ -99,6 +100,10 @@ internal fun GraphContent(
     motion: ViewportMotion = rememberViewportMotion(),
 ) {
     when (uiState) {
+        GraphUiState.Loading -> Box(
+            modifier.fillMaxSize().background(CalculatorTheme.colors.background).testTag(SemanticsTags.GRAPH_LOADING),
+        )
+
         is GraphUiState.Ready -> Box(
             modifier = modifier.fillMaxSize().background(
                 CalculatorTheme.colors.background,

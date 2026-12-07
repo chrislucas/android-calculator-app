@@ -18,6 +18,8 @@ internal data class ViewportState(val viewport: Viewport, val canvasSize: IntSiz
  * [ScreenMapper] e guarda viewport e tamanho no [SavedStateHandle] a cada mudança.
  *
  * - Sem viewport salvo, o primeiro tamanho do canvas define o padrão com unidades quadradas.
+ * - Viewport gravado no DataStore ([restoreStored], spec 12) não traz o tamanho do canvas: no primeiro tamanho, a faixa de
+ *   `x` e o centro ficam e a de `y` se ajusta para unidades quadradas.
  * - Quando o canvas muda de tamanho (rotação), a faixa de `x` fica e a de `y` acompanha a nova proporção, mantendo a
  *   relação entre as unidades dos dois eixos.
  * - Os gestos mudam o viewport na hora ([transform]); zoom por botão, toque duplo, enquadrar e as ações de acessibilidade
@@ -25,6 +27,11 @@ internal data class ViewportState(val viewport: Viewport, val canvasSize: IntSiz
  */
 internal class GraphViewport(private val savedStateHandle: SavedStateHandle) {
     private val restoredViewport = savedStateHandle.get<DoubleArray>(KEY_VIEWPORT)?.let { Viewport(it[0], it[1], it[2], it[3]) }
+    private var storedViewport: Viewport? = null
+
+    /** O [SavedStateHandle] tem viewport: ele vale mais que o gravado no DataStore (spec 12, R3.3). */
+    val hasSavedState: Boolean = restoredViewport != null
+
     private val _state = MutableStateFlow(
         ViewportState(
             viewport = restoredViewport ?: Viewport.standard(aspectRatio = 1.0),
@@ -41,10 +48,18 @@ internal class GraphViewport(private val savedStateHandle: SavedStateHandle) {
         if (widthPx <= 0 || heightPx <= 0 || previous.canvasSize == size) return
         val viewport = when {
             previous.canvasSize != null -> keepingUnits(previous.viewport, previous.canvasSize, size)
+            storedViewport != null -> keepingUnits(previous.viewport, previous = null, size)
             restoredViewport == null -> Viewport.standard(aspectRatio = heightPx.toDouble() / widthPx)
             else -> previous.viewport
         }
         publish(ViewportState(viewport, size))
+    }
+
+    /** Viewport gravado no DataStore; com o canvas já medido, ajusta `y` na hora. */
+    fun restoreStored(viewport: Viewport) {
+        storedViewport = viewport
+        val size = _state.value.canvasSize
+        publish(ViewportState(if (size == null) viewport else keepingUnits(viewport, previous = null, size), size))
     }
 
     /** Arrastar e pinça (R4.1): desloca pelo [panPx] e aproxima [zoom] vezes mantendo o [centroidPx] sob os dedos. */
@@ -72,6 +87,10 @@ internal class GraphViewport(private val savedStateHandle: SavedStateHandle) {
     /** Enquadrar (R4.4): o viewport padrão com unidades quadradas para o canvas atual. */
     fun standard(): Viewport = Viewport.standard(aspectRatio = _state.value.canvasSize?.let { it.height.toDouble() / it.width } ?: 1.0)
 
+    /** O mesmo tamanho de janela, com ([x], [y]) no centro (spec 12, R1.5: item da lista de pontos). */
+    fun centeredOn(x: Double, y: Double): Viewport =
+        current.pan(deltaX = x - (current.xMin + current.xMax) / 2, deltaY = y - (current.yMin + current.yMax) / 2)
+
     /** A janela anda [PAN_FRACTION] da largura ou da altura na [direction] (LEFT mostra `x` menores). */
     fun panned(direction: PanDirection): Viewport = when (direction) {
         PanDirection.LEFT -> current.pan(-current.width * PAN_FRACTION, 0.0)
@@ -85,8 +104,9 @@ internal class GraphViewport(private val savedStateHandle: SavedStateHandle) {
         return ScreenMapper(current, size.width, size.height).toWorldX(positionPx.x.toDouble())
     }
 
-    private fun keepingUnits(viewport: Viewport, previous: IntSize, size: IntSize): Viewport {
-        val unitsRatio = (viewport.height / previous.height) / (viewport.width / previous.width)
+    /** A faixa de `x` e o centro ficam; `y` se ajusta a [size] com a relação de unidades de [previous] (sem ele, quadradas). */
+    private fun keepingUnits(viewport: Viewport, previous: IntSize?, size: IntSize): Viewport {
+        val unitsRatio = previous?.let { (viewport.height / it.height) / (viewport.width / it.width) } ?: 1.0
         val newHeight = viewport.width / size.width * size.height * unitsRatio
         return viewport.zoomAxes(1.0, viewport.height / newHeight, (viewport.xMin + viewport.xMax) / 2, (viewport.yMin + viewport.yMax) / 2)
     }

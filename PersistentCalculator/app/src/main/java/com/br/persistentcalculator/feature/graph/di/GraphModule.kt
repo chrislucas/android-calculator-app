@@ -9,7 +9,10 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
-/** Gráficos: leitura das funções e amostragem (domínio puro da spec 10) e o ViewModel. Registrado em `app.AppModules`. */
+/**
+ * Gráficos: leitura das funções e amostragem (domínio puro da spec 10) e o ViewModel, que usa também o [graphDataModule]
+ * (spec 12). Registrado em `app.AppModules`.
+ */
 val graphModule = module {
     factory { FunctionDefinitionParser(engine = get()) }
     factory { DiscontinuityDetector() }
@@ -19,6 +22,10 @@ val graphModule = module {
             savedStateHandle = get(),
             parser = get(),
             sampler = get(),
+            analyzer = get(),
+            tableBuilder = get(),
+            functionRepository = get(),
+            preferencesRepository = get(),
             idProvider = get(),
             defaultDispatcher = get(named(DispatcherNames.DEFAULT)),
             mainDispatcher = get(named(DispatcherNames.MAIN)),

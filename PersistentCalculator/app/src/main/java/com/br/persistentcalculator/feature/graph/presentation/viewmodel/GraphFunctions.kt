@@ -5,6 +5,7 @@ import com.br.persistentcalculator.core.common.IdProvider
 import com.br.persistentcalculator.core.expression.CompiledExpression
 import com.br.persistentcalculator.core.expression.model.ExpressionError
 import com.br.persistentcalculator.core.expression.model.ExpressionResult
+import com.br.persistentcalculator.feature.graph.domain.model.StoredGraphFunction
 import com.br.persistentcalculator.feature.graph.domain.parser.FunctionDefinitionParser
 import com.br.persistentcalculator.feature.graph.presentation.state.FunctionInputUi
 import com.br.persistentcalculator.feature.graph.presentation.state.GraphUiState
@@ -30,6 +31,13 @@ internal data class FunctionEntry(
     val revision: Int = 0,
 ) {
     fun toUi() = FunctionInputUi(id, text, colorIndex, isVisible, error, revision)
+
+    /** Erro tira a curva; expressão válida a substitui e sobe a [revision]; `null` (campo vazio) limpa as duas. */
+    fun validated(result: ExpressionResult<CompiledExpression>?): FunctionEntry = when (result) {
+        null -> copy(compiled = null, error = null)
+        is ExpressionResult.Success -> copy(compiled = result.value, error = null, revision = revision + 1)
+        is ExpressionResult.Failure -> copy(compiled = null, error = result.error)
+    }
 }
 
 /**
@@ -40,6 +48,8 @@ internal data class FunctionEntry(
  *   Erro tira a curva; expressão válida a substitui e sobe a `revision`. Campo vazio não é erro: só não desenha.
  * - Cada função nova recebe a menor cor livre, e com ela o rótulo `fₙ`.
  * - Texto, cor e visibilidade vão para o [SavedStateHandle] a cada mudança; na restauração, as funções são validadas na hora.
+ * - Sem nada no [SavedStateHandle] ([hasSavedState] falso), o [GraphViewModel] traz as funções gravadas com [restoreStored]
+ *   (spec 12, R3.3).
  */
 internal class GraphFunctions(
     private val savedStateHandle: SavedStateHandle,
@@ -49,7 +59,12 @@ internal class GraphFunctions(
     private val mainDispatcher: CoroutineDispatcher,
     private val defaultDispatcher: CoroutineDispatcher,
 ) {
-    private val _entries = MutableStateFlow(restore() ?: listOf(newEntry(colorIndex = 0)))
+    private val savedEntries = restore()
+
+    /** O processo morreu com a tela aberta: o [SavedStateHandle] tem prioridade sobre o armazenamento (spec 12, R3.3). */
+    val hasSavedState: Boolean = savedEntries != null
+
+    private val _entries = MutableStateFlow(savedEntries ?: listOf(newEntry(colorIndex = 0)))
     val entries: StateFlow<List<FunctionEntry>> = _entries.asStateFlow()
 
     private val pendingValidations = mutableMapOf<String, Job>()
@@ -82,16 +97,23 @@ internal class GraphFunctions(
         update { entries -> entries.filterNot { it.id == id } }
     }
 
+    /** Funções lidas do `graph.db`, validadas na hora; lista vazia deixa uma função vazia na primeira cor. */
+    fun restoreStored(stored: List<StoredGraphFunction>) {
+        if (stored.isEmpty()) return
+        update { stored.map { FunctionEntry(it.id, it.source, it.colorIndex, it.isVisible).validated(validate(it.source)) } }
+    }
+
+    /** **Limpar gráficos** (spec 12, R3.4): volta a uma função vazia na primeira cor. */
+    fun clear() {
+        pendingValidations.values.forEach(Job::cancel)
+        pendingValidations.clear()
+        update { listOf(newEntry(colorIndex = 0)) }
+    }
+
     private fun newEntry(colorIndex: Int) = FunctionEntry(id = idProvider.newId(), text = "", colorIndex = colorIndex, isVisible = true)
 
     /** `null` para o campo vazio: sem curva e sem erro. */
     private fun validate(text: String): ExpressionResult<CompiledExpression>? = text.takeIf { it.isNotBlank() }?.let(parser::parse)
-
-    private fun FunctionEntry.validated(result: ExpressionResult<CompiledExpression>?): FunctionEntry = when (result) {
-        null -> copy(compiled = null, error = null)
-        is ExpressionResult.Success -> copy(compiled = result.value, error = null, revision = revision + 1)
-        is ExpressionResult.Failure -> copy(compiled = null, error = result.error)
-    }
 
     private fun update(transform: (List<FunctionEntry>) -> List<FunctionEntry>) {
         _entries.update(transform)
