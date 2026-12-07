@@ -111,7 +111,7 @@ $$e_{k+1} \approx \frac{f''(r)}{2f'(r)}\, e_k^2,$$
 
 ou seja, convergência quadrática: o número de algarismos corretos dobra a cada passo. Com derivada aproximada, de erro relativo $\eta$, aparece um termo linear: $e_{k+1} \approx C e_k^2 + \eta\, e_k$. Como $\eta \sim \varepsilon^{2/3} \approx 3{,}7\times10^{-11}$ (§2.3), esse termo só importa quando o erro já está perto da precisão da máquina. Longe da raiz, a bisseção reduz o cerco pela metade, e a convergência é ao menos linear com razão 1/2.
 
-Há uma nuance que o KDoc ("converge sempre, ao menos linearmente") não detalha. Um passo de Newton aceito garante que $\lvert f\rvert$ não aumenta e que o ponto fica dentro do cerco. Ele **não** garante que o cerco encolha pela metade. O `rtsafe` do *Numerical Recipes* usa um critério mais forte: rejeita Newton se o passo não for menor que metade do anterior. Aqui o término é garantido pelo teto de 100 iterações. A redução geométrica do cerco só vale nos passos de bisseção. Em raiz múltipla com troca de sinal, como `x^3`, Newton é aceito e converge linearmente com razão $(m-1)/m = 2/3$, em vez de 1/2.
+Há uma nuance, que o KDoc de `refine` registra desde o PR #20 (antes ele prometia "converge sempre, ao menos linearmente"). Um passo de Newton aceito garante que $\lvert f\rvert$ não aumenta e que o ponto fica dentro do cerco. Ele **não** garante que o cerco encolha pela metade. O `rtsafe` do *Numerical Recipes* usa um critério mais forte: rejeita Newton se o passo não for menor que metade do anterior. Aqui o término é garantido pelo teto de 100 iterações. A redução geométrica do cerco só vale nos passos de bisseção. Em raiz múltipla com troca de sinal, como `x^3`, Newton é aceito e converge linearmente com razão $(m-1)/m = 2/3$, em vez de 1/2.
 
 **Critério de parada.** Na fase quadrática, $\lvert x_{k+1}-x_k\rvert \approx \lvert e_k\rvert$. Parar com passo de $10^{-12}$ deixa um erro da ordem de $C\cdot10^{-24}$, isto é, o ruído do `Double`. Se o último passo foi bisseção, o erro é a própria tolerância. Por isso a [spec 10](../../.kiro/specs/10-motor-graficos/design.md) testa `x²−2` com $10^{-12}$ absoluto e as raízes de `sin` com $10^{-12}\cdot\max(1,\lvert x\rvert)$.
 
@@ -241,7 +241,12 @@ Como $r$ é raiz de $r^2 + r - 1 = 0$, vale $r^2 = 1 - r$, e então $d' = a + (1
 
 **Quantas iterações.** São $n = \lceil \ln(L/\tau)/\ln\varphi \rceil$, com $\tau = 10^{-10}\max(1,\lvert a\rvert,\lvert b\rvert)$. Com a largura visível padrão de 20, o intervalo da grade é $L = 0{,}02$, o que dá $\ln(2\times10^8)/\ln\varphi \approx 39{,}7$, ou seja, 40 iterações e 42 avaliações. Para raiz dupla o intervalo tem dois passos ($L = 0{,}04$), o que dá 42 iterações.
 
-**Empates e `NaN`.** A comparação é estrita (`fc < fd`), então um empate descarta a parte da esquerda. Na zona onde $f$ é plana em `Double` (§3.4), todas as comparações empatam, e o ponto final depende de onde o intervalo entrou nessa zona. Na prática ele é arbitrário dentro do platô. O KDoc diz que "`NaN` perde toda comparação, então o lado indefinido é descartado". Isso é exato quando o `NaN` está em `c`. Se o `NaN` estiver em `d`, `fc < NaN` é falso e o código descarta a **esquerda**, mantendo o lado indefinido (ver §9).
+**Empates e `NaN`.** A comparação é estrita (`fc < fd`), então um empate descarta a parte da esquerda. Na zona onde $f$ é plana em `Double` (§3.4), todas as comparações empatam, e o ponto final depende de onde o intervalo entrou nessa zona. Na prática ele é arbitrário dentro do platô. Com `NaN`, a regra é descartar o lado indefinido. `keepsLeft(fc, fd)` vale `fc < fd || (fd.isNaN() && !fc.isNaN())`:
+- com `NaN` em `c`, toda comparação dá falso e a esquerda sai;
+- com `NaN` só em `d`, a direita sai;
+- com os dois indefinidos, sai a esquerda.
+
+Até o PR #20 a condição era só `fc < fd`, e um `NaN` em `d` fazia o código descartar a **esquerda**, mantendo o lado indefinido. O [GoldenSectionSearchTest.kt](../../app/src/test/java/com/br/persistentcalculator/feature/graph/domain/analysis/GoldenSectionSearchTest.kt) cobre os dois lados (`(x − 0,3)²` indefinida para x > 0,5, e o espelho).
 
 ### 3.3 Teste de continuidade: polos com derivada que troca de sinal
 
@@ -421,7 +426,7 @@ O pedido (`AnalysisRequest`) combina as funções desenhadas, o viewport (com `d
 
 - **Espera de 300 ms**: se o bloco anterior estava no `delay`, o cancelamento é imediato. Só um viewport que fica parado 300 ms chega ao `analyze`. O teste com 10 quadros a cada 100 ms verifica que nenhuma análise nova roda durante o gesto, e que roda exatamente uma, com o viewport final, 300 ms após o último quadro. Com ~54 000 avaliações por análise no pior caso, analisar a cada quadro seria inviável (decisão D3 da spec 12).
 - **Descarte do obsoleto**: se o bloco anterior já estava no `withContext(defaultDispatcher)`, o `withContext` lança `CancellationException` ao terminar, e o resultado nunca é atribuído a `_result`. O teste "older request never runs" usa um dispatcher de teste em que a análise antiga fica pendente e confirma que ela nunca é executada.
-- **Cancelamento cooperativo, com ressalva**: o `FunctionAnalyzer` é código puro, sem pontos de suspensão nem `ensureActive()`. Uma análise que **já começou** num dispatcher real roda até o fim, e só então é descartada. O cancelamento garante a correção (nada obsoleto chega à tela), mas não economiza a CPU já em uso. Para economizar, o analisador teria de checar cancelamento entre funções, por exemplo virando `suspend` ou recebendo um callback de verificação.
+- **Cancelamento cooperativo**: o `FunctionAnalyzer` é código puro e síncrono, mas `analyze` recebe `checkCancelled`, que ele chama antes de cada buscador (raízes e extremos de cada função, interseções de cada par). O `GraphAnalysis` passa `ensureActive`. Uma análise que ficou obsoleta para no próximo buscador, em vez de rodar até o fim e só então ser descartada, como acontecia até o PR #20. O domínio continua sem depender de corrotinas: quem decide o que é "cancelado" é quem chama.
 - A spec de design previa `debounce(300).mapLatest`. A implementação usa `collectLatest` + `delay`, que tem o mesmo efeito sem a API `FlowPreview` (registrado na ordem de execução, linha 12).
 
 ```mermaid
@@ -524,16 +529,16 @@ Os campos também evitam o `Double` na entrada. O início e o fim vêm dos **ró
 4. A R2.1 fala em "função selecionada (ou todas)". O código usa todas as visíveis.
 5. O pseudocódigo do Newton na [spec 10](../../.kiro/specs/10-motor-graficos/design.md) atualiza o cerco **depois** de calcular o candidato. O código atualiza **antes**, então o candidato de Newton é testado contra o cerco já encolhido. O efeito é equivalente ou mais estrito.
 
-**Comentários do código que não batem exatamente:**
+**Comentários do código que não batiam exatamente** (corrigidos no PR #20, junto com o código do item 7):
 
-6. O KDoc de `ShortestDecimal` diz que $f(x) = x^2 - 4$ é exatamente $-4$ para $\lvert x\rvert < 3\times10^{-8}$. Em binary64, com `x*x - 4` (ou `pow` corretamente arredondado), o limite é $\approx 1{,}49\times10^{-8}$ (§3.4). Pode ser só uma aproximação folgada no comentário. Não conferi como o motor avalia `^`.
-7. O KDoc de `GoldenSectionSearch` diz que o lado indefinido é descartado. Isso vale com `NaN` em `c`, mas com `NaN` em `d` o código descarta a esquerda (§3.2). Na prática o `ExtremaFinder` só refina intervalos com derivada finita nas duas pontas, o que torna o caso raro. O impacto real não foi medido.
-8. O KDoc de `RootFinder.refine` diz "converge sempre (ao menos linearmente)". A redução geométrica do cerco só é garantida nos passos de bisseção. O término é garantido pelo teto de 100 iterações (§2.2).
-9. O KDoc de `ShortestDecimal` diz "errado do 8º algarismo em diante" para $1{,}57079633971$. O primeiro algarismo errado é a 8ª casa decimal, que é o 9º algarismo significativo.
+6. O KDoc de `ShortestDecimal` dizia que $f(x) = x^2 - 4$ é exatamente $-4$ para $\lvert x\rvert < 3\times10^{-8}$. Em binary64, com `x*x - 4` (ou `pow` corretamente arredondado), o limite é $\approx 1{,}49\times10^{-8}$ (§3.4). O KDoc agora diz 1,49e-8.
+7. O KDoc de `GoldenSectionSearch` dizia que o lado indefinido era descartado. Isso valia com `NaN` em `c`, mas com `NaN` em `d` o código descartava a esquerda (§3.2). Na prática o `ExtremaFinder` só refina intervalos com derivada finita nas duas pontas, o que torna o caso raro. O código foi corrigido (`keepsLeft`, §3.2).
+8. O KDoc de `RootFinder.refine` dizia "converge sempre (ao menos linearmente)". A redução geométrica do cerco só é garantida nos passos de bisseção. O término é garantido pelo teto de 100 iterações (§2.2). O KDoc agora diz isso.
+9. O KDoc de `ShortestDecimal` dizia "errado do 8º algarismo em diante" para $1{,}57079633971$. O primeiro algarismo errado é a 8ª casa decimal, que é o 9º algarismo significativo. O KDoc agora diz "8ª casa decimal".
 
 **Lacunas de teste ou de exemplo:**
 
-10. Não há `GoldenSectionSearchTest`. A seção áurea é coberta indiretamente pelo `ExtremaFinderTest` e pelos testes de raiz dupla do `RootFinderTest`.
+10. Até o PR #20 não havia `GoldenSectionSearchTest`; a seção áurea só era coberta indiretamente pelo `ExtremaFinderTest` e pelos testes de raiz dupla do `RootFinderTest`. Agora há 5 casos diretos: parábola, mínimo na borda, mínimo longe de 0 e `NaN` de cada lado.
 11. `sin(1/x)` aparece só como exemplo na R1.6. Os testes de truncamento usam `sin(10*x)` no analisador e `sin(x)` em $[-200, 200]$ com 4000 intervalos nos buscadores.
 12. Nenhum número de tempo de análise foi medido para este documento. A ordem de execução registra só o tempo da amostragem do desenho (~0,6 ms para 1080 px), que é outro caminho de código.
 
