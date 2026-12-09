@@ -17,7 +17,8 @@ Feature nova `feature.converter`, no `:app`, organizada por pacotes como as outr
 | `converterModule` | `feature.converter.di` | sim |
 | `ConverterRoute(categoryId)` | `core.navigation` | sim |
 | `AppDrawer`, `AppDrawerItem` (R8) | `app` | sim |
-| Barra sem histórico e gráficos, com ☰ (R8.3) | `feature.calculator.presentation.component.CalculatorToolbar` | sim |
+| Linha de ferramentas sem histórico e gráficos, com ☰ (R8.3) | `feature.calculator.presentation.component.CalculatorToolbar` | sim |
+| Linha de ferramentas do conversor: ☰, título, inverter, copiar | `feature.converter.presentation.component.ConverterToolbar` | sim |
 
 Nenhuma feature importa outra: calculadora e conversor só recebem `onOpenDrawer`; o menu e as regras de pilha ficam em `app`.
 
@@ -159,21 +160,22 @@ sealed interface ConverterUiEffect {
 
 ### 4.2 Tela
 
-Retrato (de cima para baixo):
+Retrato (de cima para baixo), no mesmo modelo da calculadora: sem barra de topo, ações numa linha de ferramentas entre o conteúdo e o teclado (R8.7, decisão D11):
 
 ```
-┌ ☰  Velocidade ─────────────────────┐
+┌────────────────────────────────────┐
 │ De   [ km ▾ ] / [ h ▾ ]            │   seletor em duas partes (R5.1)
 │      100                           │   valor digitado, autoSize, separador do locale
-│              [ ⇅ ]                 │   inverter (R4.2)
 │ Para [ m ▾ ] / [ s ▾ ]             │
-│      27,7777777778          [⧉]    │   resultado (liveRegion) + copiar (R4.4)
+│      27,7777777778                 │   resultado (liveRegion)
 ├────────────────────────────────────┤
 │ ( /s )  /min   /h   /d             │   filtro de tempo da lista (R4.3), começa no tempo do destino
 │ mm/s   27.777,7777778              │
 │ cm/s   2.777,77777778              │
 │ …                                  │
 │ c      0,0000000926566931106       │
+├────────────────────────────────────┤
+│ ☰  Velocidade          [⇅]  [⧉]   │   ConverterToolbar: menu, título (heading), inverter (R4.2), copiar (R4.4)
 ├────────────────────────────────────┤
 │  7  8  9                           │   teclado (R3.1): CalculatorButton do core.designsystem
 │  4  5  6                           │
@@ -182,7 +184,8 @@ Retrato (de cima para baixo):
 └────────────────────────────────────┘
 ```
 
-- Paisagem e largura ≥ 600 dp: resultado e lista à esquerda, teclado à direita (R9.3), como o painel científico da spec 04.
+- `ConverterToolbar`: mesma altura e mesmo estilo da `CalculatorToolbar` (alvos de 48 dp com o `CalculatorIconButton` do `core.designsystem`, ícone de 20 dp, cores por papel). O `ToolbarButton` da calculadora é privado da feature; se a cópia passar de poucas linhas, ele sobe para `core.designsystem` nesta spec, e a calculadora passa a usá-lo de lá. O título é o nome da categoria, com `semantics { heading() }` (R9.1), e encolhe com reticências se faltar largura (fonte 200%). Como na calculadora, as ações ficam perto do polegar.
+- Paisagem e largura ≥ 600 dp: resultado, lista e linha de ferramentas à esquerda, teclado à direita (R9.4), como a calculadora em paisagem (spec 04).
 - `SpeedUnitSelector`: dois `ExposedDropdownMenuBox` lado a lado. O de distância lista as 9 distâncias (símbolo e nome) e, depois de um divisor, "c · velocidade da luz"; com `c`, o de tempo some. O seletor monta a unidade com `SpeedUnit.of(distance, time)` e emite `FromSelected(id)`/`ToSelected(id)`. O último tempo de cada lado, para voltar de `c`, é estado de UI (`rememberSaveable`).
 - Linha de apoio **opcional** da unidade escolhida (`UnitLabels.supportingText`): apelido na velocidade (`mi/h` → "mph", `nmi/h` → "nó (kn)"); a spec 18 usa a mesma linha para `10⁶ bytes` × `2²⁰ bytes`.
 - `AllUnitsList`: o filtro de tempo (`FilterChip`s) é estado de UI (`rememberSaveable`, chaveado pelo tempo do destino, R4.3 e R7.1) e filtra `allUnits` por `(unit as? SpeedUnit.Compound)?.time`; `c` passa sempre. Em categorias sem unidade composta (spec 18), a linha de filtros não aparece.
@@ -231,6 +234,7 @@ As regras ficam no `AppNavHost` (arquitetura §4, "regras de pilha só no `AppNa
 
 ### 5.3 Barra da calculadora (R8.3)
 
+- O ☰ entra na **linha de ferramentas que já existe** (`CalculatorToolbar`, entre o visor e o teclado), no lugar dos botões que saem. Nada de `TopAppBar` na tela nem de `topBar` no `Scaffold` da `MainActivity` (R8.7, D11). `PortraitKeyLayout.TOOLBAR_AND_DIVIDER` continua 56 + 16,5 dp, e o `PortraitKeyLayout` não muda.
 - `CalculatorToolbar(onMenuClick, onThemeClick, onScientificClick, onUndoClick, onRedoClick, onBackspaceClick, …)`: saem `onHistoryClick` e `onGraphClick`; o ☰ (`ic_menu`) é o primeiro à esquerda. Com seis alvos de 48 dp, o avanço de 8 dp da spec 13 deixa de ser necessário; mantê-lo ou removê-lo fica a critério de quem executar, desde que os alvos continuem ≥ 48 dp em 360 dp.
 - `calculatorDestination(onOpenDrawer, onToggleTheme)`: saem `onNavigateToHistory` e `onNavigateToGraph`, e os efeitos de navegação correspondentes no `CalculatorViewModel`, se existirem.
 - Tags: entra `TOOLBAR_MENU`; `TOOLBAR_HISTORY` e `TOOLBAR_GRAPH` saem de `SemanticsTags`. Menu: `DRAWER`, `DRAWER_ITEM_CALCULATOR`, `DRAWER_ITEM_HISTORY`, `DRAWER_ITEM_GRAPH`, `DRAWER_ITEM_CONVERTER_PREFIX` + id da categoria.
@@ -253,6 +257,7 @@ As regras ficam no `AppNavHost` (arquitetura §4, "regras de pilha só no `AppNa
 | D5 | Seletor em duas partes (distância / tempo) | Um menu com 37 itens | Duas escolhas curtas em vez de procurar numa lista longa. |
 | D6 | Categoria na **rota**, um item de menu por categoria | Abas na tela; "última categoria" no DataStore | Pedido do autor; menos estado: trocar de categoria é trocar de entrada na pilha. |
 | D7 | ☰ só na calculadora e no conversor | ☰ em todas as telas | Histórico e gráficos têm navegação interna (linhagem, folhas) e seta de voltar; mudá-los está fora do escopo (R10). |
+| D11 | ☰ na **linha de ferramentas** entre o visor e o teclado, sem barra de topo; o conversor segue o mesmo modelo | `TopAppBar` na tela, ou `topBar` no `Scaffold` da `MainActivity`, com o ☰ no canto superior (padrão do Material) | Decisão do autor. Uma barra de topo custa 64 dp: com o painel fechado, o teclado perderia uns 43 dp; com o painel aberto num celular de 411 × 891 dp, que já está no limite de 736,5 dp do `PortraitKeyLayout`, as 9 linhas de teclas cairiam para uns 42 dp, abaixo do alvo de 48 dp. A `topBar` do `Scaffold` da `MainActivity` apareceria em todas as telas, que já têm barras próprias. O ☰ perto do teclado fica ao alcance do polegar; o desvio do padrão do Material é aceito. |
 | D8 | Só número, teclado próprio | Expressão pelo motor | Pedido enxuto (R10). |
 | D9 | Valor inicial `1` que o primeiro toque substitui | `0` | Com `0`, a lista abre toda zerada; com `1`, mostra os fatores. |
 | D10 | Conversão fora do histórico | Gravar como `Operation` | `Operation` guarda expressão e RPN da calculadora; conversão não se encadeia. |
@@ -293,5 +298,7 @@ As regras ficam no `AppNavHost` (arquitetura §4, "regras de pilha só no `AppNa
 - `AppDrawerRobolectricTest`: itens e seção; item atual selecionado (calculadora, histórico, linhagem → histórico, conversor de velocidade); ☰ abre; voltar fecha; arraste habilitado só na calculadora.
 - `AppNavigationRobolectricTest` (casos novos): pelo menu, Histórico → voltar → calculadora com a expressão; Conversor → Gráficos → voltar → calculadora (pilha `[Calculator, Graph]`); Calculadora no menu volta à base.
 - `CalculatorToolbarRobolectricTest`: seis botões, ☰ primeiro, nenhum alvo menor que 48 dp em `w360dp`.
+- `PortraitKeyLayoutTest` e os testes de altura das teclas existentes passam **sem mudança** (R8.7).
+- `ConverterScreenRobolectricTest` (casos de layout): nenhum nó de barra de topo; ☰, inverter e copiar na `ConverterToolbar`, acima do teclado; título com `heading`.
 - Ponta a ponta com a `MainActivity`: digitar uma expressão, abrir o menu, Velocidade, converter, voltar e conferir a expressão.
 - `KoinModulesVerificationTest` cobre o `converterModule`.

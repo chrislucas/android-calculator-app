@@ -169,6 +169,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-09 | Spec 17: ☰ na linha de ferramentas que já existe (entre o visor e o teclado), sem barra de topo na calculadora nem no conversor; `PortraitKeyLayout` intocado (R8.7, D11) | Decisão do autor: uma barra de topo de 64 dp encolheria o teclado, e com o painel científico aberto as teclas ficariam abaixo de 48 dp em 411 × 891 dp |
 | 2026-12-08 | Specs 17 (menu lateral e conversor de velocidade) e 18 (conversor de armazenamento de dados) criadas, passos 18 e 19; a 17 entra na onda K, a 18 na onda L. `produto.md` deixa de listar conversão de unidades como fora do escopo | Pedido do autor. Decisões: duas specs; velocidade com todas as combinações distância ÷ tempo (9 × 4 + `c`, sem Mach); armazenamento de bit a tera com SI e IEC separados; acesso por menu lateral, com histórico e gráficos saindo da barra; um item de menu por categoria |
 | 2026-12-07 | Spec 16 (autocompletar no campo do gráfico) criada, passo 17, onda K junto da 15 | Pedido do autor. Decisões: spec enxuta; a notação `sen`/`tg` e os textos fixos da UI foram resolvidos antes num PR de fix (#26), sem spec |
 | 2026-12-07 | Specs 14 (modularização) e 15 (benchmarks) criadas, passos 15 e 16, ondas J e K; PRs contra a `main`. §0 atualizado (estado de partida resolvido) | Pedido do autor: medir o desempenho e achar gargalos. Decisões: aparelho físico, módulos extraídos numa spec separada, Baseline Profile embarcado, CI só compila, linha de base com metas sem gate |

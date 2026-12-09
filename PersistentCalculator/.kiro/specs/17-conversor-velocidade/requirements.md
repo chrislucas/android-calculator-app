@@ -4,7 +4,7 @@
 
 O `produto.md` (§4) deixava a conversão de unidades fora do escopo "até existir spec própria". Esta é a spec própria. Ela entrega duas coisas:
 
-1. **Menu lateral** (navigation drawer) do app, que passa a ser o ponto de navegação entre as áreas: Calculadora, Histórico, Gráficos e Conversores. Os botões de histórico e de gráficos saem da barra da calculadora, que ganha o botão ☰.
+1. **Menu lateral** (navigation drawer) do app, que passa a ser o ponto de navegação entre as áreas: Calculadora, Histórico, Gráficos e Conversores. Os botões de histórico e de gráficos saem da linha de ferramentas da calculadora (entre o visor e o teclado), que ganha o botão ☰ no mesmo lugar. Nenhuma barra de topo é criada: a altura do teclado não muda.
 2. **Conversor de velocidade** (`feature.converter`): a pessoa digita um valor, escolhe a unidade de origem e a de destino e vê o resultado na hora, junto com o valor em todas as outras unidades.
 
 Uma unidade de velocidade é **distância ÷ tempo**, e toda combinação vale: `m/min`, `m/s`, `km/s`, `m/h`, `mi/h`, `nmi/d`… São 9 distâncias × 4 tempos mais a velocidade da luz: **37 unidades e 1 332 pares**. A spec 18 acrescenta armazenamento de dados sobre a mesma base, sem mudar a regra de conversão nem o ViewModel.
@@ -82,19 +82,22 @@ Decisões do autor (2026-12-08):
 
 ### R8 — Menu lateral
 1. O app SHALL ter um menu lateral modal com: **Calculadora**, **Histórico**, **Gráficos** e a seção **Conversores** com **Velocidade** (a spec 18 acrescenta **Armazenamento de dados**). Cada item tem ícone e texto.
-2. O menu SHALL abrir pelo botão ☰ na barra da calculadora e pelo ☰ na barra do topo do conversor. Na calculadora, também abre arrastando a partir da borda; em todas as telas, fecha arrastando, tocando fora ou com voltar.
-3. A barra da calculadora SHALL ficar: ☰, tema, científico | desfazer, refazer, apagar. Os botões de histórico e de gráficos saem dela (os ícones continuam, no menu).
+2. O menu SHALL abrir pelo botão ☰ na linha de ferramentas da calculadora e pelo ☰ na linha de ferramentas do conversor. Na calculadora, também abre arrastando a partir da borda; em todas as telas, fecha arrastando, tocando fora ou com voltar.
+3. A linha de ferramentas da calculadora (`CalculatorToolbar`, entre o visor e o teclado) SHALL ficar: ☰, tema, científico | desfazer, refazer, apagar. Os botões de histórico e de gráficos saem dela (os ícones continuam, no menu). Ela continua no mesmo lugar e com a mesma altura.
 4. O item da área atual SHALL aparecer selecionado (incluindo a categoria do conversor), com marca que não depende só da cor (`selected` na semântica, indicador do `NavigationDrawerItem`).
 5. Abrir uma área pelo menu SHALL deixar a calculadora como base da pilha: voltar de Histórico, Gráficos ou Conversor retorna à calculadora com a expressão intacta. Trocar de categoria no menu SHALL substituir o conversor aberto, sem empilhar. Tocar em Calculadora SHALL voltar à calculadora.
 6. As telas de histórico e de gráficos SHALL continuar como estão (seta de voltar); só a forma de chegar a elas muda.
+7. Nenhuma barra de topo SHALL ser criada, nem na calculadora (dentro da tela ou na `topBar` do `Scaffold` da `MainActivity`) nem no conversor. A divisão de altura do retrato (`PortraitKeyLayout`) e os testes dela SHALL ficar intactos: visor, painel científico e teclado mantêm as alturas de hoje.
 
 ### R9 — Acessibilidade e textos
-1. Todo elemento interativo SHALL ter `testTag` em `SemanticsTags` e descrição falada: o ☰ como "Abrir menu"; as unidades pelo nome por extenso ("quilômetro por hora", não "km/h"); as teclas como as da calculadora.
-2. Símbolos e nomes de distâncias, tempos e apelidos SHALL vir de resources, em en e pt-BR; o símbolo e o nome compostos SHALL ser montados por resource formatado (`%1$s/%2$s`, "%1$s por %2$s"), nunca por concatenação.
-3. O layout SHALL funcionar com fonte 200% e em paisagem (teclado ao lado do resultado na tela larga); o menu lateral, com fonte 200%, rola.
+1. O nome da categoria na linha de ferramentas do conversor SHALL ser marcado como título (`heading()`), já que não há barra de topo com título.
+2. Todo elemento interativo SHALL ter `testTag` em `SemanticsTags` e descrição falada: o ☰ como "Abrir menu"; as unidades pelo nome por extenso ("quilômetro por hora", não "km/h"); as teclas como as da calculadora.
+3. Símbolos e nomes de distâncias, tempos e apelidos SHALL vir de resources, em en e pt-BR; o símbolo e o nome compostos SHALL ser montados por resource formatado (`%1$s/%2$s`, "%1$s por %2$s"), nunca por concatenação.
+4. O layout SHALL funcionar com fonte 200% e em paisagem (teclado ao lado do resultado na tela larga); o menu lateral, com fonte 200%, rola.
 
 ### R10 — Fora do escopo
 - Expressões no campo de valor (`60×1,5`); valores negativos.
 - Mach, taxa de transferência (Mbit/s, MB/s) e outras grandezas (comprimento, massa, temperatura…): só com spec própria.
 - Gravar conversões no histórico ou encadeá-las com operações.
 - ☰ nas telas de histórico e gráficos.
+- Barra de topo (`TopAppBar`) na calculadora ou no conversor (R8.7).
