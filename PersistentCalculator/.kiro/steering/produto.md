@@ -15,6 +15,8 @@ Uma calculadora Android (Jetpack Compose) **completa e persistente**:
 3. **Guarda cada operação executada** num banco local (Room/SQLite). Cada operação pode ser reaberta e continuada, o que gera uma nova operação **filha** da original, e o usuário navega por essas cadeias.
 4. **Desfazer/refazer** na edição e uma "fita" das operações da sessão, mantida em memória numa estrutura chave → valor (chave = timestamp).
 5. **Plota gráficos de funções** `f(x)` de forma **animada e interativa** (arrastar, pinça, toque duplo, cursor de leitura) e **analisa** as funções (raízes, extremos, interseções, tabela de valores).
+6. **Converte unidades de medida**: velocidade em todas as combinações de distância e tempo (`m/min`, `km/h`, `mi/h`, `nmi/d`…, e a velocidade da luz) e armazenamento de dados (bit a tera, SI e IEC), com o valor mostrado nas outras unidades da categoria.
+7. **Menu lateral** para navegar entre calculadora, histórico, gráficos e conversores.
 
 Antes de qualquer funcionalidade vêm os **fundamentos de qualidade**: um `build-logic` com convention plugins de análise estática (detekt, ktlint, Android Lint) e limpeza de código, aplicados a todos os módulos e verificados na CI.
 
@@ -34,6 +36,9 @@ Antes de qualquer funcionalidade vêm os **fundamentos de qualidade**: um `build
 | Pedido novo | Plotar gráficos de várias funções, animado e interativo | 10, 11 |
 | Pedido novo | Análise de gráficos de funções | 12 |
 | Pedido novo | Fundamentos de qualidade: `build-logic`, análise estática e limpeza | 00, 01 |
+| Pedido novo | Conversão de unidades: velocidade, todas as combinações (m/min → m/s, km/s → m/h…) | 17 |
+| Pedido novo | Menu lateral (drawer) com as áreas do app | 17 |
+| Pedido novo | Conversão de unidades: armazenamento de dados (bits, bytes, Mbit, MB, Gbit, GB…) | 18 |
 
 ## 3. Glossário
 
@@ -53,6 +58,6 @@ Antes de qualquer funcionalidade vêm os **fundamentos de qualidade**: um `build
 ## 4. Fora do escopo (por enquanto)
 
 - Álgebra simbólica (simplificar `x + x` para `2x`) e solução passo a passo: exigiriam AST (ver `docs/algoritmos-calculadora.md`, Parte 2 §2).
-- Conversão de unidades (o ícone de régua da barra atual fica sem ação até existir spec própria).
+- Outras grandezas de conversão (comprimento, massa, temperatura…), Mach e taxa de transferência (Mbit/s): só com spec própria (specs 17 e 18, R10/R6).
 - Sincronização em nuvem, contas e rede: o app é 100% offline.
 - Gráficos 3D, polares e paramétricos.
