@@ -27,6 +27,8 @@ Resolvido antes da spec 00: o trabalho sem commit da estrutura inicial foi decid
 | 15 | `14-modularizacao` | 00–13 | A 15 precisa medir no aparelho com o Microbenchmark, que exige módulos de biblioteca; refatoração pura, isolada num PR próprio | Três módulos; 925 testes iguais |
 | 16 | `15-benchmarks-desempenho` | 14 | Mede tudo o que as specs anteriores construíram; precisa de aparelho físico para as tasks 13 e 14 | Linha de base, metas, Baseline Profile e achados em `docs/tecnico/05-desempenho.md` |
 | 17 | `16-autocompletar-graficos` | 14, PR #26 | A regra nova nasce no módulo `:feature:graph:domain` da 14; usa as grafias `sen`/`tg` e os textos dos chips do PR #26. Pode rodar em paralelo à 15 | Sugestões de funções e constantes ao digitar no campo do gráfico |
+| 18 | `17-conversor-velocidade` | 14 (e 03, 04, 08, 13, já mergeadas) | Feature nova; depois da 14 só porque a 14 move pacotes e exige nenhuma spec aberta. Cria o menu lateral em `app`, tira histórico e gráficos da barra da calculadora (corrente Calculadora) e migra os testes que tocavam esses botões. Pode rodar em paralelo à 15 e à 16 (ver §5) | Menu lateral; conversor de velocidade com todas as combinações distância ÷ tempo |
+| 19 | `18-conversor-armazenamento-dados` | 17 | Só acrescenta uma categoria sobre a base da 17; prova que a categoria entra sem mudar a regra nem o ViewModel | Bits e bytes, SI e IEC, no item Armazenamento de dados do menu |
 
 **Critérios usados, em ordem de peso:** (1) dependência de código; (2) risco técnico cedo (motor de expressões e combinação AGP 9 + KSP + Room); (3) feedback vertical rápido; (4) conflito de arquivos (specs que editam o mesmo ViewModel ficam em sequência).
 
@@ -35,6 +37,7 @@ Resolvido antes da spec 00: o trabalho sem commit da estrutura inicial foi decid
 - **M2, após a 05:** calcular, matar o app (`adb shell am kill`), reabrir e conferir que a operação está no banco (`adb shell run-as com.br.persistentcalculator sqlite3 …` ou App Inspection do Android Studio).
 - **M3, após a 08:** continuar de uma operação antiga, calcular, abrir a linhagem e conferir pai → filha.
 - **M4, após a 11:** plotar `sin(x)`, `x^2` e `tan(x)`; arrastar, pinçar e tocar duas vezes; conferir fluidez (sem engasgos visíveis) e a ausência de linha vertical nas assíntotas de `tan`. Repetir com "Remover animações" ligado nas opções do desenvolvedor.
+- **M6, após a 18:** num AVD de 360 dp, abrir o menu lateral pelo ☰; Velocidade: `36 km/h` → `10 m/s`, `1 km/s` → `3.600.000 m/h`; Armazenamento de dados: `1 TB` → `931,322574615 GiB`; voltar e conferir a expressão da calculadora; matar o processo (`adb shell am kill`) e reabrir: pares de cada categoria restaurados.
 - **M5, após a 13:** alternar o tema 10 vezes na calculadora e uma vez no gráfico com 3 funções (GPU do host, `dumpsys gfxinfo`); capturar o círculo no meio da animação nos dois sentidos; conferir os ícones das barras com o sistema no tema oposto ao do app; repetir com "Remover animações".
 
 ## 2. Grafo de dependências
@@ -48,7 +51,8 @@ Resolvido antes da spec 00: o trabalho sem commit da estrutura inicial foi decid
                 └─► 10 ─► 11 ─► 13 ─► 12 ◄─────────┘
                                        │
                          (00–13) ─► 14 ─┬─► 15
-                                        └─► 16 (com o PR #26)
+                                        ├─► 16 (com o PR #26)
+                                        └─► 17 ─► 18
 ```
 
 A 13 também depende de todas as telas existentes (03–09), que ela migra para os tokens de cor, e do `core.datastore` (04).
@@ -62,6 +66,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | Histórico | 07 → 08 | `HistoryViewModel`, `HistoryScreen`, `history/navigation` |
 | Gráficos | 10 → 11 → 12 | `feature.graph.*` |
 | Persistência | 05 → 07 → 08 (consultas novas no DAO) | `OperationDao`, `CalculatorDatabase`, schemas |
+| Conversor | 17 → 18 (e a barra da calculadora e o menu lateral, na 17) | `feature.converter.*`, `app.AppDrawer`, `AppNavHost`, `CalculatorToolbar`, testes de navegação |
 | Tema | 13 (toca todas as correntes de UI) | `core.designsystem.theme`, todos os arquivos de tela, `MainActivity`, `AppNavHost`, `CalculatorToolbar` |
 
 ## 3. Dependências entre tasks (cruzam specs)
@@ -87,6 +92,11 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | 12.t3 | 05.t1 (convention `persistentcalculator.room`), 04.t2 (`core.datastore`) | banco próprio `graph.db` (decisão D1 da 12); sem migração no `CalculatorDatabase` |
 | 12 (UI) | 13.t2 (`CalculatorTheme.colors`) | marcadores, tabela de valores e painel usam os tokens; nenhuma cor fixa |
 | 13.t7 | 04.t2 (`core.datastore`) | chave `theme_is_dark` no DataStore único |
+| 17.t3 | 04.t2 (`core.datastore`) | chaves `converter_*` no DataStore único |
+| 17.t8 | 08 (regras de pilha no `AppNavHost`) | o menu lateral navega com a calculadora na base; trocar de categoria substitui o conversor |
+| 17.t9 | 13 (barra com 7 botões), 15 (roteiro MC-4) | ☰ no lugar de histórico e gráficos; testes e roteiro de benchmark passam pelo menu |
+| 18.t1 | 17.t1 (`UnitConverter`, `UnitCategory`, `MeasurementUnit`) | categoria nova sem mudar a regra |
+| 18.t4 | 17.t8 (`AppDrawer` com itens de `UnitCategory.entries`) | o item de armazenamento aparece sem mexer na navegação |
 | 13.t5 | 11 (`PlotPalette`, `AxisStyle`, papel quadriculado) | gráfico migrado para `gridLine`/`axisLine` e paleta pela luminância de `colors.background` |
 
 ## 4. Paralelização (ondas, em git worktrees)
@@ -103,7 +113,8 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | H | 13 (sozinha) | 11 mergeada e nenhuma outra spec de UI aberta (migra todas as telas) |
 | I | 12 | 13 mergeada |
 | J | 14 (sozinha) | 00–13 mergeadas na `main`; move arquivos de quase todos os pacotes de domínio, então nenhuma outra spec aberta |
-| K | 15 ∥ 16 | 14 mergeada; aparelho físico disponível para as tasks 13 e 14 (15); PR #26 mergeado (16). Arquivos disjuntos: a 15 mexe em `benchmark/` e no `build-logic`, a 16 no campo de função do gráfico |
+| K | 15 ∥ 16 ∥ 17 | 14 mergeada; aparelho físico disponível para as tasks 13 e 14 (15); PR #26 mergeado (16). Arquivos quase disjuntos: a 15 mexe em `benchmark/` e no `build-logic`, a 16 no campo de função do gráfico, a 17 em `feature.converter`, `app` e na barra da calculadora. Único ponto comum: o roteiro MC-4 da 15 toca o botão de histórico, que a 17 tira da barra; quem entrar por último ajusta (§5) |
+| L | 18 | 17 mergeada |
 
 **Nunca em paralelo:** specs da mesma corrente (§2). Os pontos de agregação (`AppNavHost`, `SemanticsTags`, os dois `strings.xml`, `libs.versions.toml`, `CalculatorDatabase`) dão conflito trivial: manter os dois lados. Mudança de schema no `CalculatorDatabase` (07/08 só acrescentam consultas, não tabelas) exige migração numerada e teste com `MigrationTestHelper`; se duas specs paralelas criarem migração, a segunda a entrar renumera.
 
@@ -121,6 +132,8 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | 14 | AGP 9 (Kotlin embutido) + `org.jetbrains.kotlin.jvm` em módulo JVM; schema do Room ao mudar de módulo | Módulo vazio validado antes de mover código; `identityHash` conferido e teste de atualização por cima no emulador |
 | 15 | Benchmark 1.5 × AGP 9.5; números ruidosos sem root; seções assíncronas no `TraceSectionMetric` | Módulos vazios validados na task 1; critérios de validade V1–V6 e duas rodadas; `--dry-run` no emulador antes do aparelho (design §11) |
 | 16 | Sugestões disputando a altura com o teclado do sistema em telas baixas | Sugestões no lugar dos chips, sem popup (design D1, D4); conferido com fonte 200% e em paisagem |
+| 17 | Tirar histórico e gráficos da barra quebra 15 usos em 8 arquivos de teste e o roteiro MC-4 da 15; arraste do menu disputando gesto com o gráfico e com o voltar do sistema | Helper `openDrawerItem` e migração só do caminho, sem mudar asserções (design §5.3); arraste habilitado só na calculadora (design §5.1); quem entrar por último entre 15 e 17 ajusta o MC-4 |
+| 18 | Categoria nova exigir mudança na regra ou no ViewModel | Critério de aceite com `git diff` vazio nos dois; se falhar, fix separado na base da 17 |
 | 12 | Custo da análise numérica e dois bancos Room no app | Análise só com o viewport parado (300 ms) e teto de 50 pontos; banco da feature isolado (`graph.db`) com schema exportado |
 
 ## 6. Status de execução (atualizar ao concluir cada spec)
@@ -144,6 +157,8 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | 14 | pendente | — | `refactor/14-modularizacao` | — |
 | 15 | pendente | — | `feat/15-benchmarks-desempenho` | — |
 | 16 | pendente | — | `feat/16-autocompletar-graficos` | — |
+| 17 | pendente | — | `feat/17-conversor-velocidade` | — |
+| 18 | pendente | — | `feat/18-conversor-armazenamento-dados` | — |
 
 ### Como manter este documento
 1. Ao final de cada spec, atualizar a linha em §6: status (`pendente` → `em andamento` → `concluída` → `mergeada`), data, branch/PR e desvios.
@@ -154,6 +169,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-08 | Specs 17 (menu lateral e conversor de velocidade) e 18 (conversor de armazenamento de dados) criadas, passos 18 e 19; a 17 entra na onda K, a 18 na onda L. `produto.md` deixa de listar conversão de unidades como fora do escopo | Pedido do autor. Decisões: duas specs; velocidade com todas as combinações distância ÷ tempo (9 × 4 + `c`, sem Mach); armazenamento de bit a tera com SI e IEC separados; acesso por menu lateral, com histórico e gráficos saindo da barra; um item de menu por categoria |
 | 2026-12-07 | Spec 16 (autocompletar no campo do gráfico) criada, passo 17, onda K junto da 15 | Pedido do autor. Decisões: spec enxuta; a notação `sen`/`tg` e os textos fixos da UI foram resolvidos antes num PR de fix (#26), sem spec |
 | 2026-12-07 | Specs 14 (modularização) e 15 (benchmarks) criadas, passos 15 e 16, ondas J e K; PRs contra a `main`. §0 atualizado (estado de partida resolvido) | Pedido do autor: medir o desempenho e achar gargalos. Decisões: aparelho físico, módulos extraídos numa spec separada, Baseline Profile embarcado, CI só compila, linha de base com metas sem gate |
 | 2026-12-07 | Branch `fix/problemas-encontrados` (PR na epic): build com o Compose BOM 2026.12 (`compileSdkMinor` 1, `rememberFullSheetState`, regras de teste `v2`); teclas no retrato com o painel aberto (`PortraitKeyLayout`, fita recolhida abaixo de 888,5 dp em vez de 600 dp, rótulos com `autoSize`); degrau menor que a tela sem reta vertical e orçamento de pontos por coluna no `FunctionSampler`; seção áurea com `NaN` à direita; análise obsoleta para no próximo buscador; comentários corrigidos | O PR #18 do Dependabot entrou na epic sem CI e quebrou o build. Os outros achados vieram das capturas do README (teclas cortadas no AVD de 411 × 891 dp) e da documentação técnica (`docs/tecnico`, PR #17) |
