@@ -27,7 +27,7 @@ Resolvido antes da spec 00: o trabalho sem commit da estrutura inicial foi decid
 | 15 | `14-modularizacao` | 00–13 | A 15 precisa medir no aparelho com o Microbenchmark, que exige módulos de biblioteca; refatoração pura, isolada num PR próprio | Três módulos; 925 testes iguais |
 | 16 | `15-benchmarks-desempenho` | 14 | Mede tudo o que as specs anteriores construíram; precisa de aparelho físico para as tasks 13 e 14 | Linha de base, metas, Baseline Profile e achados em `docs/tecnico/05-desempenho.md` |
 | 17 | `16-autocompletar-graficos` | 14, PR #26 | A regra nova nasce no módulo `:feature:graph:domain` da 14; usa as grafias `sen`/`tg` e os textos dos chips do PR #26. Pode rodar em paralelo à 15 | Sugestões de funções e constantes ao digitar no campo do gráfico |
-| 18 | `17-conversor-velocidade` | 14 (e 03, 04, 08, 13, já mergeadas) | Feature nova; depois da 14 só porque a 14 move pacotes e exige nenhuma spec aberta. Cria o menu lateral em `app`, tira histórico e gráficos da barra da calculadora (corrente Calculadora) e migra os testes que tocavam esses botões. Pode rodar em paralelo à 15 e à 16 (ver §5) | Menu lateral; conversor de velocidade com todas as combinações distância ÷ tempo |
+| 18 | `17-conversor-velocidade` | 14 (e 03, 04, 08, 13, já mergeadas) | Feature nova; depois da 14 só porque a 14 move pacotes e exige nenhuma spec aberta. Cria o menu lateral em `app`, troca o botão de gráficos da barra da calculadora pelo ☰ (corrente Calculadora) e migra os testes que tocavam esse botão. Pode rodar em paralelo à 15 e à 16 (ver §5) | Menu lateral; conversor de velocidade com todas as combinações distância ÷ tempo |
 | 19 | `18-conversor-armazenamento-dados` | 17 | Só acrescenta uma categoria sobre a base da 17; prova que a categoria entra sem mudar a regra nem o ViewModel | Bits e bytes, SI e IEC, no item Armazenamento de dados do menu |
 
 **Critérios usados, em ordem de peso:** (1) dependência de código; (2) risco técnico cedo (motor de expressões e combinação AGP 9 + KSP + Room); (3) feedback vertical rápido; (4) conflito de arquivos (specs que editam o mesmo ViewModel ficam em sequência).
@@ -94,7 +94,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | 13.t7 | 04.t2 (`core.datastore`) | chave `theme_is_dark` no DataStore único |
 | 17.t3 | 04.t2 (`core.datastore`) | chaves `converter_*` no DataStore único |
 | 17.t8 | 08 (regras de pilha no `AppNavHost`) | o menu lateral navega com a calculadora na base; trocar de categoria substitui o conversor |
-| 17.t9 | 13 (barra com 7 botões), 15 (roteiro MC-4) | ☰ no lugar de histórico e gráficos; testes e roteiro de benchmark passam pelo menu |
+| 17.t9 | 13 (barra com 7 botões e avanço de 8 dp), 15 (preparo do MC-3, `GraphProfileGenerator`) | ☰ no lugar de gráficos, mantendo os 7 alvos; testes e roteiros de benchmark que abrem o gráfico passam pelo menu |
 | 18.t1 | 17.t1 (`UnitConverter`, `UnitCategory`, `MeasurementUnit`) | categoria nova sem mudar a regra |
 | 18.t4 | 17.t8 (`AppDrawer` com itens de `UnitCategory.entries`) | o item de armazenamento aparece sem mexer na navegação |
 | 13.t5 | 11 (`PlotPalette`, `AxisStyle`, papel quadriculado) | gráfico migrado para `gridLine`/`axisLine` e paleta pela luminância de `colors.background` |
@@ -113,7 +113,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | H | 13 (sozinha) | 11 mergeada e nenhuma outra spec de UI aberta (migra todas as telas) |
 | I | 12 | 13 mergeada |
 | J | 14 (sozinha) | 00–13 mergeadas na `main`; move arquivos de quase todos os pacotes de domínio, então nenhuma outra spec aberta |
-| K | 15 ∥ 16 ∥ 17 | 14 mergeada; aparelho físico disponível para as tasks 13 e 14 (15); PR #26 mergeado (16). Arquivos quase disjuntos: a 15 mexe em `benchmark/` e no `build-logic`, a 16 no campo de função do gráfico, a 17 em `feature.converter`, `app` e na barra da calculadora. Único ponto comum: o roteiro MC-4 da 15 toca o botão de histórico, que a 17 tira da barra; quem entrar por último ajusta (§5) |
+| K | 15 ∥ 16 ∥ 17 | 14 mergeada; aparelho físico disponível para as tasks 13 e 14 (15); PR #26 mergeado (16). Arquivos quase disjuntos: a 15 mexe em `benchmark/` e no `build-logic`, a 16 no campo de função do gráfico, a 17 em `feature.converter`, `app` e na barra da calculadora. Único ponto comum: a 15 abre o gráfico pelo botão da barra (preparo do MC-3, `GraphProfileGenerator`), que a 17 troca pelo ☰; quem entrar por último ajusta (§5) |
 | L | 18 | 17 mergeada |
 
 **Nunca em paralelo:** specs da mesma corrente (§2). Os pontos de agregação (`AppNavHost`, `SemanticsTags`, os dois `strings.xml`, `libs.versions.toml`, `CalculatorDatabase`) dão conflito trivial: manter os dois lados. Mudança de schema no `CalculatorDatabase` (07/08 só acrescentam consultas, não tabelas) exige migração numerada e teste com `MigrationTestHelper`; se duas specs paralelas criarem migração, a segunda a entrar renumera.
@@ -132,7 +132,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 | 14 | AGP 9 (Kotlin embutido) + `org.jetbrains.kotlin.jvm` em módulo JVM; schema do Room ao mudar de módulo | Módulo vazio validado antes de mover código; `identityHash` conferido e teste de atualização por cima no emulador |
 | 15 | Benchmark 1.5 × AGP 9.5; números ruidosos sem root; seções assíncronas no `TraceSectionMetric` | Módulos vazios validados na task 1; critérios de validade V1–V6 e duas rodadas; `--dry-run` no emulador antes do aparelho (design §11) |
 | 16 | Sugestões disputando a altura com o teclado do sistema em telas baixas | Sugestões no lugar dos chips, sem popup (design D1, D4); conferido com fonte 200% e em paisagem |
-| 17 | Tirar histórico e gráficos da barra quebra 15 usos em 8 arquivos de teste e o roteiro MC-4 da 15; arraste do menu disputando gesto com o gráfico e com o voltar do sistema | Helper `openDrawerItem` e migração só do caminho, sem mudar asserções (design §5.3); arraste habilitado só na calculadora (design §5.1); quem entrar por último entre 15 e 17 ajusta o MC-4 |
+| 17 | Tirar o botão de gráficos da barra quebra 7 usos em 5 arquivos de teste e o caminho até o gráfico na 15 (MC-3, `GraphProfileGenerator`); arraste do menu disputando gesto com o gráfico e com o voltar do sistema | Helper `openDrawerItem` e migração só do caminho, sem mudar asserções (design §5.3); arraste habilitado só na calculadora (design §5.1); quem entrar por último entre 15 e 17 ajusta o caminho até o gráfico |
 | 18 | Categoria nova exigir mudança na regra ou no ViewModel | Critério de aceite com `git diff` vazio nos dois; se falhar, fix separado na base da 17 |
 | 12 | Custo da análise numérica e dois bancos Room no app | Análise só com o viewport parado (300 ms) e teto de 50 pontos; banco da feature isolado (`graph.db`) com schema exportado |
 
@@ -169,6 +169,7 @@ A 13 também depende de todas as telas existentes (03–09), que ela migra para 
 
 | Data | Mudança | Motivo |
 |---|---|---|
+| 2026-12-09 | Spec 17: histórico volta a ter botão direto na linha de ferramentas; o ☰ ocupa só o lugar de gráficos (7 alvos, como antes) | Decisão do autor: o histórico é a área mais usada; a mudança também reduz a migração de testes (só os 7 usos de `TOOLBAR_GRAPH`) e preserva o roteiro MC-4 da 15 |
 | 2026-12-09 | Spec 17: ☰ na linha de ferramentas que já existe (entre o visor e o teclado), sem barra de topo na calculadora nem no conversor; `PortraitKeyLayout` intocado (R8.7, D11) | Decisão do autor: uma barra de topo de 64 dp encolheria o teclado, e com o painel científico aberto as teclas ficariam abaixo de 48 dp em 411 × 891 dp |
 | 2026-12-08 | Specs 17 (menu lateral e conversor de velocidade) e 18 (conversor de armazenamento de dados) criadas, passos 18 e 19; a 17 entra na onda K, a 18 na onda L. `produto.md` deixa de listar conversão de unidades como fora do escopo | Pedido do autor. Decisões: duas specs; velocidade com todas as combinações distância ÷ tempo (9 × 4 + `c`, sem Mach); armazenamento de bit a tera com SI e IEC separados; acesso por menu lateral, com histórico e gráficos saindo da barra; um item de menu por categoria |
 | 2026-12-07 | Spec 16 (autocompletar no campo do gráfico) criada, passo 17, onda K junto da 15 | Pedido do autor. Decisões: spec enxuta; a notação `sen`/`tg` e os textos fixos da UI foram resolvidos antes num PR de fix (#26), sem spec |

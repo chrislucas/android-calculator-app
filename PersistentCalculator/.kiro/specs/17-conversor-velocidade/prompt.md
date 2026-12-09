@@ -28,6 +28,6 @@ Execute a spec **Conversor de unidades: velocidade e menu lateral** do projeto P
 6. **Abra UM PR contra a `main`** com `gh pr create --base main`, só com todos os critérios marcados. Push sem `--no-verify`. Não peça review do Copilot: pergunte antes.
 7. **Relatório final:** o que mudou, verificação com o número de testes, o que ficou sem verificar e os desvios.
 
-Observações: a regra de conversão é uma divisão única sobre frações exatas (design D3); não use `Double`. Os testes existentes que tocavam os botões de histórico e gráficos passam a abrir o menu lateral; se algum precisar mudar a asserção, e não só o caminho até a tela, pare e consulte o autor.
+Observações: a regra de conversão é uma divisão única sobre frações exatas (design D3); não use `Double`. Os testes existentes que tocavam o botão de gráficos passam a abrir o menu lateral (o de histórico fica); se algum precisar mudar a asserção, e não só o caminho até a tela, pare e consulte o autor.
 
 ---

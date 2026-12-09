@@ -4,7 +4,7 @@
 
 O `produto.md` (§4) deixava a conversão de unidades fora do escopo "até existir spec própria". Esta é a spec própria. Ela entrega duas coisas:
 
-1. **Menu lateral** (navigation drawer) do app, que passa a ser o ponto de navegação entre as áreas: Calculadora, Histórico, Gráficos e Conversores. Os botões de histórico e de gráficos saem da linha de ferramentas da calculadora (entre o visor e o teclado), que ganha o botão ☰ no mesmo lugar. Nenhuma barra de topo é criada: a altura do teclado não muda.
+1. **Menu lateral** (navigation drawer) do app, que passa a ser o ponto de navegação entre as áreas: Calculadora, Histórico, Gráficos e Conversores. O botão de gráficos sai da linha de ferramentas da calculadora (entre o visor e o teclado), que ganha o botão ☰ no mesmo lugar; o histórico continua com botão direto, por ser a área mais usada. Nenhuma barra de topo é criada: a altura do teclado não muda.
 2. **Conversor de velocidade** (`feature.converter`): a pessoa digita um valor, escolhe a unidade de origem e a de destino e vê o resultado na hora, junto com o valor em todas as outras unidades.
 
 Uma unidade de velocidade é **distância ÷ tempo**, e toda combinação vale: `m/min`, `m/s`, `km/s`, `m/h`, `mi/h`, `nmi/d`… São 9 distâncias × 4 tempos mais a velocidade da luz: **37 unidades e 1 332 pares**. A spec 18 acrescenta armazenamento de dados sobre a mesma base, sem mudar a regra de conversão nem o ViewModel.
@@ -12,7 +12,8 @@ Uma unidade de velocidade é **distância ÷ tempo**, e toda combinação vale: 
 Decisões do autor (2026-12-08):
 - duas specs: a 17 entrega o menu lateral, o conversor e a velocidade; a 18, o armazenamento de dados;
 - velocidade com **todas as combinações** de distância e tempo, mais a velocidade da luz; Mach fica de fora (depende da temperatura do ar);
-- acesso por **menu lateral**, com histórico e gráficos também nele; um item do menu **por categoria** de conversão.
+- acesso por **menu lateral**, com histórico e gráficos também nele; um item do menu **por categoria** de conversão;
+- o ☰ fica na linha de ferramentas que já existe, sem barra de topo, e o **histórico continua com botão direto** nela (2026-12-09).
 
 ## Requisitos
 
@@ -83,10 +84,10 @@ Decisões do autor (2026-12-08):
 ### R8 — Menu lateral
 1. O app SHALL ter um menu lateral modal com: **Calculadora**, **Histórico**, **Gráficos** e a seção **Conversores** com **Velocidade** (a spec 18 acrescenta **Armazenamento de dados**). Cada item tem ícone e texto.
 2. O menu SHALL abrir pelo botão ☰ na linha de ferramentas da calculadora e pelo ☰ na linha de ferramentas do conversor. Na calculadora, também abre arrastando a partir da borda; em todas as telas, fecha arrastando, tocando fora ou com voltar.
-3. A linha de ferramentas da calculadora (`CalculatorToolbar`, entre o visor e o teclado) SHALL ficar: ☰, tema, científico | desfazer, refazer, apagar. Os botões de histórico e de gráficos saem dela (os ícones continuam, no menu). Ela continua no mesmo lugar e com a mesma altura.
+3. A linha de ferramentas da calculadora (`CalculatorToolbar`, entre o visor e o teclado) SHALL ficar: ☰, histórico, tema, científico | desfazer, refazer, apagar. O ☰ ocupa o lugar do botão de gráficos, que sai dela (o ícone continua, no menu). O histórico fica nos dois lugares: botão direto e item do menu. A linha continua no mesmo lugar, com a mesma altura e os mesmos 7 alvos de 48 dp de hoje.
 4. O item da área atual SHALL aparecer selecionado (incluindo a categoria do conversor), com marca que não depende só da cor (`selected` na semântica, indicador do `NavigationDrawerItem`).
 5. Abrir uma área pelo menu SHALL deixar a calculadora como base da pilha: voltar de Histórico, Gráficos ou Conversor retorna à calculadora com a expressão intacta. Trocar de categoria no menu SHALL substituir o conversor aberto, sem empilhar. Tocar em Calculadora SHALL voltar à calculadora.
-6. As telas de histórico e de gráficos SHALL continuar como estão (seta de voltar); só a forma de chegar a elas muda.
+6. As telas de histórico e de gráficos SHALL continuar como estão (seta de voltar). O histórico abre pelo botão direto ou pelo menu; o gráfico, só pelo menu.
 7. Nenhuma barra de topo SHALL ser criada, nem na calculadora (dentro da tela ou na `topBar` do `Scaffold` da `MainActivity`) nem no conversor. A divisão de altura do retrato (`PortraitKeyLayout`) e os testes dela SHALL ficar intactos: visor, painel científico e teclado mantêm as alturas de hoje.
 
 ### R9 — Acessibilidade e textos

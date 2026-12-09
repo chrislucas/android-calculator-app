@@ -17,7 +17,7 @@ Feature nova `feature.converter`, no `:app`, organizada por pacotes como as outr
 | `converterModule` | `feature.converter.di` | sim |
 | `ConverterRoute(categoryId)` | `core.navigation` | sim |
 | `AppDrawer`, `AppDrawerItem` (R8) | `app` | sim |
-| Linha de ferramentas sem histórico e gráficos, com ☰ (R8.3) | `feature.calculator.presentation.component.CalculatorToolbar` | sim |
+| Linha de ferramentas com ☰ no lugar de gráficos (R8.3) | `feature.calculator.presentation.component.CalculatorToolbar` | sim |
 | Linha de ferramentas do conversor: ☰, título, inverter, copiar | `feature.converter.presentation.component.ConverterToolbar` | sim |
 
 Nenhuma feature importa outra: calculadora e conversor só recebem `onOpenDrawer`; o menu e as regras de pilha ficam em `app`.
@@ -234,12 +234,12 @@ As regras ficam no `AppNavHost` (arquitetura §4, "regras de pilha só no `AppNa
 
 ### 5.3 Barra da calculadora (R8.3)
 
-- O ☰ entra na **linha de ferramentas que já existe** (`CalculatorToolbar`, entre o visor e o teclado), no lugar dos botões que saem. Nada de `TopAppBar` na tela nem de `topBar` no `Scaffold` da `MainActivity` (R8.7, D11). `PortraitKeyLayout.TOOLBAR_AND_DIVIDER` continua 56 + 16,5 dp, e o `PortraitKeyLayout` não muda.
-- `CalculatorToolbar(onMenuClick, onThemeClick, onScientificClick, onUndoClick, onRedoClick, onBackspaceClick, …)`: saem `onHistoryClick` e `onGraphClick`; o ☰ (`ic_menu`) é o primeiro à esquerda. Com seis alvos de 48 dp, o avanço de 8 dp da spec 13 deixa de ser necessário; mantê-lo ou removê-lo fica a critério de quem executar, desde que os alvos continuem ≥ 48 dp em 360 dp.
-- `calculatorDestination(onOpenDrawer, onToggleTheme)`: saem `onNavigateToHistory` e `onNavigateToGraph`, e os efeitos de navegação correspondentes no `CalculatorViewModel`, se existirem.
-- Tags: entra `TOOLBAR_MENU`; `TOOLBAR_HISTORY` e `TOOLBAR_GRAPH` saem de `SemanticsTags`. Menu: `DRAWER`, `DRAWER_ITEM_CALCULATOR`, `DRAWER_ITEM_HISTORY`, `DRAWER_ITEM_GRAPH`, `DRAWER_ITEM_CONVERTER_PREFIX` + id da categoria.
-- **Testes existentes que tocam a barra** (`AppNavigationRobolectricTest`, `CalculatorToolbarRobolectricTest`, `CalculatorContentRobolectricTest`, e os ponta a ponta de agrupadores, análise do gráfico, tema, histórico e continuação: 15 usos de `TOOLBAR_HISTORY`/`TOOLBAR_GRAPH`) passam a abrir o menu e tocar no item, por um helper de teste `openDrawerItem(tag)` em `core.testing`. A asserção de cada teste não muda; o PR lista os arquivos.
-- **Spec 15:** o roteiro MC-4 toca `calculator_toolbar_history`. Se a 15 já estiver mergeada, esta spec atualiza o roteiro (abrir o menu e tocar em Histórico); se não, a 15 é executada já com o menu.
+- O ☰ entra na **linha de ferramentas que já existe** (`CalculatorToolbar`, entre o visor e o teclado), no lugar do botão de gráficos. Ordem: ☰, histórico, tema, científico | desfazer, refazer, apagar. Nada de `TopAppBar` na tela nem de `topBar` no `Scaffold` da `MainActivity` (R8.7, D11). `PortraitKeyLayout.TOOLBAR_AND_DIVIDER` continua 56 + 16,5 dp, e o `PortraitKeyLayout` não muda.
+- `CalculatorToolbar(onMenuClick, onHistoryClick, onThemeClick, onScientificClick, onUndoClick, onRedoClick, onBackspaceClick, …)`: sai `onGraphClick`; o ☰ (`ic_menu`) é o primeiro à esquerda. Continuam 7 alvos de 48 dp em 360 dp, então o avanço de 8 dp de cada lado da spec 13 (`ToolbarLayout.BLEED`) **fica** como está.
+- `calculatorDestination(onOpenDrawer, onNavigateToHistory, onToggleTheme)`: sai `onNavigateToGraph`, e o evento/efeito de navegação para o gráfico no `CalculatorViewModel` (`NavigationEvent.GraphClicked`) sai junto. O caminho do histórico não muda.
+- Tags: entra `TOOLBAR_MENU`; `TOOLBAR_GRAPH` sai de `SemanticsTags`; `TOOLBAR_HISTORY` fica. Menu: `DRAWER`, `DRAWER_ITEM_CALCULATOR`, `DRAWER_ITEM_HISTORY`, `DRAWER_ITEM_GRAPH`, `DRAWER_ITEM_CONVERTER_PREFIX` + id da categoria.
+- **Testes existentes que tocam a barra:** os 9 usos de `TOOLBAR_HISTORY` ficam como estão. Os 7 usos de `TOOLBAR_GRAPH`, em 5 arquivos (`AppNavigationRobolectricTest`, `CalculatorToolbarRobolectricTest`, `CalculatorContentRobolectricTest`, `GraphAnalysisEndToEndRobolectricTest`, `ThemeEndToEndRobolectricTest`), passam a abrir o menu e tocar em Gráficos, por um helper de teste `openDrawerItem(tag)` em `core.testing`. A asserção de cada teste não muda; o PR lista os arquivos.
+- **Spec 15:** o roteiro MC-4 (histórico) continua valendo, porque o botão de histórico fica. O preparo do MC-3 e o `GraphProfileGenerator` abrem o gráfico: se a 15 já estiver mergeada, esta spec troca esse passo por abrir o menu e tocar em Gráficos; se não, a 15 é executada já com o menu.
 
 ### 5.4 Textos e ícones do menu
 
@@ -250,7 +250,7 @@ As regras ficam no `AppNavHost` (arquitetura §4, "regras de pilha só no `AppNa
 
 | # | Decisão | Alternativa | Motivo |
 |---|---|---|---|
-| D1 | **Menu lateral** com Calculadora, Histórico, Gráficos e Conversores; a barra perde histórico e gráficos e ganha ☰ | Oitavo botão na barra; menu "Ferramentas" só em 360 dp | Pedido do autor. Em 360 dp a barra já tinha 7 alvos de 48 dp; com o menu ela cai para 6 e o app ganha lugar para crescer. |
+| D1 | **Menu lateral** com Calculadora, Histórico, Gráficos e Conversores; na barra, o ☰ ocupa o lugar de gráficos e o histórico fica | Oitavo botão na barra; menu "Ferramentas" só em 360 dp; tirar também o histórico da barra | Pedido do autor. Em 360 dp a barra já tem 7 alvos de 48 dp; trocar gráficos pelo ☰ mantém os 7. O histórico, área mais usada de uma calculadora persistente, continua a um toque; gráficos e conversores passam a dois. |
 | D2 | Velocidade **composta** (distância × tempo) | Lista fixa de 10 unidades | Pedido do autor: todas as combinações (`m/min`, `m/h`, `km/s`…). A composição gera as 36 sem lista à mão. |
 | D3 | Fator como **fração exata** e uma divisão | `BigDecimal` por unidade; `Double` | `km/h`, `m/min` e `m/d` são dízimas; `36 km/h = 10 m/s` precisa sair exato. |
 | D4 | Lista com **filtro de tempo** | As 36 de uma vez; tabela distância × tempo | 36 linhas é rolagem demais; uma tabela 9 × 4 com números de 12 dígitos não cabe em 360 dp. |
@@ -297,7 +297,7 @@ As regras ficam no `AppNavHost` (arquitetura §4, "regras de pilha só no `AppNa
 - `ConverterScreenRobolectricTest` (`w411dp-h891dp`, en e pt-BR): `100` em km/h mostra `27,7777777778` m/s (pt-BR) e `27.7777777778` (en); escolher `m` / `min` na origem; `c` esconde o tempo; filtro `/h` mostra `mm/h`…`nmi/h` e `c`; lista sem a origem; tocar numa linha muda o destino e o filtro; `mi/h` mostra "mph"; Snackbar ao copiar; descrições faladas por extenso.
 - `AppDrawerRobolectricTest`: itens e seção; item atual selecionado (calculadora, histórico, linhagem → histórico, conversor de velocidade); ☰ abre; voltar fecha; arraste habilitado só na calculadora.
 - `AppNavigationRobolectricTest` (casos novos): pelo menu, Histórico → voltar → calculadora com a expressão; Conversor → Gráficos → voltar → calculadora (pilha `[Calculator, Graph]`); Calculadora no menu volta à base.
-- `CalculatorToolbarRobolectricTest`: seis botões, ☰ primeiro, nenhum alvo menor que 48 dp em `w360dp`.
+- `CalculatorToolbarRobolectricTest`: sete botões na ordem do design §5.3, ☰ primeiro, sem botão de gráficos, nenhum alvo menor que 48 dp em `w360dp`; histórico continua navegando.
 - `PortraitKeyLayoutTest` e os testes de altura das teclas existentes passam **sem mudança** (R8.7).
 - `ConverterScreenRobolectricTest` (casos de layout): nenhum nó de barra de topo; ☰, inverter e copiar na `ConverterToolbar`, acima do teclado; título com `heading`.
 - Ponta a ponta com a `MainActivity`: digitar uma expressão, abrir o menu, Velocidade, converter, voltar e conferir a expressão.
