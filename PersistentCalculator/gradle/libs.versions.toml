@@ -29,10 +29,10 @@ mockk = "1.14.13"
 robolectric = "4.18.1"
 
 # Qualidade (build-logic, spec 00)
-detekt = "2.0.0-alpha.7"     # dev.detekt: a 1.23.x embute o compilador Kotlin 2.0 e não entende sintaxe nova
+detekt = "2.0.0-alpha.8"     # dev.detekt: a 1.23.x embute o compilador Kotlin 2.0 e não entende sintaxe nova
 ktlint = "1.8.0"             # motor do ktlint
 ktlintGradle = "14.2.0"      # plugin org.jlleitschuh.gradle.ktlint
-composeRules = "0.6.10"      # regras de Compose para o ktlint (io.nlopez.compose.rules)
+composeRules = "0.7.0"      # regras de Compose para o ktlint (io.nlopez.compose.rules)
 jacoco = "0.8.16"
 
 [libraries]
