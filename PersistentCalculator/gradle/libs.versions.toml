@@ -7,7 +7,7 @@ targetSdk = "36"
 
 agp = "9.5.3"
 kotlin = "2.5.0"
-ksp = "2.3.15"               # spec 05 (Room): primeiro KSP do projeto
+ksp = "2.3.16"               # spec 05 (Room): primeiro KSP do projeto
 coroutines = "1.11.0"
 serialization = "1.13.0"
 
